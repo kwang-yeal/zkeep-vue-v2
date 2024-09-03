@@ -1,0 +1,130 @@
+import request from '~/global/request'
+import util from '~/global/util'
+
+export default class Building {
+        
+    
+    /**
+     * 건물 추가 -> item에서 불필요한 필드 제거 후 submit
+     * @param item 
+     * @returns 
+     */
+    static async insert(item: any) {
+        delete item['visible']
+        delete item['check']
+        delete item['checkpost']
+        delete item['items']
+        const res = await request({
+            method: 'POST',
+            // url: '/api/building',
+            url: '/api/v1/company/building/add',
+            data: item
+        })
+
+        return res
+    }
+
+    static async insertbatch(item: any) {
+        const res = await request({
+            method: 'POST',
+            url: '/api/building/batch',
+            data: item
+        })
+
+        return res
+    }
+
+    static async update(item: any) {
+        delete item['visible']
+        delete item['check']
+        delete item['checkpost']
+        delete item['items']
+        const res = await request({
+            method: 'POST',
+            // url: '/api/building',
+            url: '/api/v1/company/building/update',
+            data: item
+        })
+
+        return res
+    }
+
+    static async remove(item: any) {
+        const res = await request({
+            method: 'DELETE',
+            url: '/api/building',
+            data: item
+        })
+
+        return res
+    }
+
+    static async removebatch(item: any) {
+        const res = await request({
+            method: 'DELETE',
+            url: '/api/building/batch',
+            data: item
+        })
+
+        return res
+    }
+
+    /**
+     * 건물 목록
+     * @param params compSeq
+     * @returns 
+     */
+    static async find(params: any) {
+        const res = await request({
+            method: 'GET',
+            // url: '/api/building',
+            url: `/api/v1/company/building/list?${util.objectToQueryString(params)}`,
+        })
+
+        // if (res.items == null) {
+        //     res.items = []
+        // }
+        return res
+    }
+
+    static async count(params: any) {
+        const res = await request({
+            method: 'GET',
+            url: '/api/building/count',
+            params: params
+        })
+        
+        return res.total
+    }
+
+    static async get(id: number) {
+        const res = await request({
+            method: 'GET',
+            url: `/api/building/${id}`
+        })
+
+        return res
+    }
+
+    static async init() {
+        const res = await request({
+            method: 'GET',
+            url: `/api/building/initdata`
+        })
+
+        return res
+    }
+
+    static async sum(params: string) {
+        const res = await request({
+            method: 'GET',
+            url: `/api/building/sum?${params}`
+        })
+
+        return res
+    }
+
+
+    
+
+}
