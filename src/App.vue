@@ -3,7 +3,7 @@
     <!--<ManagementMenu v-if="data.menu == 'management' || data.menu == 'building'" />-->
     <CheckMenu v-if="data.menu == 'management' || data.menu == 'building'" />
     <div style="flex: 1">
-      <BaseHeader v-if="store.state.token != null && store.state.token != ''" />
+      <BaseHeader v-if="data.menu != 'report' && store.state.token != null && store.state.token != ''" />
       <BaseTab v-if="!isMenuActive('ManagementDashboard')" />
       <div style="padding: 10px 10px">
         <router-view />

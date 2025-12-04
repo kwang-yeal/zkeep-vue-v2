@@ -25,40 +25,29 @@ export default class Company {
         return res
     }
 
-    static async insertbatch(item: any) {
+    /**
+     * CMS 이용기관정보 조회
+     * @param params {cmsId: string, cmsType: string}
+     * @returns 
+     */
+    static async getCmsInfo(params: any) {
         const res = await request({
-            method: 'POST',
-            url: '/api/company/batch',
-            data: item
+            method: "GET",
+            url: "/api/v1/company/cms/info",
+            params: params,
         })
-
-        return res
+        return res;
     }
 
+    /**
+     * 고객정보 수정
+     * @param item 
+     * @returns 
+     */
     static async update(item: any) {
         const res = await request({
             method: 'POST',
             url: '/api/v1/company/customer/update',
-            data: item
-        })
-
-        return res
-    }
-
-    static async remove(item: any) {
-        const res = await request({
-            method: 'DELETE',
-            url: '/api/company',
-            data: item
-        })
-
-        return res
-    }
-
-    static async removebatch(item: any) {
-        const res = await request({
-            method: 'DELETE',
-            url: '/api/company/batch',
             data: item
         })
 
@@ -79,16 +68,28 @@ export default class Company {
         return res;
     }
 
-    static async find(params: any) {
+    /**
+     * 업체별 한전 고객번호 목록
+     * @param params 
+     * @returns 
+     */
+    static async listCompKepco(params: any) {
         const res = await request({
             method: 'GET',
-            url: '/api/company',
+            url: '/api/v1/company/kepco/list',
             params: params
-        })
+        });
+        return res
+    }
 
-        if (res.items == null) {
-            res.items = []
-        }
+    /**
+     * 미계약업체목록
+     **/
+    static async listUnContractCompany() {
+        const res = await request({
+            method: 'GET',
+            url: '/api/v1/company/list/un-contract',
+        });
         return res
     }
 

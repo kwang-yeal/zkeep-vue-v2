@@ -1,4 +1,5 @@
 import request from '~/global/request'
+import { util } from '~/global'
 
 export default class Facility {
         
@@ -54,18 +55,63 @@ export default class Facility {
         return res
     }
 
+    /**
+     * 건물별 설비목록 (설치된 것들만)
+     * @param params 
+     * @returns 
+     */
     static async find(params: any) {
         const res = await request({
             method: 'GET',
-            url: '/api/facility',
+            url: `/api/v1/building/facility?${util.objectToQueryString(params)}`,
             params: params
         })
-
-        if (res.items == null) {
-            res.items = []
-        }
         return res
     }
+
+    /**
+     * 미설치 설비 포함 건물별 설비목록
+     * 
+     * @param params => bdSeq, 완속충전기일 때 cateSeq 3 필수
+     * @returns 
+     */
+    static async listAllFcailcity(params: any) {
+        const res = await request({
+            method: 'GET',
+            url: `/api/v1/building/facility/list?${util.objectToQueryString(params)}`,
+            params: params
+        })
+        return res
+    }
+
+    /**
+     * 건물별 점검일정 목록
+     * @param params 
+     * @returns 
+     */
+    static async listInspect(params: any) {
+        const res = await request({
+            method: 'GET',
+            url: `/api/v1/building/inspect/schedule/list?${util.objectToQueryString(params)}`,
+            params: params
+        })
+        return res
+    }
+
+    /**
+     * 점검결과 조회
+     * @param insSeq 
+     * @returns 
+     */
+    static async selectInspect(insSeq: number) {
+        const res = await request({
+            method: 'GET',
+            url: `/api/v1/building/inspect/info?insSeq=${insSeq}`,
+        })
+        return res
+    }
+
+    
 
     static async count(params: any) {
         const res = await request({

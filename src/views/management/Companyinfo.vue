@@ -1,19 +1,24 @@
 <template>
   <!-- <el-tab-pane label="기본 정보" name="basic"> -->
-  <h2 class="tab-title">기본 정보</h2>
+  <h2 class="tab-title">세금계산서 정보</h2>
 
   <y-table style="width: 100%">
+    <colgroup>
+      <col width="15%"/>
+      <col width="35%"/>
+      <col width="15%"/>
+      <col width="35%"/>
+    </colgroup>
     <y-tr>
-      <y-th style="width: 120px">업체구분</y-th>
+      <!-- <y-th>업체구분</y-th>
       <y-td>
         <span v-if="data.item.compType == '01'">점검회사</span>
         <span v-if="data.item.compType == '02'">고객사</span>
-      </y-td>
-    </y-tr>
-    <y-tr>
-      <y-th>업체명</y-th>
+      </y-td> -->
+      <y-th>사업자등록상 업체명</y-th>
       <y-td>
         <el-input v-model="data.item.compName" />
+        <span style="color: red;">사업자등록증 상의 사업자명을 기입하세요.</span>
       </y-td>
     </y-tr>
     <y-tr>
@@ -21,11 +26,19 @@
       <y-td>
         <el-input v-model="data.item.bizNo"  @input="autoBizNoHyphen($event)" placeholder="0000000000" />
       </y-td>
-    </y-tr>
-    <y-tr>
       <y-th>대표자</y-th>
       <y-td>
         <el-input v-model="data.item.ceoName" />
+      </y-td>
+    </y-tr>
+    <y-tr>
+      <y-th>업태</y-th>
+      <y-td>
+        <el-input v-model="data.item.bizType" />
+      </y-td>
+      <y-th>종목</y-th>
+      <y-td>
+        <el-input v-model="data.item.bizItem" />
       </y-td>
     </y-tr>
     <y-tr>
@@ -33,44 +46,85 @@
       <y-td>
         <el-input v-model="data.item.compAddr" />
       </y-td>
-    </y-tr>
-    <y-tr>
       <y-th>상세주소</y-th>
       <y-td>
         <el-input v-model="data.item.compAddrDtl" />
       </y-td>
     </y-tr>
+    <y-tr>
+        <y-th>계산서담당자명</y-th>
+        <y-td>
+          <el-input v-model="data.item.taxMemName" />
+        </y-td>
+        <y-th>계산서담당이메일</y-th>
+        <y-td>
+          <el-input v-model="data.item.taxMemEmail" />
+        </y-td>
+      </y-tr>
+      <y-tr>
+        <y-th>계산서담당자전화번호</y-th>
+        <y-td>
+          <el-input v-model="data.item.taxMemTel" />
+        </y-td>
+        <y-th>계산서담당휴대폰</y-th>
+        <y-td>
+          <el-input v-model="data.item.taxMemHp" />
+        </y-td>
+      </y-tr>
+      <y-tr v-if="data.session.memId === 'myster'">
+        <y-th>팝빌 연동 <br/> (세금계산서 발행)</y-th>
+        <y-td colspan="3">
+          <span v-if="util.isEmpty(data.item.popbillFlag)">
+            <el-button size="small" type="primary" @click="checkPopbill">팝빌 연동 확인</el-button>
+            &nbsp;<span style="color: red;">사업자번호 기반으로 팝빌 연동 여부를 확인합니다.</span>
+          </span>
+          <span v-if="data.item.popbillFlag == '01'" style="color: blue;">연동중</span>
+          <span v-if="data.item.popbillFlag == '02'">
+            <y-table style="width: 100%">
+              <y-tr>
+                <y-th style="width: 100px;background-color: white;">아이디</y-th>
+                <y-td>
+                  <el-input v-model="data.popbillAcnt.userId" />
+                </y-td>
+              
+                <y-th style="width: 100px;background-color: white;">비밀번호</y-th>
+                <y-td><el-input v-model="data.popbillAcnt.userPwd" />
+                </y-td>
+              </y-tr>
+            </y-table>
+            <span style="color: red;">팝빌 계정 생성용으로만 사용됩니다. 이미 계정이 있으면 입력하실 필요 없습니다.</span>
+            <br/><el-button size="small" type="primary" @click="clickPopbill">팝빌 연동하기</el-button>
+          </span>
+        </y-td>
+      </y-tr>
   </y-table>
-
-  <!-- <div style="margin-top: 10px; display: flex; justify-content: space-between">
-    <el-button size="small" type="primary" @click="clickSubmit">저장</el-button>    
-  </div> -->
-
-  <!-- <!-- </el-tab-pane>
-    <el-tab-pane label="계좌/지로 정보" name="giro"> -->
 
   <h2 class="tab-title">계좌/지로 정보</h2>
   <div :style="{ height: data.height, overflow: 'auto' }">
     <y-table style="width: 100%">
+    <colgroup>
+      <col width="15%"/>
+      <col width="35%"/>
+      <col width="15%"/>
+      <col width="35%"/>
+    </colgroup>
       <y-tr>
-        <y-th style="width: 120px">은행명</y-th>
-        <y-td>
-          <el-input v-model="data.item.bankName" />
-        </y-td>
-      </y-tr>
-      <y-tr>
-        <y-th>계좌번호</y-th>
+        <y-th>계좌정보</y-th>
         <y-td>
           <el-input v-model="data.item.bankAccntNo" />
+          입금은행명 계좌번호 예금주 등
         </y-td>
-      </y-tr>
-      <y-tr>
         <y-th>지로번호</y-th>
         <y-td>
           <el-input v-model="data.item.giroNo" />
         </y-td>
       </y-tr>
       <y-tr>
+        <y-th>지로 소식란 <br/>기본문구</y-th>
+        <y-td>
+          <el-input :rows="5" type="textarea" v-model="data.item.giroMsg" />
+        </y-td>
+      
         <y-th>금융결제원승인번호</y-th>
         <y-td>
           <el-input v-model="data.item.giroSettleNo" maxlength="10" />
@@ -88,6 +142,65 @@
         <el-input v-model="data.item.egiropasswd" />
       </y-td>
     </y-tr> -->
+    </y-table>
+
+    <h2 class="tab-title">CMS 정보</h2>
+    <y-table style="width: 100%">
+    <colgroup>
+      <col width="15%"/>
+      <col width="35%"/>
+      <col width="15%"/>
+      <col width="35%"/>
+    </colgroup>
+      <y-tr>
+        <y-td>CMS기관</y-td>
+        <y-td>
+          <el-radio-group v-model="data.item.cmsType">
+            <el-radio-button size="small" value="">미사용</el-radio-button>
+            <el-radio-button size="small" value="01">금결원</el-radio-button>
+            <el-radio-button size="small" value="02">효성</el-radio-button>
+          </el-radio-group>
+        </y-td>
+        <y-th>이용기관코드(Cust ID)</y-th>
+        <y-td>
+          <el-input v-model="data.item.cmsId" placeholder="이용기관코드 입력" style="width: 300px;" />
+          <el-button size="small" type="primary" @click="viewCmsInfo">이용기관조회</el-button>
+        </y-td>
+      </y-tr>
+      <y-tr v-if="data.item.cmsType === '02'">
+        <y-th>SW KEY</y-th>
+        <y-td>
+          <el-input v-model="data.item.cmsSwKey" placeholder="SW KEY" />
+        </y-td>
+        <y-th>CUST KEY</y-th>
+        <y-td>
+          <el-input v-model="data.item.cmsCustKey" placeholder="CUST KEY" />
+        </y-td>
+      </y-tr>
+      <y-tr>
+        <y-th>입금은행 및 지점코드 <br/>(숫자7자리)</y-th>
+        <y-td>
+          <el-input :readonly="true" v-model="data.item.cmsBank" placeholder="은행코드3 + 지점번호4" />
+        </y-td>
+        <y-th>입금 계좌번호</y-th>
+        <y-td>
+          <el-input :readonly="true" v-model="data.item.cmsAccnt" placeholder="CMS 입금계좌" @input="data.item.cmsAccnt = data.item.cmsAccnt.replace(/[^0-9]/g, '')"/>
+        </y-td>
+      </y-tr>
+      <y-tr>
+        <y-th>출금통장 기재내용</y-th>
+        <y-td colspan="3">
+          <el-select v-model="data.item.cmsRemark" style="width:400px;">
+            <el-option
+              v-for="(item, index) in data.cmsRemarkList"
+              :key="index"
+              :label="item"
+              :value="item"
+            />
+          </el-select>
+          CMS 출금내역에 표시되는 내용입니다.
+        </y-td>
+      </y-tr>
     </y-table>
 
     <h2 class="tab-title">회계프로그램 정보</h2>
@@ -146,9 +259,7 @@
     <div
       style="margin-top: 10px; display: flex; justify-content: space-between"
     >
-      <el-button size="small" type="primary" @click="clickSubmit"
-        >저장</el-button
-      >
+      <el-button size="small" type="primary" @click="clickSubmit">저장</el-button>
     </div>
   </div>
   <!-- </el-tab-pane>
@@ -164,7 +275,9 @@
           >지킴e 일괄 데이터 등록</el-button
         >
 
-        <el-button size="small" type="success" @click="clickData('/api/v1/company/contract/external')">외부 데이터 연동</el-button>
+        <el-button size="small" type="success" @click="clickData('/api/v1/company/building/excel/upload')">수용가관리카드 업로드</el-button>
+        <el-button size="small" type="success" @click="clickData('/api/v1/company/contract/external')">외부 계약데이터 연동</el-button>
+        <el-button size="small" type="success" @click="clickData('/api/v1/bill/external/upload')">외부 매출데이터 연동</el-button>
         <el-upload
           :action="external.upload"
           :headers="headers"
@@ -358,9 +471,7 @@
 
     <template #footer>
       <el-button size="small" @click="clickDataCancel">취소</el-button>
-      <el-button size="small" type="primary" @click="clickDataSubmit"
-        >등록</el-button
-      >
+      <el-button size="small" type="primary" @click="clickDataSubmit">등록</el-button>
     </template>
   </el-dialog>
 
@@ -404,96 +515,26 @@
             </el-upload>
           </div>
         </y-td>
-      </y-tr>
+      </y-tr> -->
       <y-tr>
-        <y-th style="width: 140px">고객현황</y-th>
+        <y-th style="width: 140px">고객+계약현황</y-th>
         <y-td>
-          <div
-            style="
-              margin-top: 10px;
-              flex: 1;
-              justify-content: center;
-              gap: 5;
-              text-align: center;
-            "
-          >
-            <el-upload
-              class="upload"
-              :action="external.upload"
-              :headers="headers"
-              :show-file-list="false"
-              :on-success="handleFileSuccessTotal1"
-              :auto-upload="true"
-              :accept="'application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'"
-              v-model:file-list="external.files"
-              :limit="1"
-            >
-              <template #trigger>
-                <el-button type="success" style="margin-right: 10px"
-                  >엑셀 등록</el-button
-                >
-              </template>
-              <el-button type="primary" @click="clickDownloadExcel(1)"
-                >데이터 다운로드</el-button
-              >
+          <div style="margin-top:10px;flex: 1; justify-content:center; gap: 5; ">
 
-              <el-button type="warning" @click="clickDownloadExcel(4)"
-                >빈양식 다운로드</el-button
-              >
-            </el-upload>
+              <el-button type="success"@click="clickData('/api/v1/company/contract/excel/upload')">엑셀 등록</el-button>
+              <el-button type="primary" @click="clickDownloadExcel({ type: 'alldata' })" >데이터 다운로드</el-button>
+              <el-button type="warning" @click="clickDownloadExcel({ type: 'alldata', downType: 'empty' })">빈양식 다운로드</el-button>
           </div>
         </y-td>
-      </y-tr> -->
+      </y-tr>
       <y-tr>
         <y-th style="width: 140px">소속회원</y-th>
         <y-td>
           <div style="margin-top:10px;flex: 1; justify-content:center; gap: 5; ">
 
               <el-button type="success"@click="clickData('/api/v1/member/excel/upload')">엑셀 등록</el-button>
-              <el-button
-                type="primary"
-                @click="clickDownloadExcel({ type: 'member' })"
-                >데이터 다운로드</el-button
-              >
-
-              <el-button
-                type="warning"
-                @click="
-                  clickDownloadExcel({ type: 'member', downType: 'empty' })
-                "
-                >빈양식 다운로드</el-button
-              >
-          
-            <!-- <el-upload
-              class="upload"
-              :action="external.upload"
-              :headers="headers"
-              :show-file-list="false"
-              :on-success="handleFileSuccessTotal2"
-              :auto-upload="false"
-              :accept="'application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'"
-              v-model:file-list="external.files"
-              :limit="1"
-            >
-              <template>
-                <el-button type="success" style="margin-right: 10px"  @click="clickData('/api/v1/member/excel/upload')"
-                  >엑셀 등록</el-button
-                >
-              </template>
-              <el-button
-                type="primary"
-                @click="clickDownloadExcel({ type: 'member' })"
-                >데이터 다운로드</el-button
-              >
-
-              <el-button
-                type="warning"
-                @click="
-                  clickDownloadExcel({ type: 'member', downType: 'empty' })
-                "
-                >빈양식 다운로드</el-button
-              >
-            </el-upload> -->
+              <el-button type="primary" @click="clickDownloadExcel({ type: 'member' })" >데이터 다운로드</el-button>
+              <el-button type="warning" @click="clickDownloadExcel({ type: 'member', downType: 'empty' })">빈양식 다운로드</el-button>
           </div>
         </y-td>
       </y-tr>
@@ -511,7 +552,7 @@
 import { ref, reactive, onMounted, onUnmounted } from "vue";
 import router from "~/router";
 import { util, size } from "~/global";
-import { Company } from "~/models";
+import { Company, Tax } from "~/models";
 import Extra from "~/models/extra";
 import { useStore } from "vuex";
 import { useRoute } from "vue-router";
@@ -538,15 +579,25 @@ const item = {
   compAddr: "",
   compAddrDtl: "",
   compType: "01",
+  popbillFlag: "",
+  taxMemName: "",
+  taxMemEmail: "",
+  taxMemTel: "",
+  taxMemHp: "",
+  cmsType: '',
   regDtm: "",
 };
+
+const popbillAcnt = {
+  userId: '',
+  userPwd: '',
+}
 
 //소속회원 일괄등록
 const external = reactive({
   type: 1,
   filename: "",
   originalfilename: "",
-  // upload: `${import.meta.env.VITE_REPORT_URL}/api/upload/index`,
   upload: `${import.meta.env.VITE_REPORT_URL}/api/v1/member/excel/upload`,
   files: undefined,
   url: '',
@@ -564,6 +615,7 @@ const data = reactive({
   page: 1,
   pagesize: 0,
   item: util.clone(item),
+  popbillAcnt: util.clone(popbillAcnt),
   visible: false,
   visibleMulti: false,
   search: {
@@ -581,11 +633,12 @@ const data = reactive({
     {id: '02', name: '더존'},
     {id: '03', name: '홈택스'},
   ],
+  cmsRemarkList: [],
   menu: "basic",
 });
 
 async function clickSearch() {
-  await getItems(true);
+  await getItems();
 }
 
 async function initData() {}
@@ -602,11 +655,53 @@ async function getItems() {
     return;
   }
   data.item = res.company;
+  if(util.isEmpty(data.item.cmsType)) {
+    data.item.cmsType = "";
+  }
+  console.log(data.item);
+  if(!util.isEmpty(res.popbillAcnt)) {
+    data.popbillAcnt = res.popbillAcnt;
+  }
 }
 
-function clickInsert() {
-  data.item = util.clone(item);
-  data.visible = true;
+async function viewCmsInfo() {
+  const param = {cmsId: data.item.cmsId, cmsType: data.item.cmsType};
+  if(util.isEmpty(param.cmsType)) {
+    util.alert("CMS 기관을 선택해주세요.");
+    return;
+  }
+  if(util.isEmpty(param.cmsId)) {
+    util.alert("이용기관코드 또는 CUST ID를 입력하세요.");
+    return;
+  }
+  util.loading(true);
+  const res = await model.getCmsInfo(param);
+  if(util.isEmpty(res)) {
+    util.alert("오류가 발생했습니다. 관리자에게 문의하세요.");
+    util.loading(false);
+    return;
+  }
+  const result = res.result;
+  if(result.code != 1) {
+    util.alert(result.msg);
+    util.loading(false);
+    return;
+  }
+  const cmsInfo = JSON.parse(res.cmsInfo);
+  console.log(cmsInfo);
+  const responseCode = cmsInfo.response_code;
+  if(responseCode != 'B0000') {
+    util.alert(cmsInfo.response_message);
+    util.loading(false);
+    return;
+  }
+  const eb21Info = cmsInfo.data.eb21_service_settings;
+  data.item.cmsBank = eb21Info.master_account_bank_code;
+  data.item.cmsAccnt = eb21Info.master_account_no;
+  const ec21Info = cmsInfo.data.ec21_service_settings;
+  data.cmsRemarkList = cmsInfo.data.bankbook_contents;
+  console.log(data.cmsRemarkList);
+  util.loading(false);
 }
 
 function clickUpdate(item, index) {
@@ -634,51 +729,58 @@ function clickCancel() {
   data.visible = false;
 }
 
-const listRef = ref<InstanceType<typeof ElTable>>();
-const listSelection = ref([]);
-const toggleListSelection = (rows) => {
-  if (rows) {
-    rows.forEach((row) => {
-      listRef.value!.toggleRowSelection(row, undefined);
-    });
-  } else {
-    listRef.value!.clearSelection();
+
+async function checkPopbill() {
+  let bizNo = data.item.bizNo.replace(/[^0-9]/g, '');
+  console.log(bizNo)
+  if (
+    /^[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/.test(bizNo) ==
+    false
+  ) {
+    alert("사업자번호 형식이 맞지 않습니다");
+    return;
   }
-};
-const changeList = (val) => {
-  listSelection.value = val;
-};
-
-function clickDeleteMulti() {
-  util.confirm("삭제하시겠습니까", async function () {
-    util.loading(true);
-
-    for (let i = 0; i < listSelection.value.length; i++) {
-      let value = listSelection.value[i];
-
-      let item = {
-        id: value.id,
-      };
-
-      await model.remove(item);
+  const res = await Tax.checkPopbillMember(bizNo);
+  if(util.isEmpty(res)) {
+    alert("오류가 발생했습니다. 관리자에게 문의하세요.");
+    return;//2498702939
+  }
+  const result = res.result;
+  if(result.code == 1) {
+    util.alert('팝빌 연동 상태입니다.');
+    data.item.popbillFlag = "01";
+  } else {
+    util.alert(result.msg);
+    if(result.code === 601) {
+      data.item.popbillFlag = "02";
     }
+  }
+}
+async function clickPopbill() {
 
-    //util.info('삭제되었습니다')
-    await getItems();
-
-    util.loading(false);
-  });
 }
 
 async function clickSubmit() {
   let item = util.clone(data.item);
   item.bizNo = item.bizNo.replace(/[^0-9]/g, '');
-  console.log(item.bizNo)
+  console.log(item)
   if (
     /^[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/.test(item.bizNo) ==
     false
   ) {
     alert("사업자번호 형식이 맞지 않습니다");
+    return;
+  }
+  if(!util.isEmpty(item.cmsId) && util.isEmpty(item.cmsType)) {
+    util.alert("CMS 기관을 선택해주세요.");
+    return;
+  }
+  if(!util.isEmpty(item.cmsType) && util.isEmpty(item.cmsId)) {
+    util.alert("이용기관코드(금결원) 또는 CUST ID(효성) 값을 넣어주세요.");
+    return;
+  }
+  if(item.cmsType === '02' && (util.isEmpty(item.cmsSwKey) || util.isEmpty(item.cmsCustKey))) {
+    util.alert("효성 CMS 사용시에는 SW KEY, CUST KEY 값이 필수입니다.");
     return;
   }
 
@@ -776,10 +878,7 @@ async function clickDataSubmit() {
   }
 
   external.visible = false;
-
   external.files = [];
-
-  
 }
 
 //const uploadFile()
@@ -862,19 +961,22 @@ async function clickDownloadExcel(param: any) {
   // ];
   // let filename = `${types[type]}-${moment().format("YYYY-MM-DD")}.xlsx`;
 
-  let url = "/api/v1/download/";
-  let header;
-  switch (param.type) {
-    case "member":
-      url +=
-        "member/excel?" +
-        (util.isEmpty(param.downType) ? "" : "downType=" + param.downType);
-      header = "소속회원";
-      break;
-  }
+  // let header;
+  // switch (param.type) {
+  //   case "member":
+  //     url +=
+  //       "member/excel?" +
+  //       (util.isEmpty(param.downType) ? "" : "downType=" + param.downType);
+  //     header = "소속회원";
+  //     break;
+  // }
   // if(!util.isEmpty(param.downType)) {
   //   url += "?downType=" + param.downType
   // }
+  const type = param.type;
+  const header = type === "member" ? "소속회원" : type === "alldata" ? "고객+계약목록" : "";
+  const url = "/api/v1/download/" + param.type + "/excel?" + (util.isEmpty(param.downType) ? "" : "page.searchType=" + param.downType);
+  
 
   console.log(url);
 

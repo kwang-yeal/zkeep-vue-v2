@@ -3,15 +3,72 @@ import request from '~/global/request'
 import util from '~/global/util'
 
 export default class Extra {
-    static async print(params: any) {
-        const ids = params.join(',')
-
-        console.log("ids", ids)
+    /**
+     * 계약 관련 파일 목록
+     */
+    static async listCompFile(params: any) {
         const res = await request({
             method: 'GET',
-            url: `/api/billing/print/${ids}`
+            url: `/api/v1/company/file/list?${util.objectToQueryString(params)}`,
         })
 
+        return res
+    }
+
+    /**
+     * 업체 파일 삭제
+     * @param params 
+     * @returns 
+     */
+    static async deleteCompFile(fileSeqs: string) {
+        const params = {
+            fileSeqs: fileSeqs
+        }
+        const res = await request({
+            method: 'POST',
+            url: "/api/v1/company/file/delete",
+            data: params
+        });
+        return res;
+    }
+
+    /**
+     * 계약 관련 파일 업로드
+     * @param params 
+     * @returns 
+     */
+
+    static async fileUpload(params: any) {
+        const fileList = params.fileList;
+        if(fileList.length == 0) {
+            util.alert("파일을 선택해주세요.");
+            return
+        }
+        const formData = new FormData()
+        if(!util.isEmpty(params.cntrSeq)) {
+            formData.append("cntrSeq", params.cntrSeq);
+        }
+        if(!util.isEmpty(params.maxSize)) {
+            formData.append("maxSize", params.maxSize);
+        }
+        if(!util.isEmpty(params.bdSeq)) {
+            formData.append("bdSeq", params.bdSeq);
+        }
+        if(util.isEmpty(params.fileCate)) {
+            formData.append("fileCate", "SITE");
+        } else {
+            formData.append("fileCate", params.fileCate);
+        }
+        for(let i = 0; i < fileList.length; i++) {
+            formData.append("fileList", fileList[i].raw)
+        }
+        const res = await request({
+            method: 'POST',
+            url: "/api/v1/company/file/upload2",
+            // params: formData,
+            data: formData,
+        })
+        // console.log(res)
         return res
     }
 
@@ -31,36 +88,6 @@ export default class Extra {
         return res
     }
 
-    //구버전 기본정보관리 > 외부 데이터 연동 api. 사용 안함
-    static async external(type: number, params: any) {
-        const filenames = params.join(',')
-
-        const res = await request({
-            method: 'GET',
-            url: `/api/external?type=${type}&filenames=${filenames}`
-        })
-
-        return res
-    }
-
-    static async externaluser(filename: string) {
-        const res = await request({
-            method: 'GET',
-            url: `/api/external/user/${filename}`
-        })
-
-        return res
-    }
-
-    static async externalall(category: number, filename: string) {
-        const res = await request({
-            method: 'GET',
-            url: `/api/external/all/${category}?filename=${filename}`
-        })
-
-        return res
-    }
-    
     /**
      * e지로 수금처리
      * @param filename 
@@ -85,32 +112,6 @@ export default class Extra {
         return res
     }
 
-    static async company(filename: string) {
-        const res = await request({
-            method: 'GET',
-            url: `/api/company/upload/${filename}`
-        })
-
-        return res
-    }
-
-    static async user(filename: string) {
-        const res = await request({
-            method: 'GET',
-            url: `/api/user/upload/${filename}`
-        })
-
-        return res
-    }
-
-    static async customer(filename: string) {
-        const res = await request({
-            method: 'GET',
-            url: `/api/customer/upload/${filename}`
-        })
-
-        return res
-    }
     
     /**
      * 직원 검색
@@ -120,7 +121,8 @@ export default class Extra {
     static async usersearch(params: any) {
         const res = await request({
             method: 'GET',
-            url: `/api/v1/member/list?${util.objectToQueryString(params)}`,
+            // url: `/api/v1/member/list?${util.objectToQueryString(params)}`,
+            url: `/api/v1/company/tf/member/list?${util.objectToQueryString(params)}`,
         })
 
         return res

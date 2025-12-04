@@ -59,10 +59,10 @@ export default class Building {
         return res
     }
 
-    static async removebatch(item: any) {
+    static async saveKepcoBuildingMatch(item: any) {
         const res = await request({
-            method: 'DELETE',
-            url: '/api/building/batch',
+            method: 'POST',
+            url: '/api/v1/building/kepco/match',
             data: item
         })
 
@@ -87,6 +87,40 @@ export default class Building {
         return res
     }
 
+    /**
+     * 완속충전기 목록
+     * @param params 
+     * @returns 
+     */
+    static async listSlowCharger(params: any) {
+        const res = await request({
+            method: 'GET',
+            // url: '/api/building',
+            url: `/api/v1/company/charger/list?${util.objectToQueryString(params)}`,
+        })
+
+        // if (res.items == null) {
+        //     res.items = []
+        // }
+        return res
+    }
+
+    /**
+     * 건물담당자 교체
+     * @param item 
+     * @returns 
+     */
+    static async updateBdMem(item: any) {
+        const res = await request({
+            method: 'POST',
+            url: '/api/v1/building/member/update',
+            data: item
+        })
+
+        return res
+    }
+
+
     static async count(params: any) {
         const res = await request({
             method: 'GET',
@@ -97,10 +131,10 @@ export default class Building {
         return res.total
     }
 
-    static async get(id: number) {
+    static async get(bdSeq: number) {
         const res = await request({
             method: 'GET',
-            url: `/api/building/${id}`
+            url: `/api/v1/building/info/?bdSeq=${bdSeq}`
         })
 
         return res

@@ -1,73 +1,83 @@
 <template>
-  <Title title="건물 및 계약 관리" />
+  <Title title="계약 관리" />
 
   <div>
     <el-descriptions class="margin-top" :column="3" border style="margin-bottom: 10px">
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">대상</div>
-      </template>
-      <el-input v-model="data.search.custCompany.compName" placeholder="고객명" style="margin-left: 5px; width: 150px" @keyup.enter="clickSearch" />
-      <el-input v-model="data.search.building.bdName" placeholder="건물명" style="margin-left: 5px; width: 150px" @keyup.enter="clickSearch" />
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">고객번호</div>
-      </template>
-      <el-input v-model="data.search.compCntrNo" placeholder="고객번호" style="margin-left: 5px; width: 200px" @keyup.enter="clickSearch" />
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">청구방법</div>
-      </template>
-      <el-select v-model="data.search.billType" placeholder="청구방법" size="small" style="margin-left: 5px; width: 100px">
-        <el-option v-for="item in data.billingtypes" :key="item.id" :label="item.name" :value="item.id" />
-      </el-select>
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">점검자/영업자</div>
-      </template>
-      <el-input v-model="data.search.checkMemName" placeholder="점검자명" style="margin-left: 5px; width: 200px" @keyup.enter="clickSearch" />
-      <el-input v-model="data.search.salesMemName" placeholder="영업자명" style="margin-left: 5px; width: 200px" @keyup.enter="clickSearch" />
-      
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">계약상태</div>
-      </template>
-      <el-select v-model="data.search.cntrStat" placeholder="상태" size="small" style="margin-left: 5px; width: 100px">
-        <el-option v-for="item in data.statuss" :key="item.id" :label="item.name" :value="item.id" />
-      </el-select>
-      <div style="align-items: center; float: right">
-        <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
-      </div>
-    </el-descriptions-item>
-    <!-- <el-descriptions-item>
-      
-    </el-descriptions-item> -->
-    
+      <el-descriptions-item>
+        <template #label>
+          <div style="text-align: center">대상</div>
+        </template>
+        <el-input v-model="data.search.custCompany.compName" placeholder="고객명" style="margin-left: 5px; width: 150px"
+          @keyup.enter="handleEnterKey" />
+        <el-input v-model="data.search.building.bdName" placeholder="건물명" style="margin-left: 5px; width: 150px"
+          @keyup.enter="handleEnterKey" />
+      </el-descriptions-item>
+      <el-descriptions-item>
+        <template #label>
+          <div style="text-align: center">고객번호</div>
+        </template>
+        <el-input v-model="data.search.compCntrNo" placeholder="고객번호" style="margin-left: 5px; width: 200px"
+          @keyup.enter="handleEnterKey" />
+      </el-descriptions-item>
+      <el-descriptions-item>
+        <template #label>
+          <div style="text-align: center">청구방법</div>
+        </template>
+        <el-select v-model="data.search.billType" placeholder="청구방법" size="small"
+          style="margin-left: 5px; width: 100px">
+          <el-option v-for="item in data.billingtypes" :key="item.id" :label="item.name" :value="item.id" />
+        </el-select>
+      </el-descriptions-item>
+      <el-descriptions-item>
+        <template #label>
+          <div style="text-align: center">점검자/영업자</div>
+        </template>
+        <el-input v-model="data.search.checkMemName" placeholder="점검자명" style="margin-left: 5px; width: 200px"
+          @keyup.enter="handleEnterKey" />
+        <el-input v-model="data.search.salesMemName" placeholder="영업자명" style="margin-left: 5px; width: 200px"
+          @keyup.enter="handleEnterKey" />
+
+      </el-descriptions-item>
+      <el-descriptions-item>
+        <template #label>
+          <div style="text-align: center">계약상태</div>
+        </template>
+        <el-select v-model="data.search.cntrStat" placeholder="상태" size="small" style="margin-left: 5px; width: 100px">
+          <el-option v-for="item in data.statuss" :key="item.id" :label="item.name" :value="item.id" />
+        </el-select>
+        <div style="align-items: center; float: right">
+          <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
+        </div>
+      </el-descriptions-item>
+      <el-descriptions-item>
+        <template #label>
+          <div style="text-align: center">과세유형</div>
+        </template>
+        <el-select v-model="data.search.vatFlag" placeholder="과세유형" size="small" style="margin-left: 5px; width: 100px">
+          <el-option v-for="item in data.vatFlags" :key="item.id" :label="item.name" :value="item.id" />
+        </el-select>
+      </el-descriptions-item>
+      <el-descriptions-item>
+        <template #label>
+          <div style="text-align: center">월매출 실행여부</div>
+        </template>
+        <div style="display: flex; justify-content: space-between">
+          <el-radio-group v-model="data.search.billFlag">
+            <el-radio value="">전체</el-radio>
+            <el-radio value="01">실행</el-radio>
+            <el-radio value="02">미실행</el-radio>
+          </el-radio-group>
+          <div style="flex: 1; display: flex; align-items: center; justify-content: right">
+            <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
+          </div>
+        </div>
+      </el-descriptions-item>
     </el-descriptions>
 
-    <!-- <el-date-picker v-model="data.search.startdate" type="date" size="small" style="width: 120px" format="YYYY.MM.DD" value-format="YYYY-MM-DD" />
-    ~
-    <el-date-picker v-model="data.search.enddate" type="date" size="small" style="width: 120px" format="YYYY.MM.DD" value-format="YYYY-MM-DD" /> -->
-    <!-- <template #label>
-        <div style="text-align: center">건물명</div>
-      </template>
-      <el-input v-model="data.search.building.bdName" placeholder="건물명" style="margin-left: 5px; width: 150px" @keypress.enter.native="clickSearch" /> -->
-    
-    
-    <!-- <el-input v-model="data.search.building.bdName" placeholder="건물명" style="margin-left: 5px; width: 200px" @keyup.enter="clickSearch" /> -->
-    
-
-    <!-- <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button> -->
 
     <div style="flex: 1; text-align: right; gap: 5">
       <el-button size="small" type="warning" @click="clickExcel" style="margin-right: -5px">엑셀</el-button>
-      <el-button size="small" type="warning" @click="clickBill" style="margin-right: 20px">매출 실행</el-button>
       <!-- <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: -5px">삭제</el-button> -->
-      <!-- <el-button size="small" type="success" @click="clickInsert">등록</el-button> -->
       <el-button size="small" type="success" @click="clickSingle">등록</el-button>
     </div>
   </div>
@@ -91,101 +101,78 @@
     <div style="float: left; width: 280px; padding: 10px; border: 1px solid">
       <p style="float: center; font-weight: 700; font-size: 16px">관리점수 현황</p>
       <!-- <p style="float: center; font-weight: 700; font-size: 25px">{{ data.status.score }}</p> -->
-      <p style="float: center; font-weight: 700; font-size: 25px">{{ data.summary.totalWeight }}</p>
+      <p style="float: center; font-weight: 700; font-size: 25px">{{ data.summary.totalWeight }} / {{
+        data.summary.totalScore }}</p>
     </div>
   </div>
 
-  <el-table :data="data.items" border :height="height(337)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems">
-    <el-table-column type="selection" v-model="data.item.cntrSeq" width="40" align="center" />
-    <!-- <el-table-column width="60" align="right" label="순번">
-      <template #default="scope">
-        {{ scope.row.index+1 }}
-      </template>
-    </el-table-column> -->
-    <el-table-column prop="compCntrNo" width="60" align="right" label="고객번호" />
-    <el-table-column prop="building.bdName" label="건물명" align="left">
-      <!-- <template #default="scope">
-          {{ scope.row.building.bdName }}
-      </template> -->
-    </el-table-column>
-    <el-table-column prop="custCompany.compName" label="고객명" align="left" />
-    <el-table-column label="계약기간" align="center" width="160">
-      <!-- <template #default="scope"> {{ util.viewDate(scope.row.contractstartdate) }} ~ {{ util.viewDate(scope.row.contractenddate) }} </template> -->
-      <template #default="scope"> {{ util.viewDate(scope.row.cntrSdate) }} ~ {{ util.viewDate(scope.row.cntrEdate) }} </template>
-    </el-table-column>
-    <el-table-column label="계약용량" align="right" width="70">
-      <template #default="scope">
-        <!-- <span v-if="scope.row.status == 1">{{ scope.row.extra.building.totalweight }}</span> -->
-        <span v-if="scope.row.cntrStat == '01'">{{ scope.row.building.totPower }}</span>
-      </template>
-    </el-table-column>
-    <el-table-column label="관리점수" align="right" width="70">
-      <template #default="scope">
-        <!-- <span v-if="scope.row.status == 1">{{ scope.row.extra.building.score.toFixed(1) }}</span> -->
-        <span v-if="scope.row.cntrStat == '01'">{{ Number(scope.row.building.weight).toFixed(1) }}</span>
-      </template>
-    </el-table-column>
-    <el-table-column label="계약금액" align="right" width="80">
-      <!-- <template #default="scope"> {{ util.money(util.getInt(scope.row.supplyPrice) + util.getInt(scope.vat)) }} 원 </template> -->
-      <template #default="scope"> {{ util.money(scope.row.totalPrice) }} 원 </template>
-    </el-table-column>
-    <el-table-column prop="cntrStatName" label="상태" align="center" width="50" />
-    <el-table-column label="청구방법" align="center" width="60">
-      <template #default="scope">
-        <!-- {{ data.billingtypes[scope.row.billingtype].name }} -->
-        {{ scope.row.billTypeName }}
-      </template>
-    </el-table-column>
-    <el-table-column label="청구일" align="center" width="70">
-      <template #default="scope">
-        <span v-if="scope.row.billDate > 0">{{ scope.row.billDate }} 일</span>
-      </template>
-    </el-table-column>
-    <el-table-column label="납부기한" align="center" width="70">
-      <template #default="scope">
-        <span v-if="scope.row.dueDate > 0">
-          {{ scope.row.dueMonthName }} {{ scope.row.dueDate }}일
-        </span>
-      </template>
-    </el-table-column>
+  <div class="wrapper">
+    <div class="table-wrapper">
+      <h3>검색결과 {{ data.total }}건</h3>
+      <el-table :data="data.items" border :height="height(337)" @row-click="clickUpdate" ref="listRef"
+        @sort-change="handleSortChange" @selection-change="changeList" v-infinite="getItems"
+        :infinite-scroll-delay="500">
+        <el-table-column type="selection" v-model="data.item.cntrSeq" width="40" align="center" />
+        <el-table-column prop="compCntrNo" min-width="60" align="right" label="고객번호" sortable="custom" />
+        <el-table-column prop="building.bdName" label="건물명" min-width="240" align="left" header-align="center"
+          sortable="custom">
+        </el-table-column>
+        <el-table-column prop="custCompany.compName" label="고객명" min-width="240" max-width="160" align="left"
+          header-align="center" sortable="custom" />
+        <el-table-column label="계약기간" align="center" min-width="100">
+          <template #default="scope"> {{ util.viewDate(scope.row.cntrSdate) }} ~ {{ util.viewDate(scope.row.cntrEdate)
+          }} </template>
+        </el-table-column>
+        <el-table-column label="계약용량" align="right" min-width="80">
+          <template #default="scope">
+            <span v-if="scope.row.cntrStat == '01'">{{ scope.row.building.totPower }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="계약관리점수" align="right" min-width="80">
+          <template #default="scope">
+            <span v-if="scope.row.cntrStat == '01'">{{ Number(scope.row.building.weight).toFixed(1) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="측정관리점수" align="right" min-width="80">
+          <template #default="scope">
+            <span v-if="scope.row.cntrStat == '01'">{{ Number(scope.row.building.realWeight).toFixed(1) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="계약금액" align="right" width="80">
+          <template #default="scope"> {{ util.money(scope.row.totalPrice) }} 원 </template>
+        </el-table-column>
+        <el-table-column prop="cntrStatName" label="상태" align="center" min-width="60" sortable="custom" />
+        <el-table-column prop="billType" label="청구방법" align="center" min-width="80" sortable="custom">
+          <template #default="scope">
+            {{ scope.row.billTypeName }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="billDate" label="청구일" align="center" min-width="70" sortable="custom">
+          <template #default="scope">
+            <span v-if="scope.row.billDate > 0">{{ scope.row.billDate }} 일</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="dueDate" label="납부기한" align="center" min-width="80" sortable="custom">
+          <template #default="scope">
+            <span v-if="scope.row.dueDate > 0">
+              {{ scope.row.dueMonthName }} {{ scope.row.dueDate }}일
+            </span>
+          </template>
+        </el-table-column>
 
-    <el-table-column label="영업자명" align="center" width="60">
-      <template #default="scope">
-        <!-- {{ getUser(scope.row.salesuser).name }} -->
-        {{ scope.row.salesMemName }}
-      </template>
-    </el-table-column>
+        <el-table-column prop="salesMemName" label="영업자명" align="center" min-width="80" sortable="custom" />
+        <el-table-column prop="checkMemName" label="점검자명" align="center" min-width="80" sortable="custom" />
 
-    <el-table-column label="점검자명" align="center" width="60">
-      <template #default="scope">
-        <!-- {{ getUser(scope.row.user).name }} -->
-        {{ scope.row.checkMemName }}
-      </template>
-    </el-table-column>
+        <el-table-column prop="checkMember.memTel" label="점검자연락처" align="center" min-width="80" />
 
-    <el-table-column label="점검자연락처" align="center" width="100">
-      <template #default="scope">
-        <!-- {{ getUser(scope.row.user).tel }} -->
-        {{ scope.row.checkMember.memTel }}
-      </template>
-    </el-table-column>
-
-    <!-- <el-table-column label="설비 관리" align="center" width="90">
-      <template #default="scope">
-        <el-button size="small" type="primary" @click="clickFacility(scope.row)">설비 관리</el-button>
-      </template>
-    </el-table-column> -->
-  </el-table>
-
-  <el-dialog v-model="data.visible" width="400px">
-    <div style="margin-top: 20px" />
-    <el-button size="large" type="success" @click="clickSingle">단건 등록</el-button>
-    <el-button size="large" type="success" @click="clickMulti">일괄 등록</el-button>
-
-    <template #footer>
-      <el-button size="small" @click="clickCancel">취소</el-button>
-    </template>
-  </el-dialog>
+        <el-table-column label="설비현황" align="center" width="80">
+          <template #default="scope">
+            <el-button size="small" type="primary" @click="clickFacility(scope.row)">설비현황</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+  </div>
 
   <el-dialog v-model="data.multi" width="800px">
     <y-table>
@@ -205,24 +192,17 @@
               </el-text>
             </el-col>
             <el-col :span="12">
-              <div style="flex: 1; text-align: right; gap: 5">
-                <el-upload
-                  class="upload"
-                  :action="external.upload"
-                  :headers="headers"
-                  :show-file-list="true"
-                  :on-success="handleFileSuccess"
-                  :auto-upload="true"
+              <!-- <div style="flex: 1; text-align: right; gap: 5">
+                <el-upload class="upload" :action="external.upload" :headers="headers" :show-file-list="true"
+                  :on-success="handleFileSuccess" :auto-upload="true"
                   :accept="'application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'"
-                  v-model:file-list="external.files"
-                  :limit="1"
-                >
+                  v-model:file-list="external.files" :limit="1">
                   <template #trigger>
                     <el-button type="success" style="margin-right: 10px"> 엑셀 등록 </el-button>
                   </template>
                   <el-button type="primary" @click="clickDownloadExcelExample"> 예제파일 다운로드 </el-button>
                 </el-upload>
-              </div>
+              </div> -->
             </el-col>
           </el-row>
         </y-td>
@@ -234,231 +214,546 @@
     </template>
   </el-dialog>
 
+  <!-- 계약 상세 다이얼로그 -->
+  <el-dialog v-model="data.detail" width="1600px">
+    <table>
+      <colgroup>
+        <col width="50%">
+        <col width="50%">
+      </colgroup>
+      <tbody>
+        <tr>
+          <td style="padding-right: 5px;">
+            <y-table cols style="width: 800px">
+              <y-tr>
+                <y-th style="width: 120px">지킴이 계약번호</y-th>
+                <y-td>
+                  <span v-if="data.item.cntrSeq > 0">{{ data.item.cntrSeq }}</span>
+                  <el-input type="hidden" v-model="data.item.cntrSeq" />
+                </y-td>
+                <y-th style="width: 120px">고객번호</y-th>
+                <y-td>
+                  <el-input v-model="data.item.compCntrNo" style="width: 250px" @change="checkCompCntrNo" />
+                </y-td>
+              </y-tr>
+            </y-table>
+            <span style="color:blue;">건물정보 (점검대상)</span>
+            <!-- 건물 -->
+            <y-table>
+              <colgroup>
+                <col width="15%">
+                <col width="35%">
+                <col width="15%">
+                <col width="35%">
+              </colgroup>
+              <y-tr>
+                <y-th>건물명</y-th>
+                <y-td colspan="3">
+                  <el-input type="hidden" v-model="data.item.building.bdSeq" />
+                  <el-input v-model="data.item.building.bdName" style="width: 250px" />
+                  <el-button v-if="data.item.cntrSeq === 0" size="small" type="primary"
+                    @click="showBuildingList">찾기</el-button>
+                  <el-button v-if="data.item.cntrSeq === 0" size="small" type="primary"
+                    @click="reset('building')">신규</el-button>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>계산서정보</y-th>
+                <y-td colspan="3">
+                  <el-checkbox v-model="data.item.custBdSync" label="고객정보와 동일" @change="clickCustBdSyc" />
+                  <table class="center">
+                    <colgroup>
+                      <col width="12%">
+                      <col width="38%">
+                      <col width="12%">
+                      <col width="38%">
+                    </colgroup>
+                    <tbody>
+                      <tr>
+                        <th>건물사업자명</th>
+                        <td colspan="3" style="text-align: left;">
+                          <el-input v-model="data.item.building.bdBizName" style="width: 265px" /> 사업자등록 상 명칭
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>사업자번호</th>
+                        <td><el-input v-model="data.item.building.bdBizNo" v-bind:disabled="data.item.custBdSync" />
+                        </td>
+                        <th>대표자명</th>
+                        <td><el-input v-model="data.item.building.bdCeoName" v-bind:disabled="data.item.custBdSync" />
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>업태</th>
+                        <td><el-input v-model="data.item.building.bdBizType" v-bind:disabled="data.item.custBdSync" />
+                        </td>
+                        <th>종목</th>
+                        <td><el-input v-model="data.item.building.bdBizItem" v-bind:disabled="data.item.custBdSync" />
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>건물주소</y-th>
+                <y-td colspan="3">
+                  <table class="center">
+                    <colgroup>
+                      <col width="12%">
+                      <col width="38%">
+                      <col width="12%">
+                      <col width="38%">
+                    </colgroup>
+                    <tbody>
+                      <tr>
+                        <th>우편번호</th>
+                        <td style="text-align: left;"><el-input v-model="data.item.building.bdZipcode"
+                            style="width: 100px" /></td>
+                      </tr>
+                      <tr>
+                        <th>주소</th>
+                        <td><el-input v-model="data.item.building.bdAddr" /></td>
+                        <th>상세주소</th>
+                        <td><el-input v-model="data.item.building.bdAddrDtl" /></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>건물관리자</y-th>
+                <y-td colspan="3">
+                  <table class="center">
+                    <colgroup>
+                      <col width="12%">
+                      <col width="38%">
+                      <col width="12%">
+                      <col width="38%">
+                    </colgroup>
+                    <tbody>
+                      <tr>
+                        <th>관리자명</th>
+                        <td><el-input v-model="data.item.building.bdManager" /></td>
+                      </tr>
+                      <tr>
+                        <th>연락처</th>
+                        <td><el-input v-model="data.item.building.bdManagerTel" /></td>
+                        <th>이메일</th>
+                        <td><el-input v-model="data.item.building.bdManagerEmail" /></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>계약/회계담당자</y-th>
+                <y-td colspan="3">
+                  <el-checkbox v-model="data.item.taxMemSync" label="건물관리자와 동일" @change="clickTaxMemSync" />
+                  <table class="center">
+                    <colgroup>
+                      <col width="12%">
+                      <col width="38%">
+                      <col width="12%">
+                      <col width="38%">
+                    </colgroup>
+                    <tbody>
+                      <tr>
+                        <th>계약담당자명</th>
+                        <td>
+                          <el-input v-bind:disabled="data.item.taxMemSync" v-model="data.item.taxMemName" />
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>연락처</th>
+                        <td><el-input v-model="data.item.taxMemTel" v-bind:disabled="data.item.taxMemSync" /></td>
+                        <th>이메일</th>
+                        <td><el-input v-model="data.item.taxMemEmail" v-bind:disabled="data.item.taxMemSync" /></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>관리형태</y-th>
+                <y-td colspan="3">
+                  <el-radio-group v-model="data.item.cntrType">
+                    <el-radio-button size="small" value="01">안전관리</el-radio-button>
+                    <el-radio-button size="small" value="02">상주대행</el-radio-button>
+                    <el-radio-button size="small" value="10">유지보수</el-radio-button>
+                    <el-radio-button size="small" value="11">안전관리 + 유지보수</el-radio-button>
+                    <el-radio-button size="small" value="12">상주대행 + 유지보수</el-radio-button>
+                  </el-radio-group>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>점검 담당자</y-th>
+                <y-td>
+                  <el-input type="hidden" v-if="data.item.checkMember" v-model="data.item.checkMember.memSeq" />
+                  <el-input v-if="data.item.checkMember" v-model="data.item.checkMember.memName" style="width:100px" readonly />
+                  <el-button size="small" @click="showMemSearch('check', true)">점검자변경</el-button>
+                  <el-button size="small" type="danger" @click="reset('check')">삭제</el-button>
+                </y-td>
+                <y-th>2nd 담당자</y-th>
+                <y-td>
+                  <el-input type="hidden" v-if="data.item.subMember" v-model="data.item.subMember.memSeq" />
+                  <el-input v-if="data.item.subMember" v-model="data.item.subMember.memName" style="width:100px"
+                    readonly />
+                  <el-button size="small" @click="showMemSearch('sub', true)">2nd변경</el-button>
+                  <el-button size="small" type="danger" @click="reset('sub')">삭제</el-button>
+                </y-td>
+              </y-tr>
+              <!-- <y-tr>
+            <y-th>건물용도</y-th>
+            <y-td><el-input v-model="data.item.building.bdPurpose" /></y-td>
+            <y-th>관할기관명</y-th>
+            <y-td><el-input v-model="data.item.building.adminOrgan" /></y-td>
+          </y-tr>
+          <y-tr v-if="data.item.cntrType != '10'">
+            <y-th>한전고객번호</y-th>
+            <y-td><el-input v-model="data.item.building.kepcoNo" /></y-td>
+            <y-th>안전공사고객번호</y-th>
+            <y-td><el-input v-model="data.item.building.kescoNo" /></y-td>
+          </y-tr>
+          <y-tr>
+            <y-th>설비정보</y-th>
+            <y-td colspan="3">
+              <table class="center">
+                <y-tr>
+                  <y-th>계약용량</y-th>
+                  <y-th colspan="2">전압형태</y-th>
+                  <y-th>월점검횟수</y-th>
+                  <y-th>계약기준점수</y-th>
+                  <y-th>측정기준점수</y-th>
+                </y-tr>
+                <y-tr>
+                  <y-td>
+                    <el-input v-model="data.item.building.totPower" />
+                  </y-td>
+                  <y-td colspan="2">
+                    <el-radio-group v-model="data.item.building.voltType">
+                      <el-radio-button size="small" value="01">저압</el-radio-button>
+                      <el-radio-button size="small" value="02">특고압</el-radio-button>
+                    </el-radio-group>
+                  </y-td>
+                  <y-td><el-input v-model="data.item.building.monthCheckCnt" /></y-td>
+                  <y-td><el-input v-model="data.item.building.weight" style="width: 100px" /></y-td>
+                  <y-td><el-input v-model="data.item.building.realWeight" style="width: 100px" /></y-td>
+                </y-tr>
 
-  <!-- 계약정보 단건 등록 화면 -->
-  <el-dialog v-model="data.single" width="800px">
+                <y-tr rowspan="2">
+                  <y-th colspan="2">수전</y-th>
+                  <y-th colspan="2">발전</y-th>
+                  <y-th colspan="2">태양광</y-th>
+                </y-tr>
+                <y-tr>
+                  <y-th>용량</y-th>
+                  <y-th>전압</y-th>
+                  <y-th>용량</y-th>
+                  <y-th>전압</y-th>
+                  <y-th>용량</y-th>
+                  <y-th>전압</y-th>
+                </y-tr>
+                <tr>
+                  <y-td style="white-space: nowrap;"><el-input v-model="data.item.building.rcvPower" style="width: 80px" />kW</y-td>
+                  <y-td style="white-space: nowrap;"><el-input v-model="data.item.building.rcvVolt" style="width: 80px" />V</y-td>
+                  <y-td style="white-space: nowrap;"><el-input v-model="data.item.building.genPower" style="width: 80px" />kW</y-td>
+                  <y-td style="white-space: nowrap;"><el-input v-model="data.item.building.genVolt" style="width: 80px" />V</y-td>
+                  <y-td style="white-space: nowrap;"><el-input v-model="data.item.building.solPower" style="width: 80px" />kW</y-td>
+                  <y-td style="white-space: nowrap;"><el-input v-model="data.item.building.solVolt" style="width: 80px" />V</y-td>
+                </tr>
+                
+              </table>
+            </y-td>
+          </y-tr> -->
+            </y-table>
+          </td>
+          <td style="vertical-align: bottom;">
+            <div style="height:45px; vertical-align: top; text-align: right; padding-right: 30px;">
+              <el-button size="default" @click="clickCancel">닫기</el-button>
+              <el-button size="default" type="primary" @click="clickSave">저장</el-button>
+            </div>
 
-    <y-table>
-      <y-tr v-if="data.item.cntrSeq > 0">
-        <y-th style="width: 120px">지킴이 계약번호</y-th>
-        <y-td>
-          {{ data.item.cntrSeq }}
-        </y-td>
-      </y-tr>
-      <y-tr>
-        <y-th>고객명</y-th>
-        <y-td>
-          <span v-if="data.item.cntrSeq > 0">
-            {{ data.item.custCompany.compName }}&nbsp;&nbsp;사업자번호: {{data.item.custCompany.bizNo}}
-          </span>
-          <div v-else>
-            <el-autocomplete 
-              v-model="data.item.custCompany.compName"
-              :fetch-suggestions="compSearch"
-              clearable
-              class="inline-input w-50"
-              value-key="compName"
-              placeholder="업체명"
-              @select="handleCustCompSelect"
-              style="width: 300px"
-            />
-        
-            <el-input type="hidden" v-model="data.item.custCompany.compSeq"></el-input>
-            <!-- <el-input v-model="data.item.custCompany.bizNo"></el-input> -->
-            &nbsp;&nbsp;<span v-if="data.item.custCompany.compSeq > 0">사업자번호: {{data.item.custCompany.bizNo}}</span>
-            <br/><el-button size="small" type="primary" @click="showCompanyForm">고객/건물 추가</el-button>
-          </div>
-        </y-td>
-      </y-tr>
-      <y-tr>
-        <y-th>건물명</y-th>
-        <y-td>
-          <span v-if="data.item.cntrSeq > 0">
-            {{ data.item.building.bdName }}&nbsp;&nbsp;&nbsp;<span v-if="!util.isEmpty(data.item.building.bdBizNo)">사업자번호 : {{ data.item.building.bdBizNo }}</span>
-          </span>
-          <span v-else>
-            <el-select v-model="data.item.building.bdSeq" size="small" placeholder="건물명" style="width: 250px" @change="changeBuilding">
-              <el-option v-for="item in data.buildingList.filter((b) => {return b.cntrStat === '00'})" :key="item.bdSeq" :label="item.bdName" :value="item.bdSeq" />
-            </el-select>
-            &nbsp;&nbsp;&nbsp;<span v-if="!util.isEmpty(data.item.building.bdBizNo)">사업자번호 : {{ data.item.building.bdBizNo }}</span>
-          </span>
-          
-        </y-td>
-      </y-tr>
+            <span style="color:blue;">고객정보</span>
+            <!-- 고객 -->
+            <y-table cols>
+              <y-tr>
+                <y-th>고객명</y-th>
+                <y-td colspan="3">
+                  <el-input type="hidden" v-model="data.item.custCompany.compSeq" />
+                  <el-input v-model="data.item.custCompany.compName" style="width: 250px" />
+                  <el-button size="small" type="primary" @click="showCustomerList">찾기</el-button>
+                  <el-button size="small" type="primary" @click="reset('custCompany')">신규</el-button>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>사업자번호</y-th>
+                <y-td><el-input v-model="data.item.custCompany.bizNo" /></y-td>
+                <y-th>대표자명</y-th>
+                <y-td><el-input v-model="data.item.custCompany.ceoName" /></y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>업태</y-th>
+                <y-td><el-input v-model="data.item.custCompany.bizType" /></y-td>
+                <y-th>종목</y-th>
+                <y-td><el-input v-model="data.item.custCompany.bizItem" /></y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>전화번호</y-th>
+                <y-td><el-input v-model="data.item.custCompany.compTel" /></y-td>
+                <y-th>팩스번호</y-th>
+                <y-td><el-input v-model="data.item.custCompany.compFax" /></y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>이메일</y-th>
+                <y-td><el-input v-model="data.item.custCompany.compEmail" /></y-td>
+                <y-th>우편번호</y-th>
+                <y-td><el-input v-model="data.item.custCompany.compZipcode" /></y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>주소</y-th>
+                <y-td><el-input v-model="data.item.custCompany.compAddr" /></y-td>
+                <y-th>상세주소</y-th>
+                <y-td><el-input v-model="data.item.custCompany.compAddrDtl" /></y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>수신처 정보</y-th>
+                <y-td colspan="3">
+                  <el-checkbox v-model="data.item.rcvSync" label="건물주소와 동일" @change="clickRcvSyc" />
+                  <table class="center">
+                    <colgroup>
+                      <col width="12%">
+                      <col width="38%">
+                      <col width="12%">
+                      <col width="38%">
+                    </colgroup>
+                    <tbody>
+                      <tr>
+                        <th>우편번호</th>
+                        <td style="text-align: left;"><el-input v-model="data.item.building.rcvZipcode"
+                            v-bind:disabled="data.item.rcvSync" style="width: 100px" /></td>
+                      </tr>
+                      <tr>
+                        <th>주소</th>
+                        <td><el-input v-model="data.item.building.rcvAddr" v-bind:disabled="data.item.rcvSync" /></td>
+                        <th>상세주소</th>
+                        <td><el-input v-model="data.item.building.rcvAddrDtl" v-bind:disabled="data.item.rcvSync" />
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>수신자명</th>
+                        <td><el-input v-model="data.item.building.rcvName" /></td>
+                        <th>연락처</th>
+                        <td><el-input v-model="data.item.building.rcvTel" /></td>
+                      </tr>
+                      <tr>
+                        <th>이메일</th>
+                        <td><el-input v-model="data.item.building.rcvEmail" /></td>
+                        <th>팩스번호</th>
+                        <td><el-input v-model="data.item.building.rcvFax" /></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </y-td>
+              </y-tr>
+            </y-table>
+          </td>
+        </tr>
+        <tr>
+          <td style="vertical-align: top; padding-top: 10px;">
+            <span style="color:blue;">계약정보</span>
+            <y-table>
+              <y-tr>
+                <y-th>계악기간</y-th>
+                <y-td colspan="3">
+                  <el-date-picker style="margin: 0px 0px; height: 24px; width: 150px" v-model="data.item.cntrSdate"
+                    format="YYYY.MM.DD" value-format="YYYYMMDD" /> ~
+                  <el-date-picker style="margin: 0px 0px; height: 24px; width: 150px" v-model="data.item.cntrEdate"
+                    format="YYYY.MM.DD" value-format="YYYYMMDD" />
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>청구형태</y-th>
+                <y-td colspan="3">
+                  <el-radio-group v-model="data.item.billType">
+                    <el-radio-button size="small" value="01">지로</el-radio-button>
+                    <el-radio-button size="small" value="02">계산서</el-radio-button>
+                    <el-radio-button size="small" value="03">카드</el-radio-button>
+                    <el-radio-button size="small" value="04">CMS</el-radio-button>
+                    <el-radio-button size="small" value="05">현금</el-radio-button>
+                  </el-radio-group>
+                </y-td>
+              </y-tr>
+              <y-tr v-if="data.item.billType === '04'">
+                <y-th>CMS 설정</y-th>
+                <y-td colspan="3">
+                  <y-table>
+                    <colgroup>
+                      <col width="15%">
+                      <col width="35%">
+                      <col width="15%">
+                      <col width="35%">
+                    </colgroup>
+                    <y-tr>
+                      <y-th>CMS 상태</y-th>
+                      <y-td colspan="3">
+                        <el-radio-group v-model="data.item.custCompany.cmsStat">
+                        <el-radio-button size="small" value="01">신규</el-radio-button>
+                        <el-radio-button size="small" value="02">유지</el-radio-button>
+                        <el-radio-button size="small" value="03">해지</el-radio-button>
+                      </el-radio-group>
+                      </y-td>
+                    </y-tr>
+                    <y-tr>
+                      <y-th>출금은행</y-th>
+                      <y-td>
+                        <el-select v-model="data.item.custCompany.cmsBank" placeholder="은행 선택">
+                          <el-option v-for="bank in data.bankList" :key="bank.codeValue" :label="bank.codeName" :value="bank.codeValue" />
+                        </el-select>
+                      </y-td>
+                      <y-th>출금계좌</y-th>
+                      <y-td>
+                        <el-input v-model="data.item.custCompany.cmsAccnt" placeholder="숫자만 입력"
+                          @input="data.item.custCompany.cmsAccnt = data.item.custCompany.cmsAccnt.replace(/[^0-9]/g, '')" />
+                      </y-td>
+                    </y-tr>
+                    <y-tr>
+                      <y-th>이용동의문서</y-th>
+                      <y-td colspan="3">CMS 상태가 신규일 경우 동의자료 업로드 필수 (jpg, gif, png 파일만 업로드 가능합니다.)
+                        <el-upload ref="cmsUploadRef" class="upload" :multiple="false" :headers="headers"
+                          :show-file-list="true" :auto-upload="false"
+                          accept=".gif, .jpg, .jpeg, .png"
+                          v-model:file-list="data.item.cmsFile">
+                          <template #trigger>
+                            <el-button type="primary">파일 선택</el-button>
+                          </template>
+                        </el-upload>
+                        <img v-if="data.item.custCompany.cmsFileName" :src="data.item.custCompany.cmsFileName" width='100'/>
+                      </y-td>
+                    </y-tr>
+                  </y-table>
 
-      <y-tr>
-        <y-th>계약형태</y-th>
-        <y-td>
-          <el-radio-group v-model="data.item.cntrType">
-            <el-radio-button size="small" value="01">안전관리</el-radio-button>
-            <el-radio-button size="small" value="02">상주대행</el-radio-button>
-            <el-radio-button size="small" value="10">유지보수</el-radio-button>
-            <el-radio-button size="small" value="11">안전관리 + 유지보수</el-radio-button>
-            <el-radio-button size="small" value="12">상주대행 + 유지보수</el-radio-button>
-          </el-radio-group>
-        </y-td>
-      </y-tr>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>과세유형</y-th>
+                <y-td>
+                  <el-radio-group v-model="data.item.vatFlag" @click="vatFlagClicked" @change="vatFlagChanged">
+                    <el-radio-button size="small" value="01">과세</el-radio-button>
+                    <el-radio-button size="small" value="02">비과세</el-radio-button>
+                    <el-radio-button size="small" value="03">소매매출</el-radio-button>
+                  </el-radio-group>
+                </y-td>
+                <y-th>계산서발행</y-th>
+                <y-td>
+                  <el-radio-group v-model="data.item.taxFlag">
+                    <el-radio-button size="small" value="01">발행</el-radio-button>
+                    <el-radio-button size="small" value="02">미발행</el-radio-button>
+                  </el-radio-group>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>계약금액</y-th>
+                <y-td colspan="3">공급가 <el-input v-model.number="data.item.supplyPrice" style="width: 100px"
+                    @change="changeSupplyPrice" /> 원
+                  부가세 <el-input v-model.number="data.item.vat" disabled style="width: 100px" /> 원
+                  총액 <el-input v-model.number="data.item.totalPrice" disabled style="width: 100px" /> 원</y-td>
+              </y-tr>
+              <y-tr>
+                <y-th> 청구일 </y-th>
+                <y-td> 매월 <el-input v-model="data.item.billDate" style="width: 50px" /> 일 </y-td>
+                <y-th>
+                  납부기한
+                </y-th>
+                <y-td>
+                  <el-radio-group v-model="data.item.dueMonth">
+                    <el-radio-button size="small" value="01">당월</el-radio-button>
+                    <el-radio-button size="small" value="02">차월</el-radio-button>
+                  </el-radio-group>
+                  &nbsp;&nbsp;&nbsp;&nbsp;
+                  <el-select v-model="data.item.dueDate" size="small" style="width: 60px">
+                    <el-option v-for="item in data.dueDates" :key="item.id" :label="item.name" :value="item.id" />
+                  </el-select>일
+                </y-td>
+              </y-tr>
+              <!-- <y-tr>
+      <y-th>정기점검일</y-th>
+      <y-td>
+        <el-date-picker v-model="data.item.lastdate" type="date" size="small" style="width: 120px" format="YYYY.MM.DD" value-format="YYYY-MM-DD" />
+      </y-td>
+    </y-tr> -->
+              <y-tr>
+                <y-th>계약상태</y-th>
+                <y-td colspan="3">
+                  <el-radio-group v-model="data.item.cntrStat">
+                    <el-radio-button size="small" value="01">진행</el-radio-button>
+                    <el-radio-button size="small" value="02">종료</el-radio-button>
+                  </el-radio-group>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>영업 담당자</y-th>
+                <y-td colspan="3">
+                  <el-input type="hidden" v-model="data.item.salesMemSeq" />
+                  <el-input v-model="data.item.salesMemName" style="width:250px" readonly />
+                  <el-button size="small" @click="showMemSearch('sales', true)">영업자변경</el-button>
+                  <el-button size="small" type="danger" @click="reset('sales')">삭제</el-button>
+                </y-td>
+              </y-tr>
 
-      <y-tr v-if="data.item.cntrType != '10'">
-        <y-th>한전 고객번호</y-th>
-        <y-td>
-          <el-input v-model="data.item.kepcoNo" />
-        </y-td>
-      </y-tr>
-      <y-tr v-if="data.item.cntrType != '10'">
-        <y-th>안전공사 고객번호</y-th>
-        <y-td>
-          <el-input v-model="data.item.kescoNo" />
-        </y-td>
-      </y-tr>
-      <!-- <y-tr>
-        <y-th>점검일</y-th>
-        <y-td> 매월 <el-input v-model="data.item.companyno" style="width: 50px" /> 일 </y-td>
-      </y-tr> -->
-      <y-tr>
-        <y-th>건물관리자</y-th>
-        <y-td>
-          <el-input v-model="data.item.building.bdManager" />
-        </y-td>
-      </y-tr>
-      <y-tr>
-        <y-th>건물관리자 연락처</y-th>
-        <y-td>
-          <el-input v-model="data.item.building.bdManagerTel" />
-        </y-td>
-      </y-tr>
-      <!-- <y-tr>
-        <y-th>건물관리자 이메일</y-th>
-        <y-td>
-          <el-input v-model="data.item.manageremail" />
-        </y-td>
-      </y-tr> -->
-
-      <y-tr>
-        <y-th>계악일</y-th>
-        <y-td>
-          <el-date-picker style="margin: 0px 0px; height: 24px; width: 150px" v-model="data.item.cntrSdate" format="YYYY.MM.DD" value-format="YYYYMMDD" /> ~
-          <el-date-picker style="margin: 0px 0px; height: 24px; width: 150px" v-model="data.item.cntrEdate" format="YYYY.MM.DD" value-format="YYYYMMDD" />
-        </y-td>
-      </y-tr>
-      <y-tr>
-        <y-th>계약금액</y-th>
-        <y-td>공급가 <el-input v-model.number="data.item.supplyPrice" style="width: 100px" @change="changeSupplyPrice" /> 원
-          부가세 <el-input v-model.number="data.item.vat" disabled style="width: 100px" /> 원
-          총액 <el-input v-model.number="data.item.totalPrice" disabled style="width: 100px" /> 원</y-td>
-      </y-tr>
-      <y-tr>
-        <y-th>청구형태</y-th>
-        <y-td>
-          <el-radio-group v-model="data.item.billType">
-            <el-radio-button size="small" value="01">지로</el-radio-button>
-            <el-radio-button size="small" value="02">계산서</el-radio-button>
-            <el-radio-button size="small" value="03">카드</el-radio-button>
-            <el-radio-button size="small" value="04">CMS</el-radio-button>
-            <el-radio-button size="small" value="05">현금</el-radio-button>
-          </el-radio-group>
-
-          <!-- &nbsp;&nbsp;<el-checkbox v-model="data.item.vatFlagCheck" label="비과세" size="small" @click="vatFlagChanged" /> -->
-        </y-td>
-      </y-tr>
-      <y-tr>
-        <y-th>과세유형</y-th>
-        <y-td>
-          <el-radio-group v-model="data.item.vatFlag" @click="vatFlagClicked" @change="vatFlagChanged">
-            <el-radio-button size="small" value="01">과세</el-radio-button>
-            <el-radio-button size="small" value="02">비과세</el-radio-button>
-            <el-radio-button size="small" value="03">소매매출</el-radio-button>
-          </el-radio-group>
-        </y-td>
-      </y-tr>
-      <y-tr>
-        <y-th> 청구일 </y-th>
-        <y-td> <el-input v-model="data.item.billDate" style="width: 50px" /> 일 </y-td>
-      </y-tr>
-
-      <y-tr>
-        <y-th>
-          <!--
-          <span v-if="data.item.billingtype == 2">청구일</span>
-          <span v-else>수금일</span>
-          -->
-          납부기한
-        </y-th>
-        <y-td>
-          <el-radio-group v-model="data.item.dueMonth">
-            <el-radio-button size="small" value="01">당월</el-radio-button>
-            <el-radio-button size="small" value="02">차월</el-radio-button>
-          </el-radio-group>
-          &nbsp;&nbsp;&nbsp;&nbsp;
-          <el-input v-model="data.item.dueDate" style="width: 50px" /> 일
-        </y-td>
-      </y-tr>
-
-      <y-tr>
-        <y-th>계약담당자</y-th>
-        <y-td>
-          <el-input v-model="data.item.taxMemName" />
-        </y-td>
-      </y-tr>
-      <y-tr>
-        <y-th>계약담당자 연락처</y-th>
-        <y-td>
-          <el-input v-model="data.item.taxMemTel" />
-        </y-td>
-      </y-tr>
-      <y-tr>
-        <y-th>계약담당자 이메일</y-th>
-        <y-td>
-          <el-input v-model="data.item.taxMemEmail" />
-        </y-td>
-      </y-tr>
-      <!-- <y-tr>
-        <y-th>정기점검일</y-th>
-        <y-td>
-          <el-date-picker v-model="data.item.lastdate" type="date" size="small" style="width: 120px" format="YYYY.MM.DD" value-format="YYYY-MM-DD" />
-        </y-td>
-      </y-tr> -->
-      <y-tr>
-        <y-th>상태</y-th>
-        <y-td>
-          <el-radio-group v-model="data.item.cntrStat">
-            <el-radio-button size="small" value="01">진행</el-radio-button>
-            <el-radio-button size="small" value="02">종료</el-radio-button>
-          </el-radio-group>
-        </y-td>
-      </y-tr>
-
-      <y-tr>
-        <y-th>점검 담당자</y-th>
-        <y-td>
-          <el-input type="hidden" v-model.number="data.item.checkMember.memSeq" />
-          <el-input v-model="data.item.checkMember.memName" style="width:250px" readonly />
-          <el-button size="small" @click="showMemSearch('check')">점검자변경</el-button>
-        </y-td>
-      </y-tr>
-      <y-tr>
-        <y-th>영업 담당자</y-th>
-        <y-td>
-          <el-input type="hidden" v-model.number="data.item.salesMemSeq" />
-          <el-input v-model="data.item.salesMemName" style="width:250px" readonly />
-          <el-button size="small" @click="showMemSearch('sales')">영업자변경</el-button>
-        </y-td>
-      </y-tr>
-
-      <y-tr>
-        <y-th>특이사항</y-th>
-        <y-td>
-          <el-input v-model="data.item.remark" :rows="5" type="textarea" />
-        </y-td>
-      </y-tr>
-    </y-table>
-
+              <y-tr>
+                <y-th>특이사항</y-th>
+                <y-td colspan="3">
+                  <el-input v-model="data.item.remark" :rows="5" type="textarea" />
+                </y-td>
+              </y-tr>
+            </y-table>
+          </td>
+          <td style="vertical-align: top; padding-top: 10px;">
+            <!-- 첨부파일 목록 -->
+            <span style="color:blue;">계약 관련 파일 목록</span>
+            <y-table>
+              <y-tr>
+                <y-td>
+                  <div class="upload-container">
+                    <el-upload :headers="headers" :multiple="true" :show-file-list="true" :auto-upload="false"
+                      v-model:file-list="data.item.files">
+                      <el-button size="small" type="success">파일 선택</el-button>
+                    </el-upload>
+                    <el-button size="small" type="primary" @click="clickFileUpload">업로드</el-button>
+                  </div>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-td>
+                  <el-table :data="data.item.fileList" border :height="340" ref="delRef"
+                    @selection-change="delRefChange">
+                    <el-table-column type="selection" width="40" align="center" />
+                    <el-table-column label="등록일" align="center" width="140">
+                      <template #default="scope">
+                        {{ util.timestampToDate(scope.row.regDtm) }}
+                      </template>
+                    </el-table-column>
+                    <el-table-column label="파일명" prop="orgName" />
+                    <el-table-column label="다운로드" width="100">
+                      <template #default="scope">
+                        <el-button size="small" type="primary" @click="download(scope.row.fileSeq)">다운로드</el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                  <el-button style="float:right;" size="small" type="danger" @click="deleteCompFile">선택삭제</el-button>
+                </y-td>
+              </y-tr>
+            </y-table>
+          </td>
+        </tr>
+      </tbody>
+    </table>
     <template #footer>
-      <el-button size="small" @click="clickCancel">취소</el-button>
-      <el-button size="small" type="primary" @click="clickSubmit"><span v-if="data.item.cntrSeq > 0">수정</span><span v-else>등록</span></el-button>
+      <el-button size="small" @click="clickCancel">닫기</el-button>
+      <el-button size="small" type="primary" @click="clickSave">저장</el-button>
     </template>
   </el-dialog>
-  <!-- 계약 단건 등록 화면 끝 -->
 
   <!-- 고객업체 및 건물 등록화면 시작 -->
   <el-dialog v-model="data.dialog_company" width="800px">
@@ -524,7 +819,8 @@
       </div>
     </div>
 
-    <el-table :data="data.buildingList" border height="200" @row-click="clickUpdateBuilding" ref="buildingRef" @selection-change="changeListBuilding" v-if="data.item.custCompany.compSeq > 0">
+    <el-table :data="data.buildingList" border height="200" @row-click="clickUpdateBuilding" ref="buildingRef"
+      @selection-change="changeListBuilding" v-if="data.item.custCompany.compSeq > 0">
       <el-table-column type="selection" width="40" align="center" />
       <el-table-column prop="bdName" label="건물명" align="left" width="180" />
       <el-table-column prop="cntrStatName" label="계약상태" align="left" width="70" />
@@ -559,7 +855,7 @@
       <y-tr>
         <y-th>건물대표자<span style="color: red">*</span></y-th>
         <y-td>
-          <el-input v-model="building.bdCeoName" v-bind:disabled="building.check"/>
+          <el-input v-model="building.bdCeoName" v-bind:disabled="building.check" />
         </y-td>
       </y-tr>
       <!-- <y-tr>
@@ -586,7 +882,7 @@
           <el-input v-model="building.bdAddrDtl" />
         </y-td>
       </y-tr>
-      
+
       <y-tr>
         <y-th>우편수령지 우편번호</y-th>
         <y-td>
@@ -626,138 +922,11 @@
       <el-button size="small" type="primary" @click="clickSubmitBuilding">저장</el-button>
     </template>
   </el-dialog>
-  <!-- 고객업체 및 건물 등록화면 끝 --> 
+  <!-- 고객업체 및 건물 등록화면 끝 -->
 
   <!-- 설비 관리 화면 시작 -->
   <el-dialog v-model="data.visibleFacility" :width="width(100)">
     <FacilityInsert />
-  </el-dialog>
-
-  <!-- 매출 실행 다이얼로그 -->
-  <el-dialog v-model="bill.visible" width="1200px">
-    <y-table style="margin: 10px 0px">
-      <y-tr>
-        <y-th style="width: 90px">
-          <el-select v-model.number="bill.durationtype" @change="calcPrice" size="small" style="margin-left: 5px; width: 80px">
-            <el-option v-for="item in bill.durationtypes" :key="item.id" :label="item.name" :value="item.id" />
-          </el-select>
-        </y-th>
-        <y-td v-if="bill.durationtype == 1">
-          <el-select v-model.number="bill.month" @change="calcPrice" placeholder="개월" size="small" style="width: 100px">
-            <el-option v-for="item in bill.months" :key="item.id" :label="item.name" :value="item.id" />
-          </el-select>
-        </y-td>
-        <y-th v-if="bill.durationtype == 1">기준월</y-th>
-        <y-td v-if="bill.durationtype == 1">
-          <el-radio-group v-model.number="bill.base" size="small">
-            <el-radio-button value="-1">지난달</el-radio-button>
-            <el-radio-button value="0">이번달</el-radio-button>
-            <el-radio-button value="1">다음달</el-radio-button>
-          </el-radio-group>
-        </y-td>
-        <y-td v-if="bill.durationtype == 2">
-          <div style="display: flex; justify-content: space-between; gap: 5px; margin-bottom: 0px">
-            <el-select v-model.number="bill.year" placeholder="년도" size="small" style="width: 80px">
-              <el-option v-for="item in bill.years" :key="item.id" :label="item.name" :value="item.id" />
-            </el-select>
-
-            <el-checkbox-group v-model="bill.durationmonth" size="small">
-              <el-checkbox-button v-for="item in bill.durationmonths" :key="item.id" :value="item.id">
-                {{ item.name }}
-              </el-checkbox-button>
-            </el-checkbox-group>
-          </div>
-        </y-td>
-      </y-tr>
-    </y-table>
-    <el-table :data="bill.items" border :height="400" width="950px">
-      <el-table-column prop="compCntrNo" label="고객번호" align="right" width="70" />
-      <el-table-column label="건물/고객" align="center">
-        <template #default="scope">
-          <div style="float: left;margin-left: 5px;">[건물명] {{ scope.row.building.bdName }}</div>
-          <div style="float: left;margin-left: 5px;">[고객명] {{ scope.row.custCompany.compName }}</div>
-          <div style="float: left;margin-left: 5px;">[사업자번호] {{ scope.row.custCompany.bizNo }}</div>
-        </template>
-      </el-table-column>
-      <!-- <el-table-column label="건물명" align="left">
-        <template #default="scope">
-          {{ scope.row.building.bdName }}
-        </template>
-      </el-table-column>
-      <el-table-column label="고객명" align="left">
-        <template #default="scope">
-          {{ scope.row.custCompany.compName }}
-        </template>
-      </el-table-column>
-      <el-table-column prop="custCompany.bizNo" label="사업자번호" align="center" width="100" />
-      -->
-      <el-table-column label="공급가액" align="center" width="90">
-        <template #default="scope">
-          <div style="display: flex"><el-input v-model.number="scope.row.supplyPrice" />&nbsp;원</div>
-        </template>
-      </el-table-column>
-      <el-table-column label="부가세" align="center" width="90">
-        <template #default="scope">
-          <div style="display: flex"><el-input v-model.number="scope.row.vat" />&nbsp;원</div>
-        </template>
-      </el-table-column>
-      <el-table-column label="합계금액" align="center" width="100">
-        <template #default="scope"> {{ util.money(util.getInt(scope.row.supplyPrice) + util.getInt(scope.row.vat)) }} 원 </template>
-      </el-table-column>
-      <el-table-column label="청구방법" align="center" width="100">
-        <template #default="scope">
-          <el-select v-model="scope.row.billType" size="small" style="margin-left: 5px; width: 80px">
-            <el-option v-for="item in bill.billTypes" :key="item.id" :label="item.name" :value="item.id" />
-          </el-select>
-        </template>
-      </el-table-column>
-      <el-table-column label="납부기한" align="center" width="140">
-        <template #default="scope">
-          <el-select v-model="scope.row.dueMonth" size="small" style="width: 60px">
-            <el-option v-for="item in data.dueMonths" :key="item.id" :label="item.name" :value="item.id" />
-          </el-select>
-          <el-input v-model.number="scope.row.dueDate" style="width: 40px" />일
-        </template>
-      </el-table-column>
-      <el-table-column label="청구일" align="center" width="80">
-        <template #default="scope">
-          <!-- <span v-if="scope.row.billDate > 0">{{ scope.row.billDate }} 일</span> -->
-          <div style="display: flex"><el-input v-model.number="scope.row.billDate" />일</div>
-        </template>
-      </el-table-column>
-
-      <el-table-column label="담당자" align="center" width="60">
-        <template #default="scope">
-          <!-- {{ getUser(scope.row.user).name }} -->
-            {{ scope.row.taxMemName }}
-        </template>
-      </el-table-column>
-      <el-table-column label="적요/비고" align="center" width="200">
-        
-        <template #default="scope">
-          <span style="text-align: left;">
-          적요 <el-input v-model="scope.row.summary" placeholder="적요" style="width:140px;"/><br/>
-          비고 <el-input v-model="scope.row.info" placeholder="비고" style="width:140px;"/>
-        </span>
-        </template>
-      
-      </el-table-column>
-      <!-- <el-table-column label="적요" align="center" width="200">
-        <template #default="scope">
-          <el-input v-model="scope.row.summary" />        
-        </template>
-      </el-table-column>
-      <el-table-column label="비고" align="center" width="200">
-        <template #default="scope">
-          <el-input v-model="scope.row.info" />        
-        </template>
-      </el-table-column> -->
-    </el-table>
-
-    <template #footer>
-      <el-button size="small" @click="bill.visible = false">취소</el-button>
-      <el-button size="small" type="primary" @click="clickBillSubmit">매출 실행</el-button>
-    </template>
   </el-dialog>
 
   <el-dialog v-model="data.visibleBusiness" width="800px">
@@ -780,23 +949,24 @@
 
   <!-- 점검자 정보 -->
   <el-dialog v-model="data.visibleInspector" width="800px">
+    점검자 정보
     <y-table style="margin: 10px 0px">
       <y-tr>
         <y-th style="width: 80px">이름</y-th>
         <y-td>
-          {{ data.item.checkMember.memName }}
+          {{ data.item.checkMember?.memName }}
         </y-td>
       </y-tr>
       <y-tr>
         <y-th>소속</y-th>
         <y-td>
-          
+          {{ data.item.checkMember?.deptName }}
         </y-td>
       </y-tr>
       <y-tr>
         <y-th>연락처</y-th>
         <y-td>
-          {{ data.item.checkMember.memTel }}
+          {{ data.item.checkMember?.memTel }}
         </y-td>
       </y-tr>
     </y-table>
@@ -807,14 +977,18 @@
     </template>
   </el-dialog>
 
+  <!-- 직원목록 -->
   <el-dialog v-model="data.visibleInspectors" width="800px">
     <div style="display: flex; justify-content: space-between; gap: 5px; margin-bottom: 10px; margin-top: 30px;">
-      <el-input v-model="data.member.memName" placeholder="직원명을 입력하세요." style="width: 250px" @keyup.enter.native="searchMember(true)" />
-      <el-button size="small" class="filter-item" style="margin-right: 20px;" type="primary" @click="searchMember(true)">검색</el-button>
-      <el-input type="hidden" v-model="data.memRoleType"/>
+      <el-input v-model="data.member.memName" placeholder="직원명을 입력하세요." style="width: 250px"
+        @keyup.enter.native="searchMember(true)" />
+      <el-button size="small" class="filter-item" style="margin-right: 20px;" type="primary"
+        @click="searchMember(true)">검색</el-button>
+      <el-input type="hidden" v-model="data.memRoleType" />
     </div>
     <!-- <el-table :data="data.memberList" highlight-current-row border :height="height(170)" ref="listRef" @current-change="changeInspectorList" style="height: 600px" v-infinite="getInspectors"> -->
-    <el-table :data="data.memberList" highlight-current-row border :height="height(170)" ref="listRef" @row-click="clickSubmitInspector" style="height: 600px" v-infinite="searchMember">
+    <el-table :data="data.memberList" highlight-current-row border :height="height(170)" ref="listRef"
+      @row-click="clickSubmitInspector" style="height: 600px" v-infinite="searchMember">
       <el-table-column prop="memId" label="로그인아이디" align="left" />
       <el-table-column prop="memName" label="이름" align="left" width="80" />
       <el-table-column label="팀" align="left" width="100">
@@ -835,10 +1009,68 @@
       <!--<el-button size="small" type="primary" @click="clickSubmitInspector">등록</el-button>-->
     </template>
   </el-dialog>
+
+  <el-dialog v-model="data.visibleBuilding" width="800px">
+    <div style="display: flex; justify-content: space-between; gap: 5px; margin-bottom: 10px; margin-top: 30px;">
+      <el-autocomplete v-model="data.popBdName" :fetch-suggestions="buildingSearch" clearable class="inline-input w-50"
+        value-key="bdName" placeholder="업체명/건물명" @clear="clearBuilding" @select="handleBuildingSelect"
+        style="width: 300px" />
+    </div>
+    <el-table :data="data.buildingList" highlight-current-row border :height="height(170)" ref="listRef"
+      style="height: 600px">
+      <el-table-column label="선택" header-align="center" align="left" width="60">
+        <template #default="scope">
+          <el-button v-if="scope.row.cntrStatName != '진행'" size="small" class="filter-item" type="success"
+            @click="selBuilding(scope.row)">선택</el-button>
+        </template>
+      </el-table-column>
+      <el-table-column prop="bdName" label="건물명" header-align="center" align="left" width="180" />
+      <el-table-column prop="cntrStatName" label="계약상태" header-align="center" align="left" width="80" />
+      <el-table-column label="주소" header-align="center" align="left">
+        <template #default="scope">
+          {{ scope.row.bdAddr }} {{ scope.row.bdAddrDtl }}
+        </template>
+      </el-table-column>
+      <el-table-column prop="custCompany.compName" label="고객명" header-align="center" align="left" width="120" />
+      <el-table-column prop="custCompany.bizNo" label="사업자번호" header-align="center" align="left" width="100" />
+      <el-table-column prop="custCompany.ceoName" label="대표자명" header-align="center" align="left" width="80" />
+    </el-table>
+    <template #footer>
+      <el-button size="small" @click="data.visibleBuilding = false">닫기</el-button>
+    </template>
+  </el-dialog>
+
+  <el-dialog v-model="data.visibleComp" width="800px">
+    <div style="display: flex; justify-content: space-between; gap: 5px; margin-bottom: 10px; margin-top: 30px;">
+      <el-autocomplete v-model="data.popCompName" :fetch-suggestions="compSearch" clearable class="inline-input w-50"
+        value-key="compName" placeholder="업체명/건물명" @clear="clearCompany" @select="handleCustCompSelect"
+        style="width: 300px" />
+    </div>
+    <el-table :data="data.customerList" highlight-current-row border :height="height(170)" ref="listRef"
+      style="height: 600px">
+      <el-table-column label="선택" header-align="center" align="left" width="60">
+        <template #default="scope">
+          <el-button size="small" class="filter-item" type="success" @click="selCustCompany(scope.row)">선택</el-button>
+        </template>
+      </el-table-column>
+      <el-table-column prop="compName" label="고객명" header-align="center" align="left" width="180" />
+      <el-table-column prop="bizNo" label="사업자번호" header-align="center" align="left" width="120" />
+      <el-table-column prop="ceoName" label="대표자명" header-align="center" align="left" width="80" />
+      <el-table-column label="소속건물" align="left" header-align="center" min-width="200">
+        <template #default="scope">
+          <div v-for="bd in scope.row.buildingList">{{ bd.bdName }}</div>
+        </template>
+      </el-table-column>
+    </el-table>
+    <template #footer>
+      <el-button size="small" @click="data.visibleComp = false">닫기</el-button>
+    </template>
+  </el-dialog>
+
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, onMounted, onUnmounted, getCurrentInstance } from 'vue'
 import router from '~/router'
 import { util, size } from '~/global'
 import { User, Customer, Building, Company, Customercompanylist, Companylist, Department } from '~/models'
@@ -863,14 +1095,13 @@ const model = Customer
 const item = {
   cntrSeq: 0,
   number: 0,
-  kepcoNo: '',
-  kescoNo: '',
   // type: Customer.type.outsourcing,
   // checkdate: 1,  //점검일 사용 안함. 
   // checkMemSeq: 0,
   // checkMemName: '',
   // checkMemTel: '',
   // checkMemEmail: '',
+  preCompCntrNo: '',
   cntrSdate: null,
   cntrEdate: null,
   supplyPrice: null,
@@ -878,6 +1109,10 @@ const item = {
   totalPrice: 0,
   cntrType: '01',
   billDate: 1,
+  taxMemSync: false,
+  custBdSync: false,  //건물정보가 고객정보와 동일 여부. 
+  rcvSync: false,
+  taxMemSyncFlag: '02',
   taxMemName: '',
   taxMemTel: '',
   taxMemEmail: '',
@@ -900,10 +1135,25 @@ const item = {
     memTel: '',
     memEmail: '',
   },
+  subMember: {
+    memSeq: 0,
+    memName: '',
+    memTel: '',
+    memEmail: '',
+  },
   building: {
     bdSeq: null,
     bdName: '',
+    kepcoNo: '',
+    kescoNo: '',
   },
+  files: [],
+  fileList: [],
+  // CMS 관련 필드들
+  cmsId: '',
+  cmsBank: '',
+  cmsAccount: '',
+  cmsAgreementFiles: [],
   // extra: {
   //   building: {
   //     id: null,
@@ -964,8 +1214,7 @@ const building = reactive({
   bdCeoName: '',
   bdManager: '',
   bdManagerTel: '',
-  bdAccntStaff: '',
-  bdAccntStaffTel: '',
+  bdManagerEmail: '',
   bdAddr: '',
   bdAddrDtl: '',
   bdZipcode: '',
@@ -999,17 +1248,22 @@ const data = reactive({
   mode: 'normal',
   items: [],
   total: 0,
+  popCompName: '',
+  popBdName: '',
   // page: 1,
   // pagesize: 50,
   item: util.clone(item),
   visible: false, //
   single: false,  //계약 단건 등록 창
+  detail: false,  //계약 종합관리 창
   dialog_company: false, //
-  multi: false, 
+  multi: false,
   visibleFacility: false,
   visibleBusiness: false,
   visibleInspector: false,
   visibleInspectors: false,
+  visibleComp: false,
+  visibleBuilding: false,
   search: {
     name: '',
     compCntrNo: null,
@@ -1024,6 +1278,7 @@ const data = reactive({
     billType: '',
     cntrType: null,
     cntrStat: '01',
+    vatFlag: '',
     checkMemName: '',
     salesMemName: '',
     type: 0,
@@ -1043,6 +1298,8 @@ const data = reactive({
   contractList: [],
   memberList: [],
   buildingList: [],
+  allBuildingList: [],
+  allCustomerList: [],
   business: {
     items: [],
     total: 0,
@@ -1083,21 +1340,68 @@ const data = reactive({
     { id: '04', name: 'CMS' },
     { id: '05', name: '현금' },
   ],
+  vatFlags: [
+    { id: '', name: '과세유형' },
+    { id: '01', name: '과세' },
+    { id: '02', name: '비과세' },
+    { id: '03', name: '소매매출' },
+  ],
   dueMonths: [
-    {id: '', name: '선택'},
-    {id: '01', name: '당월'},
-    {id: '02', name: '차월'},
+    { id: '', name: '선택' },
+    { id: '01', name: '당월' },
+    { id: '02', name: '차월' },
+  ],
+  dueDates: [
+    { id: '', name: '선택' },
+    { id: '1', name: '1' },
+    { id: '2', name: '2' },
+    { id: '3', name: '3' },
+    { id: '4', name: '4' },
+    { id: '5', name: '5' },
+    { id: '6', name: '6' },
+    { id: '7', name: '7' },
+    { id: '8', name: '8' },
+    { id: '9', name: '9' },
+    { id: '10', name: '10' },
+    { id: '11', name: '11' },
+    { id: '12', name: '12' },
+    { id: '13', name: '13' },
+    { id: '14', name: '14' },
+    { id: '15', name: '15' },
+    { id: '16', name: '16' },
+    { id: '17', name: '17' },
+    { id: '18', name: '18' },
+    { id: '19', name: '19' },
+    { id: '20', name: '20' },
+    { id: '21', name: '21' },
+    { id: '22', name: '22' },
+    { id: '23', name: '23' },
+    { id: '24', name: '24' },
+    { id: '25', name: '25' },
+    { id: '26', name: '26' },
+    { id: '27', name: '27' },
+    { id: '28', name: '28' },
+    { id: '29', name: '29' },
+    { id: '30', name: '30' },
+    { id: '31', name: '31' },
   ],
   building: {
     bdBizNo: '',
   },
   inspectorchange: false,
+  bankList: [],
 })
 
-
+const handleEnterKey = async (event) => {
+  if (event.target) {
+    // console.log("## blue 후 검색");
+    event.target.blur();
+    await clickSearch();
+  }
+}
 
 async function clickSearch() {
-  console.log("clickSearch")
+  // console.log("clickSearch")
   await getItems(true)
 }
 
@@ -1107,78 +1411,74 @@ function clickInspectorSearch() {
 
 async function initData() {
   let res = await Customer.init()
-  console.log(res)
+  // console.log(res)
   let result = res.result;
-  if(result.code === 1) {
+  if (result.code === 1) {
     data.company = res.company;
     data.summary = res.summary;
     data.memberList = res.memberList;
-    data.customerList = res.customerList;
-    // console.log("고객목록::")
-    // console.log(data.customerList)
-    //data.customerList = [{compSeq: 0, compName: ''}, ...res.customerList]
+
+    data.memberList = [{ memSeq: 0, memName: '' }, ...res.memberList]
+
+    const customerList = res.customerList;
+
+    //고객목록 생성 및 가나다순 정렬 -> 동일 고객을 그루핑하고 하위에 buildingList를 담음
+    data.allCustomerList = customerList.reduce((result, company) => {
+      const compSeq = company.compSeq;
+      if (!result[compSeq]) {
+        result[compSeq] = { company, buildingList: [] };
+      }
+      result[compSeq] = { ...company, buildingList: result[compSeq].buildingList };
+
+      result[compSeq].buildingList.push(company.building);
+
+      return result;
+    }, {});
+
+    data.allCustomerList = Object.values(data.allCustomerList);
+    data.allCustomerList = data.allCustomerList.sort((a, b) => a.compName.localeCompare(b.compName));
+    //리스트를 건물 중심으로 재설정, 가나다순 정렬
+    // data.buildingList = customerList.filter(company => !util.isEmpty(company.building)).sort((a, b) => a.building.bdName?.localeCompare(b.building.bdName));
+    data.allBuildingList = customerList.map(({ building, ...companyRest }) => ({
+      ...building,
+      custCompany: { ...companyRest }
+    })).sort((a, b) => a.bdName?.localeCompare(b.bdName));
+
+    data.customerList = util.clone(data.allCustomerList);
+    data.buildingList = util.clone(data.allBuildingList);
+    //console.log(data.item.buildingList)
+    console.log(data.customerList)
+    // console.log(data.buildingList)
+
   }
-  // if (res.companys == null) {
-  //   res.companys = []
-  // }
-
-  // if (res.users == null) {
-  //   res.users = []
-  // }
-
-  // let companys = res.companys.map(item => item.extra.company)
-
-  // data.companys = [{ id: 0, name: ' ' }, ...companys]
-
-  // data.users = [{ id: 0, name: ' ' }, ...res.users]
-  data.memberList = [{memSeq: 0, memName: ''}, ...res.memberList]
-
-  // res.score = res.score.toFixed(1)
-  // data.status = res
-
-  // if (res.departments == null) {
-  //   res.departments = []
-  // }
-
-  // data.departments = [{ id: 0, name: ' ' }, ...res.departments]
 }
 
 //계약목록 가져오기
-async function getItems(reset) {
+async function getItems(reset: boolean) {
   if (reset == true) {
     data.page.pageNo = 1
     data.items = []
+    initData();
+  } else {
+    if (data.total < data.page.pageSize) {
+      // console.log("total < pageSize")
+      return;
+    }
   }
-
-  // let res = await model.find({
-  //   name: data.search.text,
-  //   page: data.page,
-  //   pagesize: data.pagesize,
-  //   company: data.session.company,
-  //   building: data.search.building,
-  //   billingtype: data.search.billingtype,
-  //   status: data.search.status,
-  //   startdate: data.search.startdate,
-  //   enddate: data.search.enddate,
-  //   orderby: 'b_name',
-  // })
-
-  // let res = await model.getContractList({
-  //   page: data.page,
-  // })
+  console.log("검색 전 page::", data.page);
   data.search.page = data.page
-  const res = await model.getContractList(data.search)
-
-  const result = res.result;
-  if(result.code != 1) {
+  let res = await model.getContractList(data.search)
+  // console.log(res);
+  let result = res.result;
+  if (result.code != 1) {
     util.alert(result.msg)
     return;
   }
-
   const contractList = res.contractList;
-  
-
   let items = []
+  console.log("검색 후 page::", res.page);
+  const page = res.page;
+  data.page = page;
 
   for (let i = 0; i < contractList.length; i++) {
     let item = contractList[i]
@@ -1188,19 +1488,176 @@ async function getItems(reset) {
 
     // data.items.push(item)
   }
-
-  // data.total = res.total
-  // data.items = data.items.concat(items)
-  if(reset === true) {
+  if (reset === true || data.page.pageNo === 1) {
     data.items = items
   } else {
     data.items.push(...items)
   }
-  
-  
 
+  if (page.pageNo === 1 || page.totalCnt > 0) {
+    console.log(`${page.pageNo} ${page.totalCnt}`);
+    data.total = page.totalCnt;
+  }
   data.page.pageNo++
+  //은행코드 목록
+  res = await Customer.listCode('BANK');
+  if (util.checkResponse(res)) {
+    data.bankList = res.codeList;
+  }
 }
+
+/**
+ * 계약관련 업무파일 업로드
+ */
+async function clickFileUpload() {
+  console.log(data.item.files)
+  if (util.isEmpty(data.item.files)) {
+    util.alert("파일을 선택해주세요.");
+    return;
+  }
+  util.loading(true);
+
+  //let filenames = external.files.map(item => item.response.filename)
+  // await Extra.external(external.type, filenames)
+  const uploadParam = {
+    fileList: data.item.files,
+    cntrSeq: data.item.cntrSeq,
+    bdSeq: data.item.bdSeq,
+  };
+  console.log(uploadParam);
+  const res = await Extra.fileUpload(uploadParam);
+  const result = res.result;
+  util.loading(false);
+  if (util.isEmpty(res)) {
+    util.alert("오류가 발생했습니다. 관리자에게 문의하세요.");
+    return;
+  } else if (result.code != 1) {
+    util.alert(result.msg);
+    return;
+  } else {
+    util.alert("저장되었습니다.");
+    await listCompFile();
+  }
+
+  data.item.files = [];
+}
+
+//파일 다운로드
+async function download(fileSeq: number) {
+  // location.href= import.meta.env.VITE_API_URL + "/api/v1/download/file/" + fileSeq;
+  window.open(import.meta.env.VITE_API_URL + "/api/v1/download/file/" + fileSeq, "_blank");
+}
+
+async function deleteCompFile() {
+  const seqs = delRef.value.map(item => item.fileSeq);
+  if (util.isEmpty(seqs)) {
+    util.alert("선택된 파일이 없습니다.");
+    return;
+  }
+  if (confirm("삭제하시겠습니까?")) {
+    util.loading(true);
+    const res = await Extra.deleteCompFile(seqs.join(','));
+    const result = res.result;
+    util.loading(false);
+    if (util.checkResponse(res)) {
+      //화면 목록에서 빼기
+      const fileList = data.item.fileList.filter(item => !seqs.includes(item.fileSeq));
+      data.item.fileList = fileList;
+
+      util.alert("삭제되었습니다.");
+    }
+  }
+
+  // util.loading(true);
+  // const res = await Extra.deleteCompFile(seqs.join(','));
+  // const result = res.result;
+  // util.loading(false);
+  // if(util.checkResponse(res)) {
+  //   //화면 목록에서 빼기
+
+  //   util.alert("삭제되었습니다.");
+  // }
+}
+
+/**
+ * 업체 목록 다이얼로그 보이기
+ */
+function showCustomerList() {
+  // console.log(data.customerList);
+  data.customerList = util.clone(data.allCustomerList);
+  data.popCompName = '';
+  data.visibleComp = true;
+}
+function showBuildingList() {
+  data.buildingList = util.clone(data.allBuildingList);
+  data.popBdName = '';
+  data.visibleBuilding = true;
+}
+
+async function searchCompany(reset: boolean) {
+
+}
+
+/**
+ * 선택된 건물정보 반영
+ * @param bdSeq 
+ */
+async function selBuilding(building: any) {
+  //console.log(bdSeq);
+  // const res = await Building.get(bdSeq);
+  // console.log(res)
+  // if(util.checkResponse(res)) {
+  //     data.item.building = util.clone(res.building);
+  // }
+  data.item.building = util.clone(building);
+  data.visibleBuilding = false;
+}
+
+/**
+ * 계약 다이얼로그에 선택된 고객업체정보 반영
+ */
+async function selCustCompany(company: any) {
+  // const res = await Company.get(compSeq);
+  // console.log(res)
+  // if(util.checkResponse(res)) {
+  //     data.item.custCompany = util.clone(res.company);
+  //     console.log(data.item.custCompany);
+  // }
+  console.log(company)
+  data.item.custCompany = util.clone(company);
+  data.visibleComp = false;
+}
+
+/**
+ * 점검자/2nd/영업자 삭제
+ * @param type 
+ */
+async function reset(type: string) {
+  switch (type) {
+    case "check":
+      data.item.checkMember.memSeq = '';
+      data.item.checkMember.memName = '';
+      break;
+    case "sub":
+      data.item.subMember.memSeq = '';
+      data.item.subMember.memName = '';
+      break;
+    case "sales":
+      data.item.salesMemSeq = '';
+      data.item.salesMemName = '';
+      break;
+    case "custCompany":
+      data.item.custCompany = {};
+      break;
+    case "building":
+      data.item.building = {};
+      data.item.taxMemName = '';
+      data.item.taxMemTel = '';
+      data.item.taxMemEmail = '';
+      break;
+  }
+}
+
 
 const clickExcel = () => {
   let url = `/api/v1/download/contract/excel?${util.objectToQueryString(data.search)}`
@@ -1208,6 +1665,17 @@ const clickExcel = () => {
   util.download(store, url, filename)
 }
 
+async function checkCompCntrNo() {
+  console.log(data.item.preCompCntrNo);
+  const res = await model.selectContractByCompCntrNo(data.item.compCntrNo);
+  if (util.checkResponse(res)) {
+    if (!util.isEmpty(res.contract)) {
+      util.alert("이미 존재하는 고객번호입니다.");
+      data.item.compCntrNo = data.item.preCompCntrNo;
+      return;
+    }
+  }
+}
 
 async function selectCustomer() {
   const res = await Customercompanylist.selectCustomer({
@@ -1215,7 +1683,7 @@ async function selectCustomer() {
   })
   console.log(res)
   const result = res.result
-  if(result.code != 1) {
+  if (result.code != 1) {
     alert(result.msg)
     return
   }
@@ -1231,61 +1699,84 @@ async function selectCustomer() {
 /**
  * 사업자번호 중복체크
  */
- const checkCustBizNo = async () => {
+const checkCustBizNo = async () => {
   const bizNo = data.item.custCompany.bizNo
-  if(util.isEmpty(bizNo) || util.isEmpty(bizNo.trim().replaceAll("-", ""))) {
+  if (util.isEmpty(bizNo) || util.isEmpty(bizNo.trim().replaceAll("-", ""))) {
     util.alert("사업자번호를 입력하세요.")
     return
   }
-  const res = await Customercompanylist.listCustomer({bizNo});
+  const res = await Customercompanylist.listCustomer({ bizNo });
   console.log(res)
   const result = res.result
-  if(util.checkResult(result)) {
-    if(res.customerList.length > 0) {
+  if (util.checkResult(result)) {
+    if (res.customerList.length > 0) {
       util.alert("중복된 사업자번호입니다.")
       data.item.custCompany.bizNo = ""
       return
     }
   }
-  
-}
 
-const compSearch = (str: string, cb: any) => {
-  const result = str ? data.customerList.filter(createFilter(str)) : data.customerList
-  cb(result)
-}
-const createFilter = (queryString: string) => {
-  return (comp) => {
-    return (
-      comp.compName.toLowerCase().indexOf(queryString.toLowerCase()) >= 0
-    )
-  }
-}
-
-const handleCustCompSelect = (company) => {
-  // console.log("@@handleCustCompSelect::" + company)
-  data.item.custCompany = company
-  selectCustomer()
 }
 
 /**
- * 고객사/건물 추가 화면 데이터 맵핑
+ * 고객목록에서 고객명 또는 건물명으로 검색
  */
-function showCompanyForm() {
-  console.log(data.item)
-  const custCompSeq = data.item.custCompany.compSeq
-  if(custCompSeq == 0) {
-    console.log("신규 고객사")
-    data.item.custCompany = util.clone(company)
-  } else {
-    console.log("고객사 있음")
-    selectCustomer()
+const compSearch = (str: string, callback: any) => {
+  const result = str ? data.allCustomerList.filter(compSearchFilter(str)) : data.allCustomerList
+  console.log(callback);
+  callback(result)
+}
+const compSearchFilter = (queryString: string) => {
+  return (comp: any) => {
+    let isOk = comp.compName.toLowerCase().indexOf(queryString.toLowerCase()) >= 0;
+    if (!isOk) {
+      comp.buildingList.forEach((b) => {
+        if (b.bdName?.toLowerCase().indexOf(queryString.toLowerCase()) >= 0) {
+          isOk = true;
+        }
+      })
+    }
+    return isOk;
   }
-  // data.item = util.clone(company)
-  // CompanyFormDialog.value?.readData(company);
-  data.dialog_company = true
-  // data.single = false
-  // data.visible = false
+}
+//등록창에서 검색된 업체 선택 이벤트 발생시 처리
+const handleCustCompSelect = (company: any) => {
+  // console.log("@@handleCustCompSelect::" + company)
+  data.customerList = util.clone(data.allCustomerList.filter((b) => b.compSeq === company.compSeq));
+  //selectCustomer()
+}
+
+const buildingSearch = (str: string, callback: any) => {
+  const result = str ? data.allBuildingList.filter(buildingSearchFilter(str)) : data.allBuildingList
+  callback(result)
+}
+const buildingSearchFilter = (queryString: string) => {
+  return (bd: any) => {
+    // console.log(bd);
+    let isOk = bd.bdName?.toLowerCase().indexOf(queryString.toLowerCase()) >= 0;
+    if (!isOk) {
+      isOk = bd.custCompany.compName.toLowerCase().indexOf(queryString.toLowerCase()) >= 0;
+    }
+    return isOk;
+  }
+}
+//등록창에서 검색된 업체 선택 이벤트 발생시 처리
+const handleBuildingSelect = (bd: any) => {
+  console.log(bd);
+  data.buildingList = util.clone(data.allBuildingList.filter((b) => b.bdSeq === bd.bdSeq));
+
+  //console.log(data.item.buildingList);
+  // data.item.custCompany = company
+  //selectCustomer()
+}
+
+
+//등록창 검색에서 업체 삭제시 이벤트
+const clearCompany = () => {
+  data.item.custCompany = util.clone(item.custCompany);
+}
+const clearBuilding = () => {
+  data.item.building = util.clone(item.building);
 }
 
 /**
@@ -1294,7 +1785,7 @@ function showCompanyForm() {
  */
 async function getBusiness(salesMemSeq: number) {
   console.log("영업자 클릭 => " + salesMemSeq)
-  if(salesMemSeq > 0) {
+  if (salesMemSeq > 0) {
     const res = await model.getContractList({
       salesMemSeq,
       page: {
@@ -1312,21 +1803,22 @@ async function getBusiness(salesMemSeq: number) {
     data.business.total = res.page.totalCnt
     data.business.items = res.contractList
   }
-  
+
 }
 
 /**
  * 직원 검색 팝업
+ * type -> check: 선임자, sub: 점검자(2nd), sales: 영업자
  * @param reset 
  */
-const showMemSearch = async (type:string, reset: boolean) => {
+const showMemSearch = async (type: string, reset: boolean) => {
   searchMember(reset)
   data.memRoleType = type;
   data.visibleInspectors = true
 }
 
 const searchMember = async (reset: boolean) => {
-  if(reset === true) {
+  if (reset === true) {
     data.member.page = {
       pageNo: 1,
       pageSize: 50,
@@ -1335,15 +1827,16 @@ const searchMember = async (reset: boolean) => {
 
   const res = await Extra.usersearch({
     memName: data.member.memName,
+    memStat: '02',
     page: data.member.page
   })
   console.log(res)
   const result = res.result
-  if(util.checkResult(result)) {
+  if (util.checkResult(result)) {
     const page = res.page
     const memList = res.memberList
 
-    if(reset === true) {
+    if (reset === true || page.pageNo === 1) {
       data.memberList = memList;
     } else {
       data.memberList.push(...memList);
@@ -1357,62 +1850,17 @@ const searchMember = async (reset: boolean) => {
   // }
 }
 
-
-//직원 검색 팝업
-// async function getInspectors(reset) {
-//   if (reset == true) {
-//     data.inspectorpage = 1
-//     data.inspectors = []
-//   }
-
-//   let res = await Extra.usersearch({
-//     name: data.searchInspector.text,
-//     page: data.inspectorpage,
-//     pagesize: data.inspectorpagesize,
-//     company: data.session.company,
-//     approval: 3,
-//     status: 1,
-//     orderby: 'u_id desc',
-//   })
-
-//   if (res.items == null) {
-//     res.items = []
-//   }
-
-//   let items = []
-
-//   for (let i = 0; i < res.items.length; i++) {
-//     let item = res.items[i]
-//     item.index = i + 1
-//     items.push(item)
-//   }
-
-//   data.inspectorTotal = res.total
-//   data.inspectors = data.inspectors.concat(items)
-
-//   data.inspectorpage++
-// }
-
 async function clickSingle() {
   console.log("@@clickSingle")
   console.log(item)
   data.item = util.clone(item)
 
   // data.buildings = [{ bdSeq: 0, bdName: ' ' }]
-  data.single = true
+  data.detail = true
+  // data.detail = true;
+  // data.visible= false
   data.visible = false
-  data.dialog_company = false
-}
-
-function clickMulti() {
-  data.multi = true
-  data.visible = false
-  data.dialog_company = false
-}
-
-function clickInsert() {
-  data.visible = true
-  data.dialog_company = false
+  // data.dialog_company = false
 }
 
 /**
@@ -1420,8 +1868,7 @@ function clickInsert() {
  * @param item 계약데이터
  * @param index row정보
  */
-async function clickUpdate(item, index) {
-
+async function clickUpdate(item: any, index: any) {
   console.log(item)
   // console.log(index.no)
   if (index == null) {
@@ -1430,8 +1877,8 @@ async function clickUpdate(item, index) {
   const no = index.no
   const label = index.label
   console.log(no + ", " + label)
-  
-  if (no == 0 || label === "설비 관리") {
+
+  if (no == 0 || label === "설비현황") {
     return
   }
 
@@ -1451,11 +1898,17 @@ async function clickUpdate(item, index) {
     data.visibleInspector = true
     return
   }
+  // 계약 상세정보 조회
+  let res = await model.selectContract(item.cntrSeq);
 
-  // if (no == 15) {
-  //   return
-  // }
-
+  if (util.checkResponse(res)) {
+    data.item = res.contract;
+    if(!util.isEmpty(data.item.custCompany.cmsFileName)){
+      data.item.custCompany.cmsFileName = import.meta.env.VITE_API_URL + data.item.custCompany.cmsFileName;
+    }
+    console.log(data.item);
+  }
+  await listCompFile();
   /*
   let res = await Building.find({
     company: item.company.id,
@@ -1471,33 +1924,101 @@ async function clickUpdate(item, index) {
   // changeCompany(item.custCompany.compSeq)
   // changeBuilding(item.building.bdSeq)
 
-  if (item.usevat == 1) {
-    item.usevat = true
-  } else {
-    item.usevat = false
+  // data.item = util.clone(item);
+  data.item.preCompCntrNo = data.item.compCntrNo;
+  if(!util.isEmpty(item.checkMemSeq)) {
+    res = await User.get(item.checkMemSeq)
+    const result = res.result
+    if (util.isEmpty(result)) {
+      util.alert("오류가 발생했습니다. 관리자에게 문의하세요.")
+      return
+    } else if (result.code != 1) {
+      util.alert(result.msg)
+      return
+    }
+    const member = res.member
+    if (member != null) {
+      data.inspect = member
+    } else {
+      data.inspect = util.clone(user)
+    }
   }
+  
 
-  data.item = util.clone(item)
-
-  let res = await User.get(item.checkMemSeq)
-  const result = res.result
-  if(util.isEmpty(result)) {
-    util.alert("오류가 발생했습니다. 관리자에게 문의하세요.")
-    return
-  } else if(result.code != 1) {
-    util.alert(result.msg)
-    return
-  }
-  const member = res.member
-  if (member != null) {
-    data.inspect = member
+  if (data.item.taxMemSyncFlag === "01") {
+    data.item.taxMemSync = true;
   } else {
-    data.inspect = util.clone(user)
+    data.item.taxMemSync = false;
   }
   console.log(res)
 
-  data.single = true
+  // data.single = true
+  data.detail = true
 }
+
+//클릭시 정렬
+const handleSortChange = ({ prop, order }) => {
+  console.log("@@handleSortChange::", prop, order);
+  console.log(util.toSnakeCase(prop));
+  // let orderType = util.toSnakeCase(prop);
+  let orderType = prop;
+  switch (orderType) {
+    case "compCntrNo":
+      orderType = "ct.comp_cntr_no";
+      break;
+    case "custCompany.compName":
+      orderType = "cu.comp_name";
+      break;
+    case "building.bdName":
+      orderType = "b.bd_name";
+      break;
+    case "cntrStatName":
+      orderType = "ct.cntr_stat";
+      break;
+    case "billType":
+      orderType = "ct.bill_type";
+      break;
+    case "billDate":
+      orderType = "ct.bill_date";
+      break;
+    case "dueDate":
+      orderType = "ct.due_month||ct.due_date";
+      break;
+    case "checkMemName":
+      orderType = "cm.mem_name";
+      break;
+    case "salesMemName":
+      orderType = "ct.sales_mem_name";
+      break;
+  }
+  let orderBy = order === 'ascending' ? 'asc' : 'desc';
+  data.page.orderType = orderType;
+  data.page.orderBy = orderBy;
+
+  console.log(orderType, orderBy);
+  if (util.isEmpty(orderType)) {
+    util.alert("정렬할 컬럼을 선택하세요.");
+    return;
+  }
+
+  getItems(true);
+
+};
+
+//계약 관련 파일목록 조회
+async function listCompFile() {
+  const res = await Extra.listCompFile({
+    cntrSeq: data.item.cntrSeq,
+    page: {
+      pageSize: -1,
+    }
+  });
+  console.log(res)
+  if (util.checkResponse(res)) {
+    data.item.fileList = res.fileList;
+  }
+}
+
 
 function clickInspector() {
   searchMember(true)
@@ -1510,7 +2031,7 @@ onMounted(async () => {
 
   util.loading(true)
 
-  await initData()
+  // await initData()
   await getItems(true)
 
   data.visible = false
@@ -1518,6 +2039,7 @@ onMounted(async () => {
 })
 
 function clickCancel() {
+  data.detail = false;
   data.single = false
   data.multi = false
   data.visible = false
@@ -1535,6 +2057,7 @@ function clickCancelInspector() {
 
 const listRef = ref<InstanceType<typeof ElTable>>()
 const listSelection = ref([])
+const delRef = ref([])
 const setCurrent = (row?: User) => {
   listRef.value!.setCurrentRow(row)
 }
@@ -1565,17 +2088,19 @@ const clickSubmitInspector = (val) => {
   // data.item.checkMemName = data.dummyInspector.memName
   // data.item.checkMemSeq = data.dummyInspector.memSeq
   // console.log("checkMemSeq:: " + data.item.checkMemSeq)
-  if(data.memRoleType === "sales") {
+  if (data.memRoleType === "sales") {
     data.item.salesMemSeq = data.dummyInspector.memSeq;
     data.item.salesMemName = data.dummyInspector.memName;
+  } else if (data.memRoleType === "sub") {
+    data.item.subMember = data.dummyInspector;
   } else {
     data.item.checkMember = data.dummyInspector
   }
-  
+
   data.visibleInspectors = false
   data.inspectorchange = true
   data.dummyInspector = util.clone(user)
-  
+
 }
 
 function clickDeleteMulti() {
@@ -1626,7 +2151,7 @@ async function saveCompany() {
   // }
   if (/^[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/.test(item.bizNo) == false) {
     alert('사업자번호 형식이 맞지 않습니다')
-    return    
+    return
   }
 
   if (item.compZipcode == '') {
@@ -1667,19 +2192,20 @@ async function saveCompany() {
   if (item.compSeq > 0) {
     const res = await Company.update(param)
     const result = res.result
-    if(result.code === 1) {
+    if (result.code === 1) {
       util.alert('저장 되었습니다')
-      
+
     } else {
       util.alert(result.msg)
     }
   } else {
     item.company = data.session.compSeq
     const res = await Company.insert(param)
-    // console.log(res)
+    console.log(res)
     const result = res.result
-    if(result.code === 1) {
-      data.item.custCompany.compSeq = res.compSeq
+    if (result.code === 1) {
+      data.customerList = res.customerList;
+      data.item.custCompany.compSeq = res.custCompSeq
       // console.log(data.item.custCompany.compSeq)
       data.buildingList = []
       util.alert('등록 되었습니다')
@@ -1702,17 +2228,20 @@ async function saveCompany() {
   util.loading(false)
 }
 
-async function clickSubmit() {
+/**
+ * 계약정보 저장
+ */
+async function clickSave() {
   let item = util.clone(data.item)
   console.log("@@clickSubmit: 계약 등록")
   console.log(item)
+  // return;
 
   const cntrSeq = item.cntrSeq
+  const compCntrNo = item.compCntrNo;
   const bdSeq = item.building.bdSeq
   const cntrType = item.cntrType
   const cntrStat = item.cntrStat
-  const kepcoNo = item.kepcoNo
-  const kescoNo = item.kescoNo
   // const bdManager = item.bdManager
   // const bdManagerTel = item.bdManagerTel
   const checkMemSeq = item.checkMember.memSeq
@@ -1720,6 +2249,231 @@ async function clickSubmit() {
   const taxMemName = item.taxMemName
   const taxMemTel = item.taxMemTel
   const taxMemEmail = item.taxMemEmail
+  const taxMemSyncFlag = item.taxMemSyncFlag
+  const cntrSdate = item.cntrSdate
+  const cntrEdate = item.cntrEdate
+  const billType = item.billType
+  const vatFlag = item.vatFlag
+  const taxFlag = item.taxFlag;
+  const supplyPrice = item.supplyPrice
+  const vat = item.vat
+  const billDate = item.billDate
+  const dueMonth = item.dueMonth
+  const dueDate = item.dueDate
+  const remark = item.remark
+  const salesMemSeq = item.salesMemSeq
+  const salesMemName = item.salesMemName
+
+  // const bdManager = item.building.bdManager;
+  // const bdManagerTel = item.building.bdManagerTel;
+  // const bdManagerEmail = item.building.bdManagerEmail;
+
+  const subMember = item.subMember;
+
+  const building = item.building;
+  const custCompany = item.custCompany;
+
+  // if(bdSeq == undefined || bdSeq === 0) {
+  //   util.alert("계약 대상 건물을 지정하세요.");
+  //   return;
+  // }
+
+  // console.log(item.subMember);
+
+  // return;
+  building.cntrType = cntrType;
+  if (item.custBdSync) {
+    building.custSyncFlag = "01";
+    building.bdBizNo = data.item.custCompany.bizNo;
+    building.bdCeoName = data.item.custCompany.ceoName;
+    building.bdBizType = data.item.custCompany.bizType;
+    building.bdBizItem = data.item.custCompany.bizItem;
+  } else {
+    building.custSyncFlag = "02";
+  }
+
+  if (data.item.rcvSync) {
+    building.rcvSyncFlag = "01";
+    building.rcvZipcode = data.item.building.bdZipcode;
+    building.rcvAddr = data.item.building.bdAddr;
+    building.rcvAddrDtl = data.item.building.bdAddrDtl;
+  } else {
+    building.rcvSyncFlag = "02";
+  }
+
+
+  if (util.isEmpty(custCompany.compName)) {
+    util.alert("고객명을 입력하세요.");
+    return;
+  }
+  if (util.isEmpty(custCompany.bizNo)) {
+    util.alert("고객 사업자번호를 입력하세요.");
+    return;
+  }
+  if (util.isEmpty(building.bdName)) {
+    util.alert("건물명을 입력하세요.");
+    return;
+  }
+
+  if(billType === '04') {
+    if(util.isEmpty(custCompany.cmsBank)) {
+      util.alert('출금은행을 선택하세요.');
+      return;
+    }
+    if(util.isEmpty(custCompany.cmsAccnt)) {
+      util.alert('출금계좌번호를 입력하세요.');
+      return;
+    }
+    if(custCompany.cmsStat === '01' && util.isEmpty(data.item.cmsFile) && util.isEmpty(custCompany.cmsFileSeq)) {
+      util.alert('이용동의 자료를 첨부하세요.');
+      return;
+    }
+  }
+
+  const params = {
+    bdSeq,
+    cntrSeq,
+    compCntrNo,
+    cntrType,
+    cntrStat,
+    checkMemSeq,
+    checkMemName,
+    salesMemSeq,
+    salesMemName,
+    taxMemName,
+    taxMemTel,
+    taxMemEmail,
+    taxMemSyncFlag,
+    cntrSdate,
+    cntrEdate,
+    billType,
+    vatFlag,
+    taxFlag,
+    supplyPrice,
+    vat,
+    billDate,
+    dueMonth,
+    dueDate,
+    remark,
+    subMember,
+    building,
+    custCompany,
+  }
+
+
+  if (util.isEmpty(cntrSeq) || cntrSeq == 0) {
+    console.log(supplyPrice);
+    // if (util.isEmpty(bdSeq) || bdSeq === 0) { 
+    //   util.alert('건물을 선택하세요')
+    //   return
+    // }
+    if (util.isEmpty(taxMemName)) {
+      util.alert("계약담당자를 입력하세요.")
+      return
+    }
+
+    if (util.isEmpty(cntrType)) {
+      util.alert("건물 관리형태를 선택하세요.")
+      return
+    }
+    if (util.isEmpty(cntrSdate)) {
+      util.alert("계약시작일을 선택하세요.")
+      return
+    }
+    if (util.isEmpty(vatFlag)) {
+      util.alert("과세유형을 선택하세요.")
+      return
+    }
+    if (util.isEmpty(taxFlag)) {
+      util.alert("계산서발행여부를 선택하세요.")
+      return
+    }
+    if (util.isEmpty(supplyPrice) || supplyPrice === 0) {
+      util.alert("공급가를 입력하세요.")
+      return
+    }
+    if (util.isEmpty(dueDate)) {
+      util.alert("납부기한일을 선택하세요.")
+      return
+    }
+    if (util.isEmpty(checkMemSeq) || checkMemSeq === 0) {
+      util.alert("점검자를 선택하세요.")
+      return
+    }
+
+  }
+
+  util.confirm("저장하시겠습니까?", async function () {
+    util.loading(true);
+
+    // CMS 설정일 때 파일 업로드 처리
+    if (billType === '04' && data.item.cmsFile && data.item.cmsFile.length > 0) {
+      const compFile = {
+        fileCate: "CMS_AGREE",
+        maxSize: 1024 * 300,
+        fileList: data.item.cmsFile,
+      }
+      console.log(compFile);
+      const upRes = await Extra.fileUpload(compFile);
+      console.log(upRes);
+      if (util.isEmpty(upRes)) {
+        util.alert("오류가 발생했습니다. 관리자에게 문의하세요.");
+        return;
+      } else if (upRes.result.code != 1) {
+        util.alert(upRes.result.msg);
+        return;
+      }
+      params.custCompany.cmsFileSeq = upRes.fileList[0].fileSeq;
+    }
+
+    // util.loading(false)
+    console.log(params);
+
+    let res = null
+    if (cntrSeq > 0) {
+      res = await model.update(params)
+    } else {
+      res = await model.insert(params)
+    }
+    console.log("@@ 계약내용 저장 후 response =>")
+    console.log(res)
+
+    util.loading(false)
+
+    const result = res.result;
+    if (util.checkResult(result)) {
+      util.alert("저장 되었습니다.")
+      await getItems(true)
+      data.detail = false
+      data.single = false
+      data.visible = false
+      data.dialog_company = false
+    }
+  }, function () { });
+
+
+}
+
+async function clickSubmit() {
+  let item = util.clone(data.item)
+  console.log("@@clickSubmit: 계약 등록")
+  console.log(item)
+
+  const cntrSeq = item.cntrSeq
+  const compCntrNo = item.compCntrNo;
+  const bdSeq = item.building.bdSeq
+  const cntrType = item.cntrType
+  const cntrStat = item.cntrStat
+  const kepcoNo = item.building.kepcoNo
+  const kescoNo = item.building.kescoNo
+  // const bdManager = item.bdManager
+  // const bdManagerTel = item.bdManagerTel
+  const checkMemSeq = item.checkMember.memSeq
+  const checkMemName = item.checkMember.memName
+  const taxMemName = item.taxMemName
+  const taxMemTel = item.taxMemTel
+  const taxMemEmail = item.taxMemEmail
+  const taxMemSyncFlag = item.taxMemSyncFlag
   const cntrSdate = item.cntrSdate
   const cntrEdate = item.cntrEdate
   const billType = item.billType
@@ -1733,13 +2487,26 @@ async function clickSubmit() {
   const salesMemSeq = item.salesMemSeq
   const salesMemName = item.salesMemName
 
+  const bdManager = item.building.bdManager;
+  const bdManagerTel = item.building.bdManagerTel;
+  const bdManagerEmail = item.building.bdManagerEmail;
+
+  const subMember = item.subMember;
+
+  if (bdSeq == undefined || bdSeq === 0) {
+    util.alert("계약 대상 건물을 지정하세요.");
+    return;
+  }
+
+  console.log(item.subMember);
+
+  // return;
+
   const params = {
-    cntrSeq,
     bdSeq,
+    cntrSeq,
     cntrType,
     cntrStat,
-    kepcoNo,
-    kescoNo,
     checkMemSeq,
     checkMemName,
     salesMemSeq,
@@ -1747,6 +2514,7 @@ async function clickSubmit() {
     taxMemName,
     taxMemTel,
     taxMemEmail,
+    taxMemSyncFlag,
     cntrSdate,
     cntrEdate,
     billType,
@@ -1757,118 +2525,55 @@ async function clickSubmit() {
     dueMonth,
     dueDate,
     remark,
+    subMember,
+    building: {
+      bdSeq,
+      bdManager,
+      bdManagerTel,
+      bdManagerEmail,
+      kepcoNo,
+      kescoNo,
+    },
   }
 
-  // if (data.session.level == User.level.rootadmin) {
-  //   if (item.company == 0) {
-  //     util.alert('업체를 선택하세요')
-  //     return
-  //   }
-  // } else {
-  //   item.company = data.session.company
-  // }
-  if(util.isEmpty(cntrSeq) || cntrSeq == 0) {
-    if (bdSeq === 0) {
+  if (util.isEmpty(cntrSeq) || cntrSeq == 0) {
+    console.log(supplyPrice);
+    if (util.isEmpty(bdSeq) || bdSeq === 0) {
       util.alert('건물을 선택하세요')
       return
     }
-    if (supplyPrice === 0) {
-      util.alert("공급가를 입력하세요.")
+    if (util.isEmpty(cntrType)) {
+      util.alert("계약형태를 선택하세요.")
       return
     }
-    if(util.isEmpty(cntrSdate)) {
+    if (util.isEmpty(vatFlag)) {
+      util.alert("과세유형을 선택하세요.")
+      return
+    }
+    if (util.isEmpty(cntrSdate)) {
       util.alert("계약시작일을 선택하세요.")
       return
     }
-    if(util.isEmpty(taxMemName)) {
+    if (util.isEmpty(supplyPrice) || supplyPrice === 0) {
+      util.alert("공급가를 입력하세요.")
+      return
+    }
+    if (util.isEmpty(taxMemName)) {
       util.alert("계약담당자를 입력하세요.")
       return
     }
-    if(util.isEmpty(checkMemSeq)) {
+
+    if (util.isEmpty(checkMemSeq) || checkMemSeq === 0) {
       util.alert("점검자를 선택하세요.")
       return
     }
 
   }
-  
+
   util.loading(true)
 
-  // // item.user = util.getInt(item.user)
-  // item.memSeq = data.member.memSeq
-  // item.company = util.getInt(item.company)
-  // item.building = util.getInt(item.building)
-  // item.type = util.getInt(item.type)
-  // item.billingtype = util.getInt(item.billingtype)
-  // item.checkdate = util.getInt(item.checkdate)
-  // item.number = util.getInt(item.number)
-
-  // item.contractstartdate = util.convertDBDate(item.contractstartdate)
-  // item.contractenddate = util.convertDBDate(item.contractenddate)
-
-  // item.lastdate = util.convertDBDate(item.lastdate)
-
-  // item.contractprice = util.getInt(item.contractprice)
-  // item.contractday = util.getInt(item.contractday)
-  // item.contracttype = util.getInt(item.contracttype)
-
-  // if (item.billingtype == 5) {
-  //   if (item.usevat == true) {
-  //     item.usevat = 1
-  //   } else {
-  //     item.usevat = 0
-  //   }
-  // } else {
-  //   item.usevat = 1
-  // }
-  // item.status = util.getInt(item.status)
-
-  // if ((item.kepconumber != '' || item.kesconumber != '') && item.contracttype != 2) {
-  //   let res = await model.find({})
-
-  //   let flag = true
-  //   let flag2 = true
-
-  //   for (let i = 0; i < res.items.length; i++) {
-  //     let d = res.items[i]
-
-  //     if (d.kepconumber == item.kepconumber) {
-  //       if (item.id > 0) {
-  //         if (d.id != item.id) {
-  //           flag = false
-  //           break
-  //         }
-  //       } else {
-  //         flag = false
-  //         break
-  //       }
-  //     }
-
-  //     if (d.kesconumber == item.kesconumber) {
-  //       if (item.id > 0) {
-  //         if (d.id != item.id) {
-  //           flag2 = false
-  //           break
-  //         }
-  //       } else {
-  //         flag2 = false
-  //         break
-  //       }
-  //     }
-  //   }
-
-  //   if (flag == false) {
-  //     util.alert('이미 등록된 한전 고객번호입니다')
-  //     util.loading(false)
-  //     return
-  //   }
-
-  //   if (flag2 == false) {
-  //     util.alert('이미 등록된 안전공사 고객번호입니다')
-  //     util.loading(false)
-  //     return
-  //   }
-  // }
   util.loading(false)
+  console.log(params);
 
   let res = null
   if (cntrSeq > 0) {
@@ -1882,7 +2587,7 @@ async function clickSubmit() {
   // util.loading(false)
 
   const result = res.result
-  if(util.checkResult(result)) {
+  if (util.checkResult(result)) {
     util.alert("저장 되었습니다.")
     await getItems(true)
     data.single = false
@@ -1890,7 +2595,12 @@ async function clickSubmit() {
     data.dialog_company = false
   }
 
-  
+
+}
+
+const delRefChange = val => {
+  delRef.value = val
+  // console.log(delRef.value);
 }
 
 const handleFileSuccess: UploadProps['onSuccess'] = (response, uploadFile) => {
@@ -1965,7 +2675,9 @@ function getLevel(id) {
 }
 
 function clickFacility(item) {
-  router.push(`/management/facility/${item.extra.building.id}`)
+  console.log(item);
+  // router.push(`/management/facility/${item.building.bdSeq}`)
+  window.open(`/report/facility/${item.building.bdSeq}`);
   //data.visibleFacility = true
 }
 
@@ -1984,10 +2696,10 @@ async function changeCompany(item) {
     // orderby: 'b_name',
   })
   const result = res.result
-  if(util.isEmpty(result)) {
+  if (util.isEmpty(result)) {
     util.alert("오류가 발생했습니다. 관리자에게 문의하세요.")
     return
-  } else if(result.code != 1) {
+  } else if (result.code != 1) {
     util.alert(result.msg)
     return
   }
@@ -2051,14 +2763,6 @@ const bill = reactive({
   ],
   base: 0,
   year: new Date().getFullYear(),
-  years: [
-    { id: 2020, name: '2020' },
-    { id: 2021, name: '2021' },
-    { id: 2022, name: '2022' },
-    { id: 2023, name: '2023' },
-    { id: 2024, name: '2024' },
-    { id: 2025, name: '2025' },
-  ],
   billTypes: [
     { id: '01', name: '지로' },
     { id: '02', name: '계산서' },
@@ -2075,305 +2779,6 @@ const bill = reactive({
   oldItems: [],
   items: [],
 })
-
-//매출실행용 데이터 셋업
-async function clickBill() {
-  if (listSelection.value.length == 0) {
-    // util.alert('매출 실행 대상을 선택하세요')
-    // return
-    if(confirm("검색된 전체 건에 대해 매출실행을 합니다.")) {
-      util.loading(true);
-      await makeBillAll();
-      util.loading(false);
-      return;
-    }
-  }
-
-  bill.durationtype = 1
-  bill.base = 0
-  bill.month = 1
-  bill.year = new Date().getFullYear()
-  bill.durationmonth = []
-  // console.log(bill.items)
-  console.log(listSelection.value)
-  console.log(data.company);
-
-  bill.items = util.clone(listSelection.value)
-  bill.oldItems = util.clone(bill.items)  //공급가 등 초기값 저장용
-
-  for (let i = 0; i < bill.items.length; i++) {
-    console.log(bill.items[i])
-    const dueDate = bill.items[i].dueDate
-    const billDate = bill.items[i].billDate
-    const dueMonth = bill.items[i].dueMonth
-    console.log(`billDate:: ${billDate}, dueMonth:: ${dueMonth}, dueDate:: ${dueDate}`)
-    //계약정보의 청구일, 납부기한이 없으면 매출실행이 안되도록 처리
-    // if(util.isEmpty(billDate) || util.isEmpty(dueMonth) || util.isEmpty(dueDate)) {
-    //   util.alert(`청구일, 납부기한 값이 없는 계약 건은 매출 실행을 할 수 없습니다.`)
-    //   return
-    // }
-    bill.items[i].title = ''
-    bill.items[i].remark = ''
-    bill.items[i].summary = data.company.billRemark;
-  }
-
-  console.log(bill.items)
-
-  bill.visible = true
-}
-
-//검색된 모든 데이터를 매출실행
-const makeBillAll = async () => {
-  data.search.page = {
-    pageNo: 1,
-    pageSize: -1,
-  }
-  const res = await model.getContractList(data.search);
-  if(util.checkResponse(res)) {
-    const contractList = res.contractList;
-
-    bill.durationtype = 1
-    bill.base = 0
-    bill.month = 1
-    bill.year = new Date().getFullYear()
-    bill.durationmonth = []
-    // console.log(bill.items)
-    // console.log(listSelection.value)
-    // console.log(data.company);
-
-    bill.items = util.clone(contractList)
-    bill.oldItems = util.clone(bill.items)  //공급가 등 초기값 저장용
-
-    for (let i = 0; i < bill.items.length; i++) {
-      console.log(bill.items[i])
-      const dueDate = bill.items[i].dueDate
-      const billDate = bill.items[i].billDate
-      const dueMonth = bill.items[i].dueMonth
-      console.log(`billDate:: ${billDate}, dueMonth:: ${dueMonth}, dueDate:: ${dueDate}`)
-      //계약정보의 청구일, 납부기한이 없으면 매출실행이 안되도록 처리
-      // if(util.isEmpty(billDate) || util.isEmpty(dueMonth) || util.isEmpty(dueDate)) {
-      //   util.alert(`청구일, 납부기한 값이 없는 계약 건은 매출 실행을 할 수 없습니다.`)
-      //   return
-      // }
-      bill.items[i].title = ''
-      bill.items[i].remark = ''
-      bill.items[i].summary = data.company.billRemark;
-    }
-
-    console.log(bill.items)
-
-    bill.visible = true
-  }
-}
-
-const calcPrice = () => {
-  console.log("기간 변경:: " + bill.month + "개월");
-  console.log(bill.durationtype)
-  console.log(bill.items)
-  for(let i = 0; i < bill.items.length; i++) {
-    const orgValue = bill.oldItems[i]
-    let value = bill.items[i]
-    switch(bill.durationtype) {
-      case 1: //기간별
-        value.supplyPrice = orgValue.supplyPrice * bill.month
-        value.vat = orgValue.vat * bill.month
-        break;
-      case 2:
-        value.supplyPrice = orgValue.supplyPrice
-        value.vat = orgValue.vat
-        break;
-    }
-    
-  }
-}
-
-/**
- * 매출 실행 처리
- */
-async function clickBillSubmit() {
-  if (bill.items.length == 0) {
-    return
-  }
-  console.log(bill.items)
-  for(const item of bill.items) {
-    const vatFlag = item.vatFlag;
-    
-    const cntrSeq = item.cntrSeq
-    let supplyPrice = item.supplyPrice;   //소매매출(vatFlag=03)일 경우 공급가에 vat를 포함하고 vat을 0으로 한다
-    let vat = item.vat
-    const billType = item.billType
-    let cBillDate = item.billDate
-    const cDueMonth = item.dueMonth
-    let cDueDate = item.dueDate
-    
-    //계약정보의 청구일, 납부기한이 없으면 매출실행이 안되도록 처리
-    if(util.isEmpty(cBillDate) || util.isEmpty(cDueMonth) || util.isEmpty(cDueDate)) {
-      util.alert(`청구일, 납부기한 값이 없으면 매출 실행을 할 수 없습니다. 내용을 확인하세요.`)
-      util.loading(false)
-      return
-    }
-  }
-  util.confirm('매출 실행 하시겠습니까', async function () {
-    util.loading(true)
-
-    let ids = []
-    let prices = []
-    let vats = []
-    let remarks = []
-    // for (let i = 0; i < bill.items.length; i++) {
-    //   let value = bill.items[i]
-
-    //   ids.push(value.extra.building.id)
-    //   prices.push(util.getInt(value.contractprice))
-    //   vats.push(util.getInt(value.contractvat))
-    //   remarks.push(encodeURIComponent(value.remark))
-    // }
-    let months = []
-    let billSmonth, billEmonth, summary
-    let billCnt = 1
-    if(bill.durationtype === 1) {
-      //기간별: billCnt 1
-      const base = bill.base  //-1, 0, 1
-      // const month = bill.month
-      let now = new Date();
-      now.setMonth(now.getMonth() + base)
-      console.log("base 적용: " + now.getMonth())
-      let year = now.getFullYear()
-      let month = "" + (now.getMonth()+1)
-      
-      if(month.length == 1) {
-        month = "0" + month
-        billEmonth = year + month
-      }
-      summary = year + "년 " + month + "월"
-      billSmonth = now.getFullYear() + month
-      if(bill.month === 1) {
-        summary += "분"
-      } else {
-        summary += "~"
-        now.setMonth(now.getMonth() + (bill.month-1))
-        if(year < now.getFullYear()) {
-          summary += now.getFullYear() + "년 "
-        }
-        month = "" + (now.getMonth()+1)
-
-        if(month.length == 1) {
-          month = "0" + month
-        }
-        billEmonth = now.getFullYear() + month
-        summary += month + "월분"
-      }
-      console.log({billSmonth, billEmonth, summary});
-      months.push({billSmonth, billEmonth, summary})
-    } else {
-      //지정월: billCnt = bill.durationmonth
-      const year = bill.year
-      console.log("지정월 year::" + year);
-      const durMonth = bill.durationmonth
-      for(let i = 0; i < durMonth.length; i++) {
-        const month = durMonth[i]
-        console.log("지정월 month:: " + month);
-        //const month = durMonth[i] < 10 ? "0" + durMonth[i] : "" + durMonth[i]
-        billSmonth = year + (month < 10 ? "0" + month : "" + month)
-        billEmonth = billSmonth
-
-        console.log("billSmonth:: " + billSmonth)
-
-        summary = year + "년 " + month + "월분"
-        months.push({billSmonth, billEmonth, summary})
-      }
-      // summary = summary + item.summary;
-      // months.push({billSmonth, billEmonth, summary})
-    }
-
-    // console.log("@@ 매출실행 처리")
-    // console.log(bill)
-    let isErr = false;
-    let billList = []
-    for(const item of bill.items) {
-      const vatFlag = item.vatFlag;
-      
-      const cntrSeq = item.cntrSeq
-      let supplyPrice = item.supplyPrice;   //소매매출(vatFlag=03)일 경우 공급가에 vat를 포함하고 vat을 0으로 한다
-      let vat = item.vat
-      const billType = item.billType
-      let cBillDate = item.billDate
-      const cDueMonth = item.dueMonth
-      let cDueDate = item.dueDate
-      const billSummary = item.summary;
-
-      //계약정보의 청구일, 납부기한이 없으면 매출실행이 안되도록 처리
-      if(util.isEmpty(cBillDate) || util.isEmpty(cDueMonth) || util.isEmpty(cDueDate)) {
-        util.alert(`청구일, 납부기한 값이 없으면 매출 실행을 할 수 없습니다. 계약 정보를 확인하세요.`)
-        util.loading(false)
-        return
-      }
-
-      let billDate = null, dueDate = null    //청구일, 납부기한
-
-      
-
-      if(util.isEmpty(billType)) {
-        util.alert("청구방법을 선택하세요.")
-        isErr = true
-      }
-      if(util.isEmpty(supplyPrice)) {
-        util.alert("공급가를 입력하세요.")
-        isErr = true
-      }
-      if(vat === "") {
-        util.alert("부가세를 입력하세요.")
-        isErr = true
-      }
-      if(isErr) {
-        util.loading(false)
-        return
-      }
-      console
-      for(const mdata of months) {
-        if(!util.isEmpty(cBillDate)) {
-          //청구일 -> 현재월의 날 아님. 청구시작월 + 청구일
-          cBillDate = cBillDate < 10 ? "0" + cBillDate : "" + cBillDate
-          billDate = mdata.billSmonth + cBillDate
-        }
-        if(!util.isEmpty(cDueMonth) && !util.isEmpty(cDueDate)) {
-          //당월, 차월 -> 납부기한월 증가 기준
-          const addMonth = cDueMonth == "01" ? 0 : 1
-          cDueDate = cDueDate < 10 ? "0" + cDueDate : "" + cDueDate
-          console.log("mdata.billEmonth::" + mdata.billEmonth);
-          //billEmonth기준으로 납부기한을 잡는다
-          dueDate = util.stringToDate(mdata.billEmonth)
-          dueDate.setMonth(dueDate.getMonth() + addMonth)
-          dueDate = dueDate.format("yyyyMM") + cDueDate
-          
-        }
-        billList.push({
-          "billSmonth" : mdata.billSmonth,
-          "billEmonth" : mdata.billEmonth,
-          "summary" : mdata.summary + " " + billSummary,
-          cntrSeq,
-          billType,
-          supplyPrice,
-          vat,
-          billDate,
-          dueDate,
-          remark: item.info
-        })
-      }
-    }
-    // console.log("@@ 바인딩 후::")
-    // console.log(billList)
-    // util.loading(false);
-    // return
-
-    const res = await Extra.createBill(billList)
-    util.loading(false)
-    if(util.checkResponse(res)) {
-      util.alert('매출 실행되었습니다')
-      bill.visible = false
-    }
-  })
-}
 
 function clickDownloadExcelExample() {
   let url = '/api/download/customerexample'
@@ -2393,23 +2798,24 @@ function getCompanyInfo(item) {
  * 점검자 변경
  */
 async function clickInspectorSave() {
-  util.loading(true)
+  util.loading(true);
 
   let item = util.clone(data.item)
-
-  // item.checkMemSeq = data.item.checkMember
-
+  // console.log(item);
   const params = {
     cntrSeq: item.cntrSeq,
-    checkMemSeq: item.checkMember.memSeq,
-    checkMemName: item.checkMember.memName,
-    salesMemSeq: item.salesMemSeq,
-    salesMemName: item.salesMemName,
+    bdSeq: item.building.bdSeq,
+    manType: "SENIOR",
+    memSeq: item.checkMember.memSeq,
+    memName: item.checkMember.memName,
+    // salesMemSeq: item.salesMemSeq,
+    // salesMemName: item.salesMemName,
   }
 
-  console.log(params)
+  // console.log(params)
 
-  await model.update(params)
+  // await model.update(params)
+  await Building.updateBdMem(params);
 
   await getItems(true)
 
@@ -2433,11 +2839,11 @@ const vatFlagChanged = () => {
   console.log("@@vatFlagChanged::" + data.item.vatFlag)
 
   //이전 선택 값이 소매매출이었으면서 과세/비과세 선택시 총액을 공급가로 옮겨놓고 시작
-  if(data.item.oldVatFlag === "03" && data.item.vatFlag != "03") {
+  if (data.item.oldVatFlag === "03" && data.item.vatFlag != "03") {
     data.item.supplyPrice = data.item.totalPrice
   }
 
-  switch(data.item.vatFlag) {
+  switch (data.item.vatFlag) {
     case "01":  //과세
       data.item.vat = parseInt(data.item.supplyPrice / 10)
       data.item.totalPrice = data.item.supplyPrice + data.item.vat
@@ -2461,13 +2867,13 @@ const vatFlagChanged = () => {
 const changeSupplyPrice = () => {
   const isChecked = data.item.vatFlagCheck
   const supplyPrice = data.item.supplyPrice
-  
+
   console.log("@@changeSupplyPrice::" + isChecked)
-  if(isChecked) {
+  if (isChecked) {
     data.item.vat = 0
     data.item.vatPrice = supplyPrice
   } else {
-    data.item.vat = supplyPrice / 10
+    data.item.vat = parseInt(supplyPrice / 10);
     data.item.totalPrice = supplyPrice + data.item.vat
   }
 }
@@ -2479,7 +2885,7 @@ const changeSupplyPrice = () => {
  * @param item 
  * @param index 
  */
- function clickUpdateBuilding(item, index) {
+function clickUpdateBuilding(item, index) {
   console.log("@@@clickUpdateBuilding")
   console.log(item)
   if (item.custSyncFlag == '01') {
@@ -2520,7 +2926,7 @@ const changeSupplyPrice = () => {
   // building.usage = item.usage
   // building.volttype = item.volttype
   // building.weight = item.weight
-  
+
   building.visible = true
 }
 
@@ -2546,12 +2952,10 @@ function clickCheck() {
 //우편물 수령지 정보가 건물정보와 동일 여부
 function clickCheckPost() {
   console.log(building.bdAddr + ", " + building.checkpost)
-  if(!building.checkpost) {
+  if (!building.checkpost) {
     building.rcvZipcode = building.bdZipcode
     building.rcvAddr = building.bdAddr
     building.rcvAddrDtl = building.bdAddrDtl
-    // building.rcvName = util.isEmpty(building.rcvName) ? building.bdAccntStaff : building.rcvName
-    // building.rcvTel = util.isEmpty(building.rcvTel) ? building.bdAccntStaffTel : building.rcvTel
   } else {
     building.rcvZipcode = ''
     building.rcvAddr = ''
@@ -2561,6 +2965,47 @@ function clickCheckPost() {
   }
 }
 
+/**
+ * 계약담당자가 건물관리자와 동일 여부
+ * 계약담당자 이름, 전화번호, 이메일을 건물관리자와 동기화
+ */
+function clickTaxMemSync() {
+  if (data.item.taxMemSync) {
+    data.item.taxMemSyncFlag = "01";
+    data.item.taxMemName = data.item.building.bdManager;
+    data.item.taxMemTel = data.item.building.bdManagerTel;
+    data.item.taxMemEmail = data.item.building.bdManagerEmail;
+  } else {
+    data.item.taxMemSyncFlag = "02";
+  }
+  console.log(data.item.taxMemSync + ", " + data.item.taxMemSyncFlag);
+}
+
+/**
+ * 건물의 사업자번호와 대표자명을 고객 데이터와 동기화여부
+ */
+function clickCustBdSyc() {
+  if (data.item.custBdSync) {
+    data.item.building.custSyncFlag = "01";
+    data.item.building.bdBizNo = data.item.custCompany.bizNo;
+    data.item.building.bdCeoName = data.item.custCompany.ceoName;
+    data.item.building.bdBizType = data.item.custCompany.bizType;
+    data.item.building.bdBizItem = data.item.custCompany.bizItem;
+  } else {
+    data.item.building.custSyncFlag = "02";
+  }
+}
+
+function clickRcvSyc() {
+  if (data.item.rcvSync) {
+    data.item.building.rcvSyncFlag = "01";
+    data.item.building.rcvZipcode = data.item.building.bdZipcode;
+    data.item.building.rcvAddr = data.item.building.bdAddr;
+    data.item.building.rcvAddrDtl = data.item.building.bdAddrDtl;
+  } else {
+    data.item.building.rcvSyncFlag = "02";
+  }
+}
 
 
 /**
@@ -2594,7 +3039,7 @@ function clickCancelBuilding() {
 async function clickSubmitBuilding() {
   let item = util.clone(building)
   console.log(item)
-  
+
   if (item.bdName == '') {
     util.alert('건물명을 입력하세요')
     return
@@ -2606,9 +3051,9 @@ async function clickSubmitBuilding() {
   // }
   if (/^[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/.test(item.bdBizNo) == false) {
     alert('사업자번호 형식이 맞지 않습니다')
-    return    
+    return
   }
-  
+
   // item.status = 1
   item.custCompSeq = data.item.custCompany.compSeq
 
@@ -2619,7 +3064,7 @@ async function clickSubmitBuilding() {
     // item.check = 0
     item.custSyncFlag = "02"
   }
-  
+
   if (item.checkpost == true) {
     // item.checkpost = 1
     item.rcvSyncFlag = "01"
@@ -2629,7 +3074,7 @@ async function clickSubmitBuilding() {
   }
 
   util.loading(true)
-  
+
   if (item.bdSeq > 0) {
     await Building.update(item)
   } else {
@@ -2646,3 +3091,26 @@ async function clickSubmitBuilding() {
 }
 
 </script>
+<style>
+table.center td,
+table.center th {
+  text-align: center;
+}
+
+/* .upload-container {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+} */
+
+/* 파일 목록(ul.el-upload-list)이 아래로 내려가도 레이아웃이 깨지지 않도록 */
+/* .upload-container .el-upload {
+  flex: none;
+}
+.upload-container .el-upload-list {
+  width: 100%;
+  min-width: 300px;
+  margin-top: 8px;
+} */
+</style>

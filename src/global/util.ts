@@ -3,6 +3,7 @@ import { ElMessage, ElMessageBox, ElLoading } from 'element-plus'
 
 import moment from 'moment'
 import axios from 'axios'
+import request from '~/global/request'
 
 export default class util {
   static login(store: any, res: any) {
@@ -17,6 +18,11 @@ export default class util {
       return false
     }
   }
+
+  static toSnakeCase(str:string) {
+    return str.replace(/([A-Z])/g, "_$1").toLowerCase();
+  }
+  
 
   static getExt(value: string) {
     return value.split('.').pop()
@@ -95,9 +101,12 @@ export default class util {
   }
 
   static alert(str: string) {
-    ElMessageBox.alert(str, '', {
+    // console.log(str)
+    // console.log(str.replace(/(\n)/g, "<br/>"));
+    ElMessageBox.alert(str.replace(/(\n)/g, "<br/>"), '', {
       // if you want to disable its autofocus
       // autofocus: false,
+      dangerouslyUseHTMLString: true,
       confirmButtonText: '닫기',
     })
   }
@@ -110,7 +119,7 @@ export default class util {
   }
 
   static confirm(title: string, successFunc: any, cancelFunc: any) {
-    ElMessageBox.confirm(title, '', {
+    ElMessageBox.confirm(title.replace(/(\n)/g, "<br/>"), '', {
       dangerouslyUseHTMLString: true,
       confirmButtonText: '확인',
       cancelButtonText: '취소',
@@ -156,6 +165,7 @@ export default class util {
         }
       })
   }
+
 
   static getInt(value: any) {
     if (util.isEmpty(value)) {
@@ -232,25 +242,26 @@ export default class util {
   static async download(store: any, url: string, filename: string) {
     // console.log("url::" + url)
     // console.log(filename)
-    axios
-      .get(import.meta.env.VITE_REPORT_URL + url, {
-        responseType: 'blob',
-        headers: {
-          Authorization: 'Bearer ' + store.state.token,
-        },
-      })
-      .then(response => {
-        const url = window.URL.createObjectURL(new Blob([response.data]))
-        const link = document.createElement('a')
-        link.href = url
-        link.setAttribute('download', filename)
-        document.body.appendChild(link)
-        link.click()
-      })
-      .catch(exception => {
-        console.log(exception)
-        alert('파일 다운로드 실패')
-      })
+    util.loading(true);
+    axios.get(import.meta.env.VITE_REPORT_URL + url, {
+      responseType: 'blob',
+      headers: {
+        Authorization: 'Bearer ' + store.state.token,
+      },
+    })
+    .then(response => {
+      const url = window.URL.createObjectURL(new Blob([response.data]))
+      const link = document.createElement('a')
+      link.href = url
+      link.setAttribute('download', filename)
+      document.body.appendChild(link)
+      link.click()
+    })
+    .catch(exception => {
+      console.log(exception)
+      alert('파일 다운로드 실패')
+    });
+    util.loading(false);
   }
 
   static convertDate(value: any): string {
@@ -295,13 +306,16 @@ export default class util {
    */
   static timestampToDate(str: string) {
     // console.log(str)
+    if(this.isEmpty(str)) {
+      return ''
+    }
     const date = new Date(Number(str))
     // return date
     return date.format("yyyy.MM.dd")
   }
 
   static isEmpty(str: any) {
-    return(str == undefined || str == null || str == "")
+    return(str === undefined || str === null || str === "" || str.length === 0)
   }
 
   /**
@@ -322,6 +336,18 @@ export default class util {
     const yyyy = Number(str.substring(0, 4))
     let mm = Number(str.substring(4, 6)) - 1
     return new Date(yyyy, mm)
+  }
+
+  static stringToDtm(str:string) {
+    if(util.isEmpty(str)) {
+      return ''
+    }
+    str = str.replace(/[^0-9]/g, '');
+    let date = str.substring(0, 4) + "." + str.substring(4, 6) + "." + str.substring(6, 8);
+    if(str.length > 8) {
+      date += " " + str.substring(8, 10) + ":" + str.substring(10, 12);
+    }
+    return date;
   }
 
   /**
@@ -346,6 +372,7 @@ export default class util {
    * @returns 
    */
   static checkResponse(response: any) {
+    // console.log(response);
     if(util.isEmpty(response)) {
       alert("오류가 발생했습니다. 관리자에게 문의하세요.");
       return false;
@@ -359,6 +386,14 @@ export default class util {
       return false
     }
     return true
+  }
+
+  static async logout() {
+    const res = await request({
+      method: 'GET',
+      url: "/api/v1/member/logout"
+    })
+    return res;
   }
 
   static autoBizNoHyphen = (val) => {
@@ -472,6 +507,51 @@ export default class util {
     return this.makeDate(d.getFullYear(), d.getMonth() + 1, d.getDate())
   }
 
+  /**
+   * key의 값과 target과 같은 글자가 많은 순으로 정렬
+   * arr: json array, key: 비교할 field의 key, target: 비교할 문자열
+   */
+  static sortByMatchingKey(arr:any, key:string, target:string) {
+    // 두 문자열에서 일치하는 문자의 수를 계산하는 함수
+    // const getMatchCount = (str, target) => {
+    //     const targetChars = new Set(target); // 대상 문자열의 문자 집합
+    //     const matchCnt = str.split('').filter(char => targetChars.has(char)).length;
+    //     // if(matchCnt > 3) {
+    //     //   console.log("str: " + str + ", target: " + target + ", matchCnt: " + matchCnt);
+    //     // }
+    //     return matchCnt;
+    // };
+    // 두 문자열 간의 최장 공통 부분 문자열 길이를 계산하는 함수
+    const getMatchCount = (str1:string, str2:string) => {
+      const len1 = str1.length;
+      const len2 = str2.length;
+      const dp = Array.from({ length: len1 + 1 }, () => Array(len2 + 1).fill(0));
+      let maxLength = 0;
+
+      for (let i = 1; i <= len1; i++) {
+          for (let j = 1; j <= len2; j++) {
+              if (str1[i - 1] === str2[j - 1]) {
+                  dp[i][j] = dp[i - 1][j - 1] + 1;
+                  maxLength = Math.max(maxLength, dp[i][j]);
+              }
+          }
+      }
+      return maxLength;
+    };
+
+    // 배열을 일치하는 문자 수에 따라 정렬
+    return arr.sort((a, b) => {
+        const aValue = a[key] || ""; // key가 없으면 빈 문자열
+        const bValue = b[key] || ""; // key가 없으면 빈 문자열
+        const aMatchCount = getMatchCount(aValue, target);
+        const bMatchCount = getMatchCount(bValue, target);
+        a.matchCnt = aMatchCount;
+        b.matchCnt = bMatchCount;
+        
+        return bMatchCount - aMatchCount;
+        // return getMatchCount(bValue, target) - getMatchCount(aValue, target);
+    });
+}
   static getScore(value: number): number {
     let rate: number = 0
 

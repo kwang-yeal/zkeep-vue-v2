@@ -1,41 +1,32 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import store from '~/store'
-import AdminBilling from '~/views/admin/Billing.vue'
-import AdminBuilding from '~/views/admin/Building.vue'
-import AdminCompany from '~/views/admin/Company.vue'
-import AdminCompanyinfo from '~/views/admin/Companyinfo.vue'
-import AdminCompanylicense from '~/views/admin/Companylicense.vue'
-import AdminCustomer from '~/views/admin/Customer.vue'
-import AdminDashboard from '~/views/admin/Dashboard.vue'
-import AdminDepartment from '~/views/admin/Department.vue'
-import AdminFaq from '~/views/admin/Faq.vue'
-import AdminJoin from '~/views/admin/Join.vue'
-import AdminLicense from '~/views/admin/License.vue'
-import AdminNotice from '~/views/admin/Notice.vue'
-import AdminReport from '~/views/admin/Report.vue'
-import AdminStatistics from '~/views/admin/Statistics.vue'
-import AdminUser from '~/views/admin/User.vue'
-import BuildingFacility from '~/views/building/Facility.vue'
 import FindId from '~/views/FindId.vue'
-import ManagementBilling from '~/views/management/Billing.vue'
-import ManagementBuilding from '~/views/management/Building.vue'
+import ManagementBillTarget from '~/views/management/BillTarget.vue'  //매출 실행
+import ManagementBilling from '~/views/management/Billing.vue'  //매출 현황
+import ManagementBuilding from '~/views/management/Building.vue'  //설비현황
+import ManagementSlowCharger from '~/views/management/SlowCharger.vue'  //완속충전기
+import ManagementChargerFacility from '~/views/management/ChargerFacility.vue'
 import ManagementCompany from '~/views/management/Company.vue'
 import ManagementCompanyinfo from '~/views/management/Companyinfo.vue'
 import ManagementCompanylicense from '~/views/management/Companylicense.vue'
-import ManagementContract from '~/views/management/Contract.vue'
-import ManagementCustomer from '~/views/management/Customer.vue'
-import ManagementCustomercompany from '~/views/management/Customercompany.vue'
+import ManagementContract from '~/views/management/Contract.vue'  //계약 상세 다이얼로그(미사용)
+import ManagementCustomer from '~/views/management/Customer.vue'  //계약관리
+import ManagementCustomerTotal from '~/views/management/CustomerTotal.vue'  //점검대상관리(통합 관리)
+import ManagementCustomercompany from '~/views/management/Customercompany.vue'  //고객현황
 import ManagementDashboard from '~/views/management/Dashboard.vue'
-import ManagementDepartment from '~/views/management/Department.vue'
+import ManagementDepartment from '~/views/management/Department.vue'  //조직관리
 import ManagementDeposit from '~/views/management/Deposit.vue'
 import ManagementFacility from '~/views/management/Facility.vue'
 import ManagementGiro from '~/views/management/Giro.vue'
+import ManagementCms from '~/views/management/Cms.vue'
 import ManagementLicense from '~/views/management/License.vue'
 import ManagementPayment from '~/views/management/Payment.vue'
-import ManagementReport from '~/views/management/Report.vue'
+import ManagementInspect from '~/views/management/Inspect.vue'
+import ManagementInspectDefect from '~/views/management/InspectDefect.vue'  //결함관리
 import ManagementStatistics from '~/views/management/Statistics.vue'
 import ManagementTax from '~/views/management/Tax.vue'
 import ManagementUser from '~/views/management/User.vue'
+import ManagementTfUser from '~/views/management/TfUser.vue'
 import SignIn from '~/views/SignIn.vue'
 import SignUp from '~/views/SignUp.vue'
 // import CompanyFormDialog from '~/views/dialog/CompanyFormDialog.vue'
@@ -72,85 +63,7 @@ const routes = [
     meta: { authorization: ['admin'] },
     component: ManagementStatistics,
   },
-  {
-    path: '/admin/dashboard',
-    name: 'AdminDashboard',
-    meta: { authorization: ['admin'] },
-    component: AdminDashboard,
-  },
-  {
-    path: '/admin/company',
-    name: 'AdminCompany',
-    meta: { authorization: ['admin'] },
-    component: AdminCompany,
-  },
-  {
-    path: '/admin/companyinfo',
-    name: 'AdminCompanyinfo',
-    meta: { authorization: ['admin'] },
-    component: AdminCompanyinfo,
-  },
-  {
-    path: '/admin/department',
-    name: 'AdminDepartment',
-    meta: { authorization: ['admin'] },
-    component: AdminDepartment,
-  },
-  {
-    path: '/admin/user',
-    name: 'AdminUser',
-    meta: { authorization: ['admin'] },
-    component: AdminUser,
-  },
-  {
-    path: '/admin/license',
-    name: 'AdminLicene',
-    meta: { authorization: ['admin'] },
-    component: AdminLicense,
-  },
-  {
-    path: '/admin/companylicense',
-    name: 'AdminCompanylicene',
-    meta: { authorization: ['admin'] },
-    component: AdminCompanylicense,
-  },
-  {
-    path: '/admin/building',
-    name: 'AdminBuilding',
-    meta: { authorization: ['admin'] },
-    component: AdminBuilding,
-  },
-  {
-    path: '/admin/customer',
-    name: 'AdminCustomer',
-    meta: { authorization: ['admin'] },
-    component: AdminCustomer,
-  },
-  {
-    path: '/admin/billing',
-    name: 'AdminBilling',
-    meta: { authorization: ['admin'] },
-    component: AdminBilling,
-  },
-  {
-    path: '/admin/report',
-    name: 'AdminReport',
-    meta: { authorization: ['admin'] },
-    component: AdminReport,
-  },
-  {
-    path: '/admin/statistics',
-    name: 'AdminStatistics',
-    meta: { authorization: ['admin'] },
-    component: AdminStatistics,
-  },
-  {
-    path: '/building/:id/facility',
-    name: 'BuildingFacility',
-    meta: { authorization: ['admin'] },
-    component: BuildingFacility,
-  },
-
+  
   {
     path: '/management/dashboard',
     name: 'ManagementDashboard',
@@ -206,10 +119,22 @@ const routes = [
     component: ManagementCustomer,
   },
   {
+    path: '/management/customer-total',
+    name: 'ManagementCustomerTotal',
+    meta: { authorization: ['admin'] },
+    component: ManagementCustomerTotal,
+  },
+  {
     path: '/management/customercompany',
     name: 'ManagementCustomercompany',
     meta: { authorization: ['admin'] },
     component: ManagementCustomercompany,
+  },
+  {
+    path: '/management/bill-target',
+    name: 'ManagementBillTarget',
+    meta: { authorization: ['admin'] },
+    component: ManagementBillTarget,
   },
   {
     path: '/management/billing',
@@ -224,16 +149,40 @@ const routes = [
     component: ManagementGiro,
   },
   {
+    path: '/management/cms',
+    name: 'ManagementCms',
+    meta: { authorization: ['admin'] },
+    component: ManagementCms,
+  },
+  {
     path: '/management/deposit',
     name: 'ManagementDeposit',
     meta: { authorization: ['admin'] },
     component: ManagementDeposit,
   },
   {
-    path: '/management/report',
-    name: 'ManagementReport',
+    path: '/management/inspect',
+    name: 'ManagementInspect',
     meta: { authorization: ['admin'] },
-    component: ManagementReport,
+    component: ManagementInspect,
+  },
+  {
+    path: '/management/inspect-defect',
+    name: 'ManagementInspectDefect',
+    meta: { authorization: ['admin'] },
+    component: ManagementInspectDefect,
+  },
+  {
+    path: '/management/slow-charger',
+    name: 'ManagementSlowCharger',
+    meta: { authorization: ['admin'] },
+    component: ManagementSlowCharger,
+  },
+  {
+    path: '/management/tf-user',
+    name: 'ManagementTfUser',
+    meta: { authorization: ['admin'] },
+    component: ManagementTfUser,
   },
   {
     path: '/management/contract',
@@ -254,29 +203,18 @@ const routes = [
     component: ManagementTax,
   },
   {
-    path: '/management/facility/:id',
+    path: '/report/facility/:bdSeq',
     name: 'ManagementFacility',
     meta: { authorization: ['admin'] },
     component: ManagementFacility,
   },
   {
-    path: '/admin/notice',
-    name: 'AdminNotice',
+    path: '/management/charger/:bdSeq',
+    name: 'ManagementChargerFacility',
     meta: { authorization: ['admin'] },
-    component: AdminNotice,
+    component: ManagementChargerFacility,
   },
-  {
-    path: '/admin/Faq',
-    name: 'AdminFaq',
-    meta: { authorization: ['admin'] },
-    component: AdminFaq,
-  },
-  {
-    path: '/admin/Join',
-    name: 'Adminjoin',
-    meta: { authorization: ['admin'] },
-    component: AdminJoin,
-  }
+
 ]
 
 const router = createRouter({
@@ -317,12 +255,61 @@ router.beforeEach(function (to, from, next) {
     const user = store.getters['getUser']
     if (user == undefined) {
       next('/signin')
-    } else if (user.level != 4) {
-      next(`/management/dashboard`)
     } else {
-      next('/admin/company')
+      next(`/management/dashboard`)
     }
   } else {
+    const user = store.getters['getUser']
+    const memType: string = user?.memType || ''
+    const routeName: string = String(to.name || '')
+
+    const customerRoutes = ['ManagementCustomerTotal', 'ManagementCustomer', 'ManagementCustomercompany']
+    const salesRoutes = ['ManagementBillTarget', 'ManagementBilling', 'ManagementGiro']
+
+    const allowed = (m: string, name: string) => {
+      if (m === '04' || m === '10') return true
+      if (m === '01') {
+        if (customerRoutes.includes(name)) return false
+        if (salesRoutes.includes(name) && name !== 'ManagementBilling') return false
+        return true
+      }
+      if (m === '02') {
+        if (name === 'ManagementInspectDefect') return false
+        return true
+      }
+      if (m === '05') {
+        if (customerRoutes.includes(name) && name !== 'ManagementCustomerTotal') return false
+        if (salesRoutes.includes(name) && name !== 'ManagementBilling') return false
+        if (name === 'ManagementCompanyinfo') return false
+        return true
+      }
+      return true
+    }
+
+    const fallback = (m: string, name: string) => {
+      if (m === '01') {
+        if (customerRoutes.includes(name)) return '/management/dashboard'
+        if (salesRoutes.includes(name)) return '/management/billing'
+        return '/management/dashboard'
+      }
+      if (m === '02') {
+        if (name === 'ManagementInspectDefect') return '/management/inspect'
+        return '/management/dashboard'
+      }
+      if (m === '05') {
+        if (customerRoutes.includes(name)) return '/management/customer-total'
+        if (salesRoutes.includes(name)) return '/management/billing'
+        if (name === 'ManagementCompanyinfo') return '/management/companylicense'
+        return '/management/dashboard'
+      }
+      return '/management/dashboard'
+    }
+
+    if (memType && !allowed(memType, routeName)) {
+      next(fallback(memType, routeName))
+      return
+    }
+
     next()
   }
 })

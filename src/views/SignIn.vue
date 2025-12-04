@@ -2,7 +2,7 @@
   <div class="flex-container" style="margin-top: 15%">
     <el-card class="box-card">
       <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 5px">
-        <h1 style="display: flex; justify-content: center">여러분의 안전,</h1>
+        <h1 style="display: flex; justify-content: center">우리의 안전,</h1>
       </div>
       <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 30px">
         <img alt="zkeep" src="../assets/logo.svg" />        
@@ -13,7 +13,7 @@
           <el-input v-model="item.memId" placeholder="아이디를 입력하세요." style="width: 400px; height: 40px" :prefix-icon="UserFilled" />
         </div>
         <div style="margin-bottom: 10px">
-          <el-input v-model="item.memPwd" placeholder="비밀번호를 입력하세요." show-password @keyup.enter.native="clickSignin" style="width: 400px; height: 40px" :prefix-icon="Lock" />
+          <el-input v-model="item.memPwd" placeholder="비밀번호를 입력하세요." show-password @keyup.enter.native="handleEnterKey" style="width: 400px; height: 40px" :prefix-icon="Lock" />
         </div>
         <button style="width: 400px; height: 40px; background-color: #ee5f39; color: white" @click="clickSignin">LOGIN</button>
         <div style="margin-top: 10px; display: flex; justify-content: center">
@@ -47,6 +47,13 @@ const item = reactive({
 
 onMounted(async () => {})
 
+const handleEnterKey = async (event) => {
+  if(event.target) {
+    // console.log("## blue 후 검색");
+    event.target.blur();
+    await clickSignin();
+  }
+}
 async function clickSignin() {
   if (item.memId === '') {
     util.alert('로그인 아이디를 입력하세요')
@@ -58,21 +65,26 @@ async function clickSignin() {
     return
   }
 
-  const res = await Login.login(item)
+  let res = await Login.login(item)
   const result = res.result;
   if(util.checkResult(result)) {
-    util.login(store, res)
+    
     const member = res.loginMember;
     console.log(member);
-
-    if (member.memType != User.level.rootadmin) {
-      let company = res.loginCompany;
-      console.log(company);
-      // let res2 = await Company.get(res.user.company)
-      // let company = res2.item
-
-      store.commit('setCompany', company)
-    }
+    const memType = member.memType;
+    // if(memType != "10" && memType != "04")  {
+    //   util.alert('사업자 대표계정만 접속 가능합니다.');
+    //   res = await util.logout();
+    //   if(util.checkResponse(res)) {
+    //     router.push('/signin');
+    //   }
+    //   return;
+    // } else {
+      util.login(store, res);
+    //}
+    let company = res.loginCompany;
+    console.log(company);
+    store.commit('setCompany', company)
 
     router.push('/')
   }

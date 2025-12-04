@@ -96,7 +96,7 @@
 import { ref, reactive, onMounted, onUnmounted, watch } from "vue"
 import router from '~/router'
 import { util, size }  from "~/global"
-import { Report, Data, Item } from "~/models"
+import { Inspect, Data, Item } from "~/models"
 import Extra from '~/models/extra'
 import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'

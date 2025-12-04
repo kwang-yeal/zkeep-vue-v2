@@ -108,15 +108,26 @@ watch(
         break
       case 'ManagementCustomercompany':
       case 'ManagementCustomer':
-        data.title = '고객 관리'
+      case 'ManagementCustomerTotal':
+        data.title = '고객관리'
         break
       case 'ManagementStatistics':
       case 'ManagementBilling':
       case 'ManagementTax':
         data.title = '매출 및 청구 관리'
         break
-      case 'ManagementReport':
-        data.title = '점검 관리'
+      case 'ManagementInspect':
+      case 'ManagementBuilding':
+      case 'ManagementInspectDefect':
+        // data.title = '설비 & 점검 관리'
+        data.title = '안전관리'
+        break
+      case 'ManagementFacility':
+        data.title = '안전관리 > 설비현황'
+        break
+      case 'ManagementSlowCharger':
+      case 'ManagementChargerFacility':
+        data.title = '완속충전기 관리'
         break
       case 'ManagementCompanyinfo':
       case 'ManagementCompanylicene':
@@ -132,9 +143,12 @@ watch(
 
 onMounted(async () => {})
 
-function clickLogout() {
+async function clickLogout() {
   store.commit('setLogout')
-  router.push('/')
+  const res = await util.logout();
+  if(util.checkResponse(res)) {
+    router.push('/')
+  }
 }
 
 function clickHome() {

@@ -39,8 +39,8 @@ export default class Billinglist {
 
     static async update(item: any) {
         const res = await request({
-            method: 'PUT',
-            url: '/api/billinglist',
+            method: 'POST',
+            url: '/api/v1/bill/update',
             data: item
         })
 
@@ -86,57 +86,44 @@ export default class Billinglist {
         return res
     }
 
-    // static async confirmPay(params: any) {
-    //     console.log(params)
-    //     const res = await request({
-    //         method: 'POST',
-    //         url: "/api/v1/bill/pay/done",
-    //         data: params,
-    //     })
-
-    //     return res
-    // }
-
-    static async count(params: any) {
+    
+    /**
+     * 세금계산서 발행 대상 목록
+     * @param params 
+     * @returns 
+     */
+    static async listTaxTarget(params: any) {
         const res = await request({
             method: 'GET',
-            url: '/api/billinglist/count',
-            params: params
+            url: `/api/v1/bill/tax/target/list?${util.objectToQueryString(params)}`,
         })
-        
-        return res.total
-    }
-
-    static async get(id: number) {
-        const res = await request({
-            method: 'GET',
-            url: `/api/billinglist/${id}`
-        })
-
         return res
     }
 
     /**
-     * 매출관리(현황) -> 검색조건용 고객업체 및 건물목록. 개선 필요
+     * 세금계산서 발행
+     * @param item 
      * @returns 
      */
-    static async init() {
+    static async insertTaxBill(item: any) {
+        console.log(item)
         const res = await request({
-            method: 'GET',
-            url: `/api/billinglist/initdata`
+            method: 'POST',
+            url: '/api/v1/tax/issue/add',
+            data: item
         })
 
         return res
     }
 
-    static async sum(params: string) {
+    static async reqWithdraw(item: any) {
+        console.log(item)
         const res = await request({
-            method: 'GET',
-            url: `/api/billinglist/sum?${params}`
-        })
-
+            method: 'POST',
+            url: '/api/v1/bill/cms/withdraw',
+            data: item
+        });
         return res
     }
-
 
 }

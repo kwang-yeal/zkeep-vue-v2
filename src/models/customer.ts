@@ -1,3 +1,4 @@
+import { bg } from 'element-plus/es/locale'
 import request from '~/global/request'
 import util from '~/global/util'
 
@@ -10,7 +11,11 @@ export default class Customer {
         return this.types[value]
     }
     
-    
+    /**
+     * 단건 계약 추가
+     * @param item 
+     * @returns 
+     */
     static async insert(item: any) {
         const res = await request({
             method: 'POST',
@@ -21,6 +26,21 @@ export default class Customer {
 
         return res
     }
+
+    /**
+     * 일괄 청구 그룹 생성
+     * @param param 
+     * @returns 
+     */
+    static async addBillGroup(param: any) {
+        const res = await request({
+            method: 'POST',
+            url: '/api/v1/bill/group/save',
+            data: param,
+        });
+        return res;
+    }
+
 
     static async insertbatch(item: any) {
         const res = await request({
@@ -43,11 +63,29 @@ export default class Customer {
         return res
     }
 
-    static async remove(item: any) {
+    /**
+     * 계약 상세정보
+     * @param cntrSeq 
+     * @returns 
+     */
+    static async selectContract(cntrSeq: number, bdSeq?:number) {
         const res = await request({
-            method: 'DELETE',
-            url: '/api/customer',
-            data: item
+            method: 'GET',
+            url: "/api/v1/company/contract/detail?" + (util.isEmpty(cntrSeq) ? "bdSeq=" + bdSeq : "cntrSeq=" + cntrSeq),
+        })
+
+        return res
+    }
+
+    /**
+     * 고객번호로 계약건 조회. 중복확인용
+     * @param compCntrNo 
+     * @returns 
+     */
+    static async selectContractByCompCntrNo(compCntrNo: string) {
+        const res = await request({
+            method: 'GET',
+            url: "/api/v1/company/contract/comp-cntr-no?compCntrNo=" + compCntrNo,
         })
 
         return res
@@ -63,20 +101,6 @@ export default class Customer {
         return res
     }
 
-    //getContractList로 대체됨
-    static async find(params: any) {
-        const res = await request({
-            method: 'GET',
-            url: '/api/customer',
-            params: params
-        })
-
-        if (res.items == null) {
-            res.items = []
-        }
-        return res
-    }
-
     static async count(params: any) {
         const res = await request({
             method: 'GET',
@@ -87,15 +111,16 @@ export default class Customer {
         return res.total
     }
 
-    static async get(id: number) {
+    static async getMyCompany() {
         const res = await request({
             method: 'GET',
-            url: `/api/customer/${id}`
+            url: "/api/v1/company"
         })
 
         return res
     }
-    //건물 계약 목록 search
+
+    //계약관리 목록
     static async getContractList(params: any) {
         const res = await request({
             method: 'GET',
@@ -105,6 +130,57 @@ export default class Customer {
         console.log(res)
         return res;
     }
+    static async listContractAndBuilding(params: any) {
+        const res = await request({
+            method: 'GET',
+            url: `/api/v1/company/contract-building/list?${util.objectToQueryString(params)}`
+        })
+        console.log("@@계약목록::")
+        console.log(res)
+        return res;
+    }
+    /**
+     * 코드목록
+     * @param codeType 
+     * @returns 
+     */
+    static async listCode(codeType:string) {
+        const res = await request({
+            method: 'GET',
+            url: `/api/v1/config/code/list?codeType=${codeType}`
+        })
+        return res;
+    }
+    /**
+     * 
+     * @param bgSeq 
+     * @returns 
+     */
+    static async getBillGroup(bgSeq: number) {
+        const res = await request({
+            method: 'GET',
+            url: `/api/v1/bill/group`,
+            params: {bgSeq}
+        })
+        console.log("@@일괄청구의 계약목록::")
+        console.log(res)
+        return res;
+    }
+    /**
+     * 매출실행 대상 목록
+     * @param params 
+     * @returns 
+     */
+    static async getBillTargetList(params: any) {
+        const res = await request({
+            method: 'GET',
+            url: `/api/v1/bill/target/list?${util.objectToQueryString(params)}`
+        })
+        console.log("@@매출실행대상목록::")
+        console.log(res)
+        return res;
+    }
+
     static async init() {
         let res = await request({
             method: 'GET',
@@ -123,11 +199,6 @@ export default class Customer {
 
         return res
     }
-
-
-    
-
-    
 
 
      static async deleteByCompanyBuilding(company ,building) {

@@ -1,4 +1,5 @@
 import request from '~/global/request'
+import util from '~/global/util'
 
 export default class Billing {
     static readonly status = { wait: 1, part: 2, complete: 3} as const 
@@ -36,16 +37,27 @@ export default class Billing {
         return res
     }
 
-    static async update(item: any) {
+    /**
+     * 적요, 비고 수정
+     * @param item 
+     * @returns 
+     */
+    static async updateSummary(item: any) {
+        console.log(item)
         const res = await request({
-            method: 'PUT',
-            url: '/api/billing',
+            method: 'POST',
+            url: '/api/v1/bill/summary/update',
             data: item
         })
 
         return res
     }
 
+    /**
+     * 미수 매출 삭제
+     * @param seqs 
+     * @returns 
+     */
     static async remove(seqs: string) {
         const res = await request({
             method: 'GET',
@@ -55,65 +67,17 @@ export default class Billing {
         return res
     }
 
-    static async removebatch(item: any) {
-        const res = await request({
-            method: 'DELETE',
-            url: '/api/billing/batch',
-            data: item
-        })
-
-        return res
-    }
-
-    static async find(params: any) {
+    /**
+     * 과수금내역
+     * @param params 
+     * @returns 
+     */
+    static async listOverpay(params: any) {
         const res = await request({
             method: 'GET',
-            url: '/api/billing',
-            params: params
+            url: `/api/v1/bill/overpay/list?${util.objectToQueryString(params)}`,
         })
-
-        if (res.items == null) {
-            res.items = []
-        }
         return res
     }
-
-    static async count(params: any) {
-        const res = await request({
-            method: 'GET',
-            url: '/api/billing/count',
-            params: params
-        })
-        
-        return res.total
-    }
-
-    static async get(id: number) {
-        const res = await request({
-            method: 'GET',
-            url: `/api/billing/${id}`
-        })
-
-        return res
-    }
-
-    static async init() {
-        const res = await request({
-            method: 'GET',
-            url: `/api/billing/initdata`
-        })
-
-        return res
-    }
-
-    static async sum(params: string) {
-        const res = await request({
-            method: 'GET',
-            url: `/api/billing/sum?${params}`
-        })
-
-        return res
-    }
-
 
 }

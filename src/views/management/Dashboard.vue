@@ -114,7 +114,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { Calendarcompanylist, Notice, User, Company, Report, Customer } from '~/models'
+import { Calendarcompanylist, Notice, User, Company, Inspect, Customer } from '~/models'
 import { util, size } from '~/global'
 import router from '~/router'
 import { useStore } from 'vuex'

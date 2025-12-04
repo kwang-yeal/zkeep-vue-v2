@@ -26,8 +26,8 @@ export default class Giro {
 
     static async update(item: any) {
         const res = await request({
-            method: 'PUT',
-            url: '/api/giro',
+            method: 'POST',
+            url: '/api/v1/bill/summary/update',
             data: item
         })
 

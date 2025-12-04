@@ -1,9 +1,9 @@
 <template>
   <div class="base-tab">
-    <ul v-if="isMenuActive('ManagementCustomercompany') || isMenuActive('ManagementCustomer')">
+    <ul v-if="isMenuActive('ManagementCustomercompany') || isMenuActive('ManagementCustomer') || isMenuActive('ManagementCustomerTotal')">
       <li class="tab">
-        <router-link class="tab-title" :to="{ name: 'ManagementCustomercompany' }">
-          <h2 :class="isMenuActive('ManagementCustomercompany') ? 'tab-tit' : 'tab-subtit'">고객 현황</h2>
+        <router-link class="tab-title" :to="{ name: 'ManagementCustomerTotal' }">
+          <h2 :class="isMenuActive('ManagementCustomerTotal') ? 'tab-tit' : 'tab-subtit'">점검대상 관리</h2>
         </router-link>
       </li>
       <li class="tab">
@@ -11,8 +11,19 @@
           <h2 :class="isMenuActive('ManagementCustomer') ? 'tab-tit' : 'tab-subtit'">계약 관리</h2>
         </router-link>
       </li>
+      <li class="tab">
+        <router-link class="tab-title" :to="{ name: 'ManagementCustomercompany' }">
+          <h2 :class="isMenuActive('ManagementCustomercompany') ? 'tab-tit' : 'tab-subtit'">고객 현황</h2>
+        </router-link>
+      </li>
+      
     </ul>
-    <ul v-if="isMenuActive('ManagementBilling') || isMenuActive('ManagementGiro') || isMenuActive('ManagementTax')">
+    <ul v-if="isMenuActive('ManagementBilling') || isMenuActive('ManagementGiro') || isMenuActive('ManagementCms') || isMenuActive('ManagementBillTarget')">
+      <li class="tab">
+        <router-link class="tab-title" :to="{ name: 'ManagementBillTarget' }">
+          <h2 :class="isMenuActive('ManagementBillTarget') ? 'tab-tit' : 'tab-subtit'">매출 실행</h2>
+        </router-link>
+      </li>
       <li class="tab">
         <router-link class="tab-title" :to="{ name: 'ManagementBilling' }">
           <h2 :class="isMenuActive('ManagementBilling') ? 'tab-tit' : 'tab-subtit'">매출 현황</h2>
@@ -24,25 +35,52 @@
         </router-link>
       </li>
       <li class="tab">
+        <router-link class="tab-title" :to="{ name: 'ManagementCms' }">
+          <h2 :class="isMenuActive('ManagementCms') ? 'tab-tit' : 'tab-subtit'">CMS 관리</h2>
+        </router-link>
+      </li>
+      <!-- <li class="tab">
         <router-link class="tab-title" :to="{ name: 'ManagementDeposit' }">
           <h2 :class="isMenuActive('ManagementDeposit') ? 'tab-tit' : 'tab-subtit'">세금계산서 관리</h2>
         </router-link>
-      </li>
+      </li> -->
     </ul>
-    <ul v-if="isMenuActive('ManagementReport')">
+    <ul v-if="isMenuActive('ManagementInspect') || isMenuActive('ManagementInspectDefect') || isMenuActive('ManagementBuilding')">
       <li class="tab">
-        <router-link class="tab-title" :to="{ name: 'ManagementReport' }">
-          <h2 :class="isMenuActive('ManagementReport') ? 'tab-tit' : 'tab-subtit'">점검현황</h2>
+        <router-link class="tab-title" :to="{ name: 'ManagementBuilding' }">
+          <h2 :class="isMenuActive('ManagementBuilding') ? 'tab-tit' : 'tab-subtit'">설비현황</h2>
         </router-link>
       </li>
       <li class="tab">
-        <router-link class="tab-title" :to="{ name: 'ManagementReport' }">
-          <h2 :class="isMenuActive('ManagementReport') ? 'tab-tit' : 'tab-subtit'">점검 보고서</h2>
+        <router-link class="tab-title" :to="{ name: 'ManagementInspect' }">
+          <h2 :class="isMenuActive('ManagementInspect') ? 'tab-tit' : 'tab-subtit'">점검관리</h2>
         </router-link>
       </li>
       <li class="tab">
-        <router-link class="tab-title" :to="{ name: 'ManagementReport' }">
-          <h2 :class="isMenuActive('ManagementReport') ? 'tab-tit' : 'tab-subtit'">적합/부적합 결과</h2>
+        <router-link class="tab-title" :to="{ name: 'ManagementInspectDefect' }">
+          <h2 :class="isMenuActive('ManagementInspectDefect') ? 'tab-tit' : 'tab-subtit'">결함관리</h2>
+        </router-link>
+      </li>
+      <!-- <li class="tab">
+        <router-link class="tab-title" :to="{ name: 'ManagementSlowCharger' }">
+          <h2 :class="isMenuActive('ManagementSlowCharger') ? 'tab-tit' : 'tab-subtit'">완속충전기현황</h2>
+        </router-link>
+      </li> -->
+      <!--<li class="tab">
+        <router-link class="tab-title" :to="{ name: 'ManagementInspect' }">
+          <h2 :class="isMenuActive('ManagementInspect') ? 'tab-tit' : 'tab-subtit'">적합/부적합 결과</h2>
+        </router-link>
+      </li> -->
+    </ul>
+    <ul v-if="isMenuActive('ManagementSlowCharger') || isMenuActive('ManagementTfUser')">
+      <li class="tab">
+        <router-link class="tab-title" :to="{ name: 'ManagementSlowCharger' }">
+          <h2 :class="isMenuActive('ManagementSlowCharger') ? 'tab-tit' : 'tab-subtit'">완속충전기현황</h2>
+        </router-link>
+      </li>
+      <li class="tab">
+        <router-link class="tab-title" :to="{ name: 'ManagementTfUser' }">
+          <h2 :class="isMenuActive('ManagementTfUser') ? 'tab-tit' : 'tab-subtit'">점검자현황</h2>
         </router-link>
       </li>
     </ul>
@@ -62,11 +100,11 @@
           <h2 :class="isMenuActive('ManagementUser') ? 'tab-tit' : 'tab-subtit'">소속회원 관리</h2>
         </router-link>
       </li>
-      <!-- <li class="tab">
+      <li class="tab">
         <router-link class="tab-title" :to="{ name: 'ManagementDepartment' }">
-          <h2 :class="isMenuActive('ManagementDepartment') ? 'tab-tit' : 'tab-subtit'">팀 관리</h2>
+          <h2 :class="isMenuActive('ManagementDepartment') ? 'tab-tit' : 'tab-subtit'">조직 관리</h2>
         </router-link>
-      </li> -->
+      </li>
     </ul>
   </div>
 </template>

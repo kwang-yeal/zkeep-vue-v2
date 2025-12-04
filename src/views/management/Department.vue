@@ -1,6 +1,6 @@
 <template>
-  <Title title="팀 관리" />
-  <div style="display: flex; width: 100%; height: 100%">
+  <Title title="조직 관리" />
+  <div style="display: flex; width: 100%; height: 100%" class="wrapper">
     <div style="flex-grow: 0; margin-right: 10px; border: 1px solid #ddd; width: 300px">
       <el-tree
         ref="treeRef"
@@ -25,38 +25,37 @@
       />
     </div>
 
-    <div style="flex-grow: 1">
+    <div style="flex-grow: 1" class="table-wrapper">
       <el-descriptions class="margin-top" :column="3" border>
         <el-descriptions-item>
           <template #label>
-            <div style="text-align: center">팀/그룹 명</div>
+            <div style="text-align: center">조직 명</div>
           </template>
           <div style="display: flex; justify-content: space-between">
-            <el-input v-model="name" style="width: 300px" placeholder="검색할 팀/그룹 명을 입력해 주세요" />
+            <el-input v-model="name" style="width: 300px" placeholder="검색할 조직 명을 입력해 주세요" />
             <div style="flex: 1; display: flex; align-items: center; justify-content: right">
-              <el-button size="small" type="info" @click="clickShareUrl">가입 URL 공유</el-button>
-              <el-button size="small" type="success" @click="clickInsert">등록</el-button>
-              <el-button size="small" type="success" @click="clickUpdate">수정</el-button>
+              <!-- <el-button size="small" type="info" @click="clickShareUrl">가입 URL 공유</el-button> -->
+              <el-button size="small" type="success" @click="showDeptDialog">조직이동</el-button>
+              <el-button size="small" type="primary" @click="clickInsert">등록</el-button>
+              <el-button size="small" type="primary" @click="clickUpdate">수정</el-button>
             </div>
           </div>
         </el-descriptions-item>
       </el-descriptions>
 
-      <el-table :data="data.users" border style="width: 1150px" :height="height(235)" ref="listRef">
-        <el-table-column prop="index" label="번호" width="100" align="center" />
-        <el-table-column prop="name" label="이름" align="left" />
-        <el-table-column label="직책/직급" align="left">
-          <template #default="scope">
-            {{ User.levels[scope.row.level] }}
-          </template>
-        </el-table-column>
-        <el-table-column label="팀" align="left" width="100">
-          <template #default="scope">
-            {{ getDepartment(scope.row.department) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="email" label="이메일" align="center" width="150" />
-        <el-table-column prop="tel" label="연락처" align="center" width="150" />
+      <el-table :data="data.users" border style="width: 1150px;" :height="height(235)" ref="listRef" @selection-change="changeList">
+      <!-- <el-table :data="item.memberList" border style="width: 1150px" :height="height(235)" ref="listRef"> -->
+        <el-table-column type="selection" width="40" align="center"/>
+        <el-table-column prop="memSeq" label="회원번호" align="left" min-width="80"/>
+        <el-table-column prop="memName" label="이름" align="left" min-width="80"/>
+        <el-table-column prop="memCompType" label="구분" align="left" min-width="80"/>
+        <el-table-column prop="memStatName" label="상태" align="left" min-width="80"/>
+        <el-table-column prop="memTypeName" label="권한" align="left" min-width="80"/>
+        <el-table-column prop="roleName" label="직급/직책" align="left" min-width="80"/>
+        <el-table-column prop="deptName" label="조직명" align="left" min-width="100" />
+          
+        <el-table-column prop="memEmail" label="이메일" align="center" min-width="100" />
+        <el-table-column prop="memTel" label="연락처" align="center" min-width="100" />
       </el-table>
     </div>
   </div>
@@ -67,25 +66,26 @@
         <y-th>상태</y-th>
         <y-td>
           <el-radio-group v-model="data.item.useFlag">
-            <el-radio :label="1">사용</el-radio>
-            <el-radio :label="2">미사용</el-radio>
+            <el-radio value="01">사용</el-radio>
+            <el-radio value="02">미사용</el-radio>
           </el-radio-group>
         </y-td>
       </y-tr>
       <y-tr>
-        <y-th>팀/그룹 명</y-th>
+        <y-th>조직 명</y-th>
         <y-td>
           <el-input v-model="data.item.deptName" />
         </y-td>
       </y-tr>
       <y-tr>
-        <y-th>팀/그룹 장</y-th>
+        <y-th>조직 장</y-th>
         <y-td>
-          <el-input v-model="data.master.name" readonly @click="clickMaster" />
+          <el-input v-model="data.item.headMemName" readonly @click="clickMaster" />
+          <el-input v-model="data.item.headMemSeq" type="hidden" />
         </y-td>
       </y-tr>
       <y-tr>
-        <y-th>상위 팀/그룹</y-th>
+        <y-th>상위 조직</y-th>
         <y-td>
           <el-select v-model.number="data.item.preDeptSeq" placeholder="팀" style="width: 150px">
             <el-option v-for="item in data.departments" :key="item.deptSeq" :label="item.deptName" :value="item.deptSeq" />
@@ -101,32 +101,53 @@
     </y-table>
 
     <template #footer>
-      <el-button size="small" type="danger" @click="clickRemove">삭제</el-button>
+      <el-button v-if="data.item.deptSeq > 0" size="small" type="danger" @click="clickRemove">삭제</el-button>
       <el-button size="small" @click="clickCancel">취소</el-button>
-      <el-button size="small" type="primary" @click="clickSubmit">등록</el-button>
+      <el-button size="small" type="primary" @click="clickSubmit"><span v-if="data.item.deptSeq > 0">수정</span> <span v-else>등록</span></el-button>
     </template>
   </el-dialog>
 
+  <!-- 조직장 설정화면 -->
   <el-dialog v-model="data.visibleMaster" width="800px">
     <div style="display: flex; justify-content: space-between; gap: 5px; margin-bottom: 10px">
-      <el-input v-model="data.searchMaster.memName" placeholder="검색할 내용을 입력해 주세요" style="width: 300px" @keyup.enter.native="clickSearch" />
+      <el-input v-model="data.searchMaster.memName" placeholder="회원명" style="width: 300px" @keyup.enter.native="handleEnterKey" />
       <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
     </div>
-    <el-table :data="data.masters" highlight-current-row border :height="height(170)" ref="listRef" @current-change="changeMasterList" style="height: 600px" v-infinite="getMasters">
+    <el-table  :data="data.masters" border :height="'300px'" ref="listRef" @row-click="changeMasterList" v-infinite="getMasters">
       <el-table-column prop="memId" label="로그인아이디" align="left" />
       <el-table-column prop="memName" label="이름" align="left" width="80" />
-      <el-table-column prop="deptName" label="팀" align="left" width="100">
-      </el-table-column>
+      <el-table-column prop="deptName" label="조직명" align="left" width="100" />
+      <el-table-column prop="memTypeName" label="권한" align="left" width="100"/>
       <el-table-column prop="memEmail" label="이메일" align="left" />
       <el-table-column prop="memTel" label="연락처" align="left" width="100" />
-      <el-table-column label="주소" align="left">
-        <template #default="scope"> {{ scope.row.memAddr }} {{ scope.row.memAddrDtl }} </template>
-      </el-table-column>
-      <el-table-column prop="memTypeName" label="권한" align="center" width="70" />
+      <el-table-column prop="memStatName" label="상태" align="center" width="70" />
     </el-table>
     <template #footer>
-      <el-button size="small" @click="clickCancelMaster">취소</el-button>
+      <el-button size="small" @click="clickCancelMaster">닫기</el-button>
       <el-button size="small" type="primary" @click="clickSubmitMaster">등록</el-button>
+    </template>
+  </el-dialog>
+
+  <!-- 조직 이동 화면 -->
+  <el-dialog v-model="data.visibleDept" width="800px">
+    <Title title="회원 조직 이동" />
+    <ul>
+      <li>조직 이동시 승인대기/사용중지 회원들의 상태가 사용중으로 변경됩니다. (미승인 조직 제외)</li>
+    </ul>
+    <div></div>
+    <y-table>
+      <y-tr>
+        <y-th>조직</y-th>
+        <y-td>
+          <el-select size="small" v-model="data.item.deptSeq" placeholder="조직" style="width: 150px">
+            <el-option v-for="item in data.deptList" :key="item.deptSeq" :label="item.deptName" :value="item.deptSeq" />
+          </el-select>
+        </y-td>
+      </y-tr>
+    </y-table>
+    <template #footer>
+      <el-button size="small" @click="data.visibleDept = false">취소</el-button>
+      <el-button size="small" type="primary" @click="moveMember">이동</el-button>
     </template>
   </el-dialog>
 
@@ -153,7 +174,7 @@
     </y-table>
     <template #footer>
       <el-button size="small" @click="clickCancel">취소</el-button>
-      <el-button size="small" type="primary" @click="clickSNS">등록</el-button>
+      <!-- <el-button size="small" type="primary" @click="clickSNS">등록</el-button> -->
     </template>
   </el-dialog>
 </template>
@@ -162,7 +183,7 @@
 import { ref, reactive, onMounted, onUnmounted, watch } from 'vue'
 import router from '~/router'
 import { util, size } from '~/global'
-import { User, DepartmentManager, Department, Company, Userlist } from '~/models'
+import { User, Department, Company, Userlist } from '~/models'
 import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 import { ElTable, ElTree } from 'element-plus'
@@ -170,9 +191,27 @@ import Sns from '~/models/sns'
 import Extra from '~/models/extra'
 import type { DragEvents } from 'element-plus/es/components/tree/src/model/useDragNode'
 import type { AllowDropType, NodeDropType } from 'element-plus/es/components/tree/src/tree.type'
+import type Node from 'element-plus/es/components/tree/src/model/node'
 
 interface Tree {
   [key: string]: any
+}
+interface DeptOption {
+  deptSeq: number | string
+  deptName: string
+}
+interface TreeNode {
+  deptSeq: number
+  compSeq: number
+  label: string
+  children: TreeNode[]
+  useFlag: string
+  status: number
+  memberList: any[]
+  preDeptSeq?: number
+  headMemSeq?: number
+  dispOrd?: number
+  deptName?: string
 }
 
 const { width, height } = size()
@@ -195,9 +234,9 @@ const item = {
   deptName: null,
   useFlag: '01',
   headMemSeq: null,
-  dispOrd: 0,
+  dispOrd: 10,
   preDeptSeq: 0,
-
+  memberList: [],
 }
 
 const user = {
@@ -231,6 +270,7 @@ const data = reactive({
   session: {
     level: 0,
     company: 0,
+    compSeq: 0,
   },
   id: 0,
   mode: 'normal',
@@ -238,7 +278,7 @@ const data = reactive({
   total: 0,
   page: 1,
   pagesize: 0,
-  users: [],
+  users: [] as any[],
   userTotal: 0,
   userpage: 1,
   userpagesize: 20,
@@ -249,11 +289,12 @@ const data = reactive({
   masterpage: 1,
   masterpagesize: 20,
   departmentItem: util.clone(item),
-  departments: [],
+  departments: [] as Array<{ deptSeq: number; deptName: string }>,
   item: util.clone(item),
   visible: false,
   visibleMaster: false,
   visibleView: false,
+  visibleDept: false,
   search: {
     text: '',
     company: 0,
@@ -263,7 +304,10 @@ const data = reactive({
   },
   sns: util.clone(sns),
   companys: [],
-  company: {},
+  company: { compSeq: 0, compName: '' },
+  userList: [],
+  deptList: [] as DeptOption[],
+  itemMap: {} as Record<number, { item: any }>,
 })
 
 const name = ref('')
@@ -284,11 +328,21 @@ const filterNode = (value: string, data: Tree) => {
   return data.label.includes(value)
 }
 
+/**
+ * 특정 부서 클릭시 해당 직원목록 가져오기
+ * 
+ * @param tree 
+ */
 const handleNodeClick = async (tree: Tree) => {
+  // console.log("domain::" + import.meta.env.VITE_APP_DOMAIN);
+  // console.log(import.meta.env);
+  
+
   data.departmentItem = tree
-  data.sns.url = `https://app.zkeep.space/#/join/user?company=${data.departmentItem.company}&department=${data.departmentItem.id}`
+  // data.sns.url = `https://app.zkeep.space/#/join/user?company=${data.departmentItem.company}&department=${data.departmentItem.id}`
+  data.sns.url = `${import.meta.env.VITE_APP_DOMAIN}/#/join/user?company=${data.departmentItem.company}&department=${data.departmentItem.id}`
   data.sns.message = `지킴E 가입 URL\n팀명: ${data.departmentItem.name}\nURL: ${data.sns.url}`
-  if (data.departmentItem.id == 0) {
+  if (data.departmentItem.deptSeq == 0) {
     // return
   }
   console.log(tree)
@@ -313,17 +367,53 @@ const handleDragEnd = async (draggingNode: Node, dropNode: Node, dropType: NodeD
   // console.log(draggingNode.data)
   // console.log(dropNode.data)
   let item = draggingNode.data
+
+  // const param = {
+  //   deptSeq: item.deptSeq,
+  //   preDeptSeq: item.preDeptSeq,
+  //   deptName: item.deptName,
+  //   headMemSeq: item.headMemSeq,
+  //   useFlag: item.useFlag,
+  //   dispOrd,
+  // }
+  console.log(dropType)
+  // console.log(data.items);
+  // console.log(dropNode.parent.data.children);
   if (dropType == 'before' || dropType == 'after') {
-    item.parent = dropNode.data.parent
+    item.preDeptSeq = dropNode.data.preDeptSeq
     for (let i = 0; i < dropNode.parent.data.children.length; i++) {
-      dropNode.parent.data.children[i].order = i + 1
-      await model.update(dropNode.parent.data.children[i])
+      dropNode.parent.data.children[i].dispOrd = i + 1
+      console.log(dropNode.parent.data.children[i]);
+      item = dropNode.parent.data.children[i];
+      const param = {
+        deptSeq: item.deptSeq,
+        preDeptSeq: item.preDeptSeq,
+        deptName: item.deptName,
+        headMemSeq: item.headMemSeq,
+        useFlag: item.useFlag,
+        dispOrd: item.dispOrd,
+      }
+      // await model.update(dropNode.parent.data.children[i]);
+      await model.update(param);
     }
   } else {
-    item.parent = dropNode.data.id
-    item.order = dropNode.data.children.length
-    await model.update(item)
+    item.preDeptSeq = dropNode.data.deptSeq
+    item.dispOrd = dropNode.data.children.length
+    console.log(item);
+    const param = {
+      deptSeq: item.deptSeq,
+      preDeptSeq: item.preDeptSeq,
+      deptName: item.deptName,
+      headMemSeq: item.headMemSeq,
+      useFlag: item.useFlag,
+      dispOrd: item.dispOrd,
+    }
+    // await model.update(dropNode.parent.data.children[i]);
+    await model.update(param);
+    // await model.update(item)
   }
+  data.deptList = [];
+  setDeptList(data.items[0]);
 }
 const handleDrop = (draggingNode: Node, dropNode: Node, dropType: NodeDropType, ev: DragEvents) => {
   // console.log('tree drop:', dropNode.label, dropType)
@@ -343,152 +433,40 @@ const allowDrag = (draggingNode: Node) => {
   }
 }
 
-async function getDepartmentUsers(tree) {
+function getDepartmentUsers(tree: any) {
   data.userTotal = 0
   data.users = []
-  await dfs(tree)
+  dfs(tree)
   masterFirst(tree)
 }
 
-async function dfs(tree) {
-  await getUsers(tree.id, tree.status)
-  for (var child of tree.children) {
-    dfs(child)
-  }
-}
-
-function masterFirst(tree) {
-  if (tree.master != 0) {
-    let targetItem
-    for (let i = 0; i < data.users.length; i++) {
-      if (data.users[i]['id'] == tree.master) {
-        targetItem = data.users.splice(i, 1)[0]
-        break
-      }
-    }
-
-    if (targetItem != null) {
-      data.users.unshift(targetItem)
-    }
-
-    for (let i = 0; i < data.users.length; i++) {
-      data.users[i].index = i + 1
-    }
-  }
-}
-
-async function initData() {
-  // console.log(data.session);
-  const res = await Company.get(data.session.compSeq)
-  console.log(res)
-  if(util.checkResponse(res)) {
-    data.company = res.company;
+function dfs(tree: any): void {
+  // data.users = tree.memberList == null ? [] : tree.memberList;
+  // data.users = (tree.preDeptSeq === 0) ? [] : [...new Set(data.usears.concat(tree.memberList))];
+  // data.users = tree.memberList == null ? [] : [...new Set(data.users.concat(tree.memberList))];
+  console.log("@dfs");
+  // console.log(tree.memberList);
+  // if(tree.memberList === undefined) {
+  //   console.log(!util.isEmpty(tree.memberList));
+  // }
+  if(!util.isEmpty(tree.memberList)) {
+    console.log("회원추가");
+    data.users = [...new Set(data.users.concat(tree.memberList))];
   }
   
-}
-
-async function getItems() {
-  const itemMap: { [deptSeq: number]: any } = {}
-
-  // let res = await model.find({
-  //   name: data.search.text,
-  //   page: data.page,
-  //   pagesize: data.pagesize,
-  //   company: data.session.company,
-  //   orderby: 'de_parent desc, de_order, de_name',
-  // })
-
-  // if (res.items == null) {
-  //   res.items = []
-  // }
-  const res = await model.find({})
-  console.log("getItems.response::");
-  console.log(res)
-  if(!util.checkResponse(res)) {
-    return
-  }
-  const deptList = res.deptList;
-
-  let items = []
-  let notApprovedItems = []
-
-  for (let i = 0; i < deptList.length; i++) {
-    // let item = res.items[i]
-    // item.label = item.name
-    // item.children = []
-    // itemMap[item.id] = { item: item }
-    let item = deptList[i];
-    item.label = item.deptName;
-    item.children = [];
-    itemMap[item.deptSeq] = {item: item};
-  }
-
-  for (let i = 0; i < deptList.length; i++) {
-    // let item = res.items[i]
-    // if (item.status == 1) {
-    //   if (item.parent == 0) {
-    //     items.push(itemMap[item.id].item)
-    //   } else {
-    //     if (!itemMap[item.parent]) {
-    //       console.error('aaaa')
-    //     } else {
-    //       itemMap[item.parent].item.children.push(itemMap[item.id].item)
-    //     }
-    //   }
-    // } else {
-    //   notApprovedItems.push(itemMap[item.id].item)
+  console.log(data.users);
+  // await getUsers(tree.deptSeq, tree.useFlag)
+  // getUsers(tree.deptSeq, tree.useFlag)
+  for (const child of tree.children || []) {
+    // if(!util.isEmpty(child.memberList)) {
+    //   data.users = data.users.concat(child.memberList);
     // }
-    let item = deptList[i];
-    // console.log(item)
-    if(item.useFlag === '01') {
-      if(item.preDeptSeq === 0) {
-        items.push(itemMap[item.deptSeq].item);
-      } else {
-        if(!itemMap[item.preDeptSeq]) {
-          console.error("aaaa");
-        } else {
-          itemMap[item.preDeptSeq]
-        }
-      }
-    } else {
-      notApprovedItems.push(itemMap[item.deptSeq].item)
-    }
+    dfs(child)
   }
-
-  let item = { label: '', children: [] }
-  item.deptSeq = 0
-  item.compSeq = data.company.compSeq;
-  item.label = data.company.copmName;
-  item.children = items;
-  item.useFlag = "01";
-  item.status = 1;
-  // item.company = data.company.id
-  // item.name = data.company.name
-  // item.label = data.company.name
-  // item.children = items
-  // item.status = 1
-
-  let notApprovedItem = { label: '미승인', children: [], status: 2 }
-  notApprovedItem.deptSeq = 0
-  notApprovedItem.children = notApprovedItems
-
-  // data.total = res.total
-  // data.items = [item, notApprovedItem]
-  data.items = [item, notApprovedItem]
-
-  // let reverseItem = res.items.reverse()
-  // data.departments = [{ id: 0, name: data.company.name, status: 1 }, ...reverseItem]
-  console.log("before reverse::");
-  console.log(deptList);
-  let reverseItem = deptList.reverse();
-  data.departments = reverseItem;
-  console.log("reverseItem::");
-  console.log(data.departments)
-
-  data.departmentItem = util.clone(item)
+  // console.log(data.users);
 }
 
-async function getUsers(departmentId, status) {
+function getUsers(deptSeq: any, status: any) {
   // let res = await User.find({
   //   page: data.userpage,
   //   pagesize: data.userpagesize,
@@ -498,85 +476,301 @@ async function getUsers(departmentId, status) {
   //   status: status,
   //   orderby: 'u_id desc',
   // })
-  let res = await Userlist.list({
 
-  })
+  console.log(`deptSeq:: ${deptSeq}, status:: ${status}`);
+  // data.items.
+  // let res = await Userlist.list({
+  //   page: {
+  //     pageSize: -1,
+  //   }
+  // })
 
-  if (res.items == null) {
-    res.items = []
-  }
+  // if (res.items == null) {
+  //   res.items = []
+  // }
 
-  let items = []
+  // let items = []
 
-  for (let i = 0; i < res.items.length; i++) {
-    let item = res.items[i]
-    item.index = data.users.length + i + 1
-    items.push(item)
-  }
+  // for (let i = 0; i < res.items.length; i++) {
+  //   let item = res.items[i]
+  //   item.index = data.users.length + i + 1
+  //   items.push(item)
+  // }
 
-  data.userTotal += res.total
-  data.users = data.users.concat(items)
+  // data.userTotal += res.total
+  // data.users = data.users.concat(items)
 }
 
-async function getMasters(reset) {
+function masterFirst(tree: any) {
+  console.log("@@masterFirst -> ");
+  console.log(tree);
+  if (!util.isEmpty(tree.headMemSeq)) {
+    let targetItem
+    for (let i = 0; i < data.users.length; i++) {
+      if (data.users[i]['memSeq'] == tree.headMemSeq) {
+        targetItem = data.users.splice(i, 1)[0]
+        break
+      }
+    }
+
+    if (targetItem != null) {
+      data.users.unshift(targetItem)
+    }
+
+    // for (let i = 0; i < data.users.length; i++) {
+    //   data.users[i].index = i + 1
+    // }
+  }
+}
+
+/**
+ * 조직이동 다이얼로그 화면표시
+ */
+const showDeptDialog = () => {
+  const ungroup = data.deptList.filter(item => item.deptSeq == '');
+  const header = data.deptList.filter(item => item.deptSeq == 0);
+  if(util.isEmpty(ungroup)) {
+    data.deptList.push({deptSeq: '', deptName: '미승인'});
+  }
+  if(util.isEmpty(header)) {
+    data.deptList = [{deptSeq: 0, deptName: data.company.compName}, ...data.deptList];
+    // data.deptList.push({deptSeq: 0, deptName: '미승인'});
+  }
+  console.log(data.deptList);
+  if(listSelection.value.length === 0) {
+    util.alert("대상을 선택하세요.");
+    return;
+  }
+  
+  data.visibleDept = true;
+}
+
+/**
+ * 회원 조직 이동. 가입승인과 동일한 api사용
+ */
+const moveMember = async () => {
+  console.log(listSelection.value)
+  console.log(data.item.deptSeq)
+  if (listSelection.value.length === 0) {
+    util.alert('대상을 선택하세요.')
+    return
+  }
+  if (data.item.deptSeq === null || data.item.deptSeq === '') {
+    util.alert('이동시킬 조직을 선택하세요.')
+    return
+  }
+
+  const internalSeqs: number[] = []
+  const externalSeqs: number[] = []
+  for (const mem of listSelection.value) {
+    if (mem.memCompType === '사내') {
+      internalSeqs.push(mem.memSeq)
+    } else if (mem.memCompType === '외부') {
+      externalSeqs.push(mem.memSeq)
+    }
+  }
+
+  util.confirm('회원의 조직을 변경합니다.', async function () {
+    const param = {
+      seqs: internalSeqs.join(','),
+      tfMemSeqs: externalSeqs.join(','),
+      deptSeq: data.item.deptSeq,
+    }
+    console.log(param)
+    util.loading(true)
+    const res = await User.acceptJoin(param)
+    if (util.checkResponse(res)) {
+      util.alert('처리되었습니다.')
+      await getItems()
+      data.visibleDept = false
+
+      util.loading(false)
+    }
+  })
+}
+
+/**
+ * 기본정보 가져오기 -> 업체정보와 업체 직원목록
+ */
+async function initData() {
+  // console.log(data.session);
+  let res = await Company.get(data.session.compSeq)
+  console.log(res)
+  if(util.checkResponse(res)) {
+    data.company = res.company;
+  }
+  // res = await Userlist.list({
+  //   page: {
+  //     pageSize: -1,
+  //   }
+  // })
+  // if(util.checkResponse(res)) {
+  //   data.users = res.memberList;
+  // }
+}
+
+async function getItems() {
+  data.users = [];
+  console.log("getItems")
+  const itemMap = data.itemMap;
+
+  const res = await model.find({})
+  // console.log("getItems.response::");
+  // console.log(res)
+  if(!util.checkResponse(res)) {
+    return
+  }
+  const deptList = res.deptList;
+  const ungroupList = res.ungroupList;
+
+  let items = []
+  let notApprovedItems = []
+
+  let allMemList = [];
+  for (let i = 0; i < deptList.length; i++) {
+    let item = deptList[i];
+    item.label = item.deptName;
+    item.children = [];
+    itemMap[item.deptSeq] = {item: item};
+    // console.log(item)
+    if(item.useFlag === '01') {
+      if(item.preDeptSeq === 0) {
+        items.push(itemMap[item.deptSeq].item);
+      } else {
+        console.log("preDeptSeq::" + item.preDeptSeq);
+        console.log(itemMap[item.preDeptSeq]);
+        if(!itemMap[item.preDeptSeq]) {
+          console.error("aaaa");
+        } else {
+          itemMap[item.preDeptSeq].item.children.push(itemMap[item.deptSeq].item);
+        }
+      }
+      if(!util.isEmpty(item.memberList)) {
+        allMemList = allMemList.concat(item.memberList);
+      }
+      
+    } else {
+      notApprovedItems.push(itemMap[item.deptSeq].item)
+    }
+  }
+
+  let item = { label: '', children: [] }
+  // console.log(data.company);
+  item.deptSeq = 0
+  item.compSeq = data.company.compSeq;
+  item.label = data.company.compName;
+  item.children = items.filter((i) => i.deptSeq != 0);
+  // item.children = items;
+  item.useFlag = "01";
+  item.status = 1;
+  item.memberList = allMemList;
+  // let item = itemMap[0];
+
+  
+  console.log(item.memberList);
+  // item.company = data.company.id
+  // item.name = data.company.name
+  // item.label = data.company.name
+  // item.children = items
+  // item.status = 1
+
+  let notApprovedItem = { label: '미승인', children: [], useFlag: "02" }
+  notApprovedItem.deptSeq = 0
+  notApprovedItem.children = notApprovedItems
+  notApprovedItem.memberList = ungroupList;
+
+  // data.total = res.total
+  // data.items = [item, notApprovedItem]
+  data.items = [item, notApprovedItem]
+
+  console.log(data.items);
+
+  // let reverseItem = res.items.reverse()
+  // data.departments = [{ id: 0, name: data.company.name, status: 1 }, ...reverseItem]
+  // console.log("before reverse::");
+  // console.log(deptList);
+  let reverseItem = deptList.reverse();
+  //data.departments = [{deptSeq: 0, deptName: data.company.compName, useFlag: '01'}, ...reverseItem];
+  data.departments = reverseItem;
+  // data.departments = reverseItem;
+  // console.log("reverseItem::");
+  // console.log(data.departments)
+
+  data.departmentItem = util.clone(item)
+  // 재생성 전에 초기화하여 중복/잔존 항목을 방지
+  data.deptList = []
+  setDeptList(data.items[0]);
+}
+
+const setDeptList = (obj: any) => {
+  for(const dept of obj.children) {
+    data.deptList.push({deptSeq: dept.deptSeq, deptName: dept.deptName});
+    setDeptList(dept);
+  }
+}
+
+
+async function getMasters(reset?: boolean) {
   if (reset == true) {
     data.masterpage = 1
-    data.masters = []
+    // data.masters = []
   }
 
   let res = await Extra.usersearch({
-    name: data.searchMaster.text,
-    page: data.masterpage,
-    pagesize: data.masterpagesize,
-    company: data.session.company,
-    approval: 3,
-    status: 1,
-    orderby: 'u_id desc',
+    memName: data.searchMaster.memName,
+    memStat: '02',
+    page: {
+      pageNo: data.masterpage,
+      pageSize: data.masterpagesize,
+    },
   })
-
-  if (res.items == null) {
-    res.items = []
+  console.log(res);
+  if(util.checkResponse(res)) {
+    const memberList = res.memberList;
+    console.log(memberList);
+    if(reset === true || data.masterpage === 1) {
+      data.masters = memberList;
+    } else {
+      data.masters = data.masters.concat(memberList);
+    }
+    
+    const page = res.page;
+    data.masterTotal = page.totalCnt;
+    data.masterpage++;
   }
-
-  let items = []
-
-  for (let i = 0; i < res.items.length; i++) {
-    let item = res.items[i]
-    item.index = i + 1
-    items.push(item)
-  }
-
-  data.masterTotal = res.total
-  data.masters = data.masters.concat(items)
-
-  data.masterpage++
 }
-
+/**
+ * 조직 등록 폼
+ */
 function clickInsert() {
+  console.log("@@ 조직 등록");
+  // console.log(data.departmentItem);
   data.item = util.clone(item)
   data.master = util.clone(user)
-  data.item.parent = data.departmentItem.id
+  data.item.preDeptSeq = data.departmentItem.deptSeq;
   data.item.order = data.departmentItem.children.length + 1
   data.visible = true
 }
 
 async function clickUpdate() {
-  if (data.departmentItem.id == 0) {
+  console.log(`@@clickUpdate -> ${JSON.stringify(data.departmentItem)}`);
+  if (data.departmentItem.deptSeq == 0) {
     return
   }
-  data.item = data.departmentItem
-  if (data.item.master == 0) {
-    data.master = util.clone(user)
-  } else {
-    util.loading(true)
-    let res = await User.get(data.item.master)
-    data.master = res.item
-    util.loading(false)
-  }
+  data.item = util.clone(data.departmentItem)
+  // if (data.item.master == 0) {
+  //   data.master = util.clone(user)
+  // } else {
+  //   util.loading(true)
+  //   let res = await User.get(data.item.master)
+  //   data.master = res.item
+  //   util.loading(false)
+  // }
   data.visible = true
 }
 
 function clickMaster() {
+  console.log("@clickMaster");
   getMasters(true)
   data.visibleMaster = true
 }
@@ -598,6 +792,14 @@ onMounted(async () => {
   util.loading(false)
 })
 
+const handleEnterKey = async (event: any) => {
+  if(event.target) {
+    // console.log("## blue 후 검색");
+    event.target.blur();
+    await clickSearch();
+  }
+}
+
 function clickSearch() {
   getMasters(true)
 }
@@ -613,112 +815,155 @@ function clickCancelMaster() {
 }
 
 const listRef = ref<InstanceType<typeof ElTable>>()
-const listSelection = ref([])
-const toggleListSelection = rows => {
+const listSelection = ref<any[]>([])
+const toggleListSelection = (rows?: any[]) => {
   if (rows) {
-    rows.forEach(row => {
+    rows.forEach((row: any) => {
       listRef.value!.toggleRowSelection(row, undefined)
     })
   } else {
     listRef.value!.clearSelection()
   }
 }
-const changeList = val => {
+const changeList = (val: any[]) => {
   listSelection.value = val
 }
 
-const changeMasterList = val => {
-  data.dummyMaster = val
-  clickSubmitMaster()
+/**
+ * 팀장 교체
+ * @param val 
+ */
+const changeMasterList = (val: any) => {
+  console.log(val)
+  data.item.headMemName = val.memName;
+  data.item.headMemSeq = val.memSeq;
+  //data.dummyMaster = val;
+  // clickSubmitMaster()
+  data.visibleMaster = false;
 }
 
+/**
+ * 팀 등록
+ */
 async function clickSubmit() {
   let item = util.clone(data.item)
   let tree = data.departmentItem
 
-  if (item.name == '') {
-    util.alert('명칭을 입력하세요')
+  console.log(item);
+
+  if (item.deptName == '') {
+    util.alert('조직명을 입력하세요')
     return
   }
 
-  if (data.master.id == 0) {
+  if (util.isEmpty(data.headMemSeq) || data.headMemSeq == 0) {
     //util.alert('팀/그룹 장을 선택하세요')
     //return
   }
 
-  if (item.order == '') {
-    util.alert('순번을 입력하세요')
-    return
-  }
+  // if (item.dispOrd == '') {
+  //   // util.alert('순번을 입력하세요')
+  //   // return
+  //   item.dispOrd
+  // }
 
   util.loading(true)
 
-  item.company = data.session.company
-  item.master = data.master.id
-  item.order = util.getInt(item.order)
+  const dispOrd = util.getInt(item.dispOrd)
 
-  if (item.id > 0) {
-    await model.update(item)
-    if (item.master != 0) {
-      data.master.department = item.id
-      await User.update(data.master)
-    }
+  const param = {
+    deptSeq: item.deptSeq,
+    preDeptSeq: item.preDeptSeq,
+    deptName: item.deptName,
+    headMemSeq: item.headMemSeq,
+    useFlag: item.useFlag,
+    dispOrd,
+  }
+
+  if (item.deptSeq > 0) {
+    //부서 정보 수정
+    await model.update(param)
+    // if (item.master != 0) {
+    //   data.master.department = item.id
+    //   await User.update(data.master)
+    // }
   } else {
-    let res = await model.insert(item)
-    if (item.master != 0) {
-      data.master.department = res.id
-      await User.update(data.master)
-    }
+    //부서 등록
+    let res = await model.insert(param)
+    console.log(res);
+    // if (item.master != 0) {
+    //   data.master.department = res.id
+    //   //회원정보 수정? ㅁ
+    //   await User.update(data.master)
+    // }
   }
 
-  let result = data.departments.filter(depart => depart.parent == item.parent)
-  result = result.filter(depart => depart.status == item.status)
-  result = result.filter(re => re.id != item.id)
-  result.reverse()
-  console.log(result)
+  // let result = data.departments.filter(depart => depart.parent == item.parent)
+  // result = result.filter(depart => depart.status == item.status)
+  // result = result.filter(re => re.id != item.id)
+  // result.reverse()
+  // console.log(result)
 
-  for (let i = 0; i < result.length; i++) {
-    if (i + 1 >= item.order) {
-      result[i].order = i + 2
-      await model.update(result[i])
-    } else if (i + 1 < item.order) {
-      result[i].order = i + 1
-      await model.update(result[i])
-    }
-  }
+  // for (let i = 0; i < result.length; i++) {
+  //   if (i + 1 >= item.order) {
+  //     result[i].order = i + 2
+  //     await model.update(result[i])
+  //   } else if (i + 1 < item.order) {
+  //     result[i].order = i + 1
+  //     await model.update(result[i])
+  //   }
+  // }
 
   //util.info('등록되었습니다')
-
-  await getItems()
-
   data.visible = false
-  data.departmentItem = tree
-  data.userTotal = 0
-  data.users = []
-  getUsers(data.departmentItem.id, data.departmentItem.status)
-  util.loading(false)
-  data.master = util.clone(user)
+  
+  await getItems();
+  util.loading(false);
+  
+  
+  // data.departmentItem = tree
+  // data.userTotal = 0
+  // data.users = []
+  // getUsers(data.departmentItem.id, data.departmentItem.status)
+  // util.loading(false)
+  // data.master = util.clone(user)
 }
 
+// async function clickRemove() {
+//   util.loading(true)
+//   let res = await User.find({ department: data.item.id })
+//   util.loading(false)
+//   if (res.total > 0) {
+//     util.alert('팀원을 이동시킨후 삭제해 주세요.')
+//   } else {
+//     util.loading(true)
+//     await model.remove(data.item)
+//     await getItems()
+//     data.visible = false
+//     util.loading(false)
+//   }
+// }
+
+/**
+ * 부서/조직 삭제
+ */
 async function clickRemove() {
-  util.loading(true)
-  let res = await User.find({ department: data.item.id })
-  util.loading(false)
-  if (res.total > 0) {
-    util.alert('팀원을 이동시킨후 삭제해 주세요.')
-  } else {
+  util.confirm("조직을 삭제하시겠습니까?", async function() {
     util.loading(true)
-    await model.remove(data.item)
-    await getItems()
+    // await model.remove(data.item)
+    await model.remove({deptSeq: data.item.deptSeq});
+    await getItems();
+    util.alert("삭제했습니다.");
     data.visible = false
     util.loading(false)
-  }
+  });
 }
 
 function clickSubmitMaster() {
   if (data.dummyMaster == null) {
     return
   }
+  console.log(data.dummyMaster);
   data.master = data.dummyMaster
   data.visibleMaster = false
   data.dummyMaster = util.clone(user)

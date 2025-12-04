@@ -2,7 +2,7 @@
   <div class="flex-container" style="margin-top: 15%">
     <el-card class="box-card">
       <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 5px">
-        <h1 style="display: flex; justify-content: center">여러분의 안전,</h1>
+        <h1 style="display: flex; justify-content: center">우리의 안전,</h1>
       </div>
       <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 30px">
         <img alt="zkeep" src="../assets/logo.svg" />
@@ -19,7 +19,19 @@
           <el-input v-model="item.newPwd" placeholder="한번 더 비밀번호를 입력하세요." show-password style="width: 400px; height: 40px" />
         </div>
         <div style="margin-bottom: 10px">
-          <el-input v-model="item.company.compName" placeholder="사업자명를 입력하세요." style="width: 400px; height: 40px" />
+          <!-- <el-input v-model="item.company.compName" placeholder="사업자명를 입력하세요." style="width: 400px; height: 40px" /> -->
+          
+      <el-autocomplete 
+          v-model="item.company.compName"
+          :fetch-suggestions="compSearch"
+          clearable
+          class="my-auto"
+          value-key="compName"
+          placeholder="사업자명"
+          @clear="clearCompany"
+          @select="handleCompSelect"
+          style="width: 400px;"
+        />
         </div>
         <div style="margin-bottom: 10px">
           <el-input v-model="item.company.bizNo" @input="autoBizNoHyphen($event)" maxlength="12" placeholder="사업자번호를 입력하세요." style="width: 400px; height: 40px" />
@@ -59,6 +71,21 @@ const item = reactive({
   memEmail: '',
   memType: '01',
   company: {
+    compSeq: 0,
+    compName: '',
+    compType: '01',
+    ceoName: '',
+    bizNo: '',
+    compTel: '',
+    compEmail: '',
+    compAddr: '',
+    compAddrDtl: '',
+  },
+  compList: [],
+})
+
+const company = {
+    compSeq: 0,
     compName: '',
     compType: '01',
     ceoName: '',
@@ -68,7 +95,43 @@ const item = reactive({
     compAddr: '',
     compAddrDtl: '',
   }
-})
+
+
+onMounted(async () => {
+  //미계약 점검업체를 불러온다. 자동완성용
+  const res = await Company.listUnContractCompany();
+  item.compList = res.compList;
+  console.log(item.compList);
+});
+
+const compSearch = (str: string, callback: any) => {
+  const result = str ? item.compList.filter(compSearchFilter(str)) : item.compList
+  callback(result)
+}
+const compSearchFilter = (queryString: string) => {
+  return (comp:any) => {
+    // console.log(bd);
+    return comp.compName?.toLowerCase().indexOf(queryString.toLowerCase()) >= 0;
+  }
+}
+/**
+ * 자동완성 업체 선택시 값 세팅
+ * @param comp 선택된 업체
+ */
+const handleCompSelect = (comp:any) => {
+  item.company.compSeq = comp.compSeq;
+  item.company.compName = comp.compName;
+  // item.company.bizNo = comp.bizNo;
+  item.company.ceoName = comp.ceoName;
+  item.company.compAddr = comp.compAddr;
+  item.company.compAddrDtl = comp.compAddrDtl;
+  item.company.compTel = comp.compTel;
+  item.company.compEmail = comp.compEmail;
+}
+
+const clearCompany = () => {
+  item.company = util.clone(company);
+}
 
 const autoBizNoHyphen = (val) => {
   item.company.bizNo = util.autoBizNoHyphen(val)
@@ -162,31 +225,6 @@ async function clickSignup() {
 
   res = await User.joinMemWithCompany(item);
 
-  // res = await Company.insert({
-  //   name: item.companyname,
-  //   companyno: item.companyno,
-  //   ceo: item.ceo,
-  //   tel: item.tel,
-  //   email: item.email,
-  //   address: item.address,
-  //   addressetc: item.addressetc,
-  //   type: 1,
-  // })
-
-  // await User.insert({
-  //   loginid: item.loginid,
-  //   passwd: item.passwd,
-  //   name: item.ceo,
-  //   email: item.email,
-  //   tel: item.tel,
-  //   address: item.address,
-  //   addressetc: item.addressetc,
-  //   level: User.level.admin,
-  //   approval: User.approval.complete,
-  //   status: User.status.use,
-  //   company: res.id,
-  // })
-
   util.loading(false)
 
   
@@ -206,3 +244,8 @@ async function clickSignup() {
   router.push('/signin')
 }
 </script>
+<style scoped>
+.my-auto :deep(.el-input__inner) {
+  height: 400px !important;
+}
+</style>

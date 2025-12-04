@@ -4,31 +4,30 @@ import util from '~/global/util'
 export default class Department {
         
     
-    
+    /**
+     * 조직 등록
+     * @param item 
+     * @returns 
+     */
     static async insert(item: any) {
         const res = await request({
             method: 'POST',
-            url: '/api/department',
+            url: '/api/v1/company/dept/add',
             data: item
         })
 
         return res
     }
 
-    static async insertbatch(item: any) {
-        const res = await request({
-            method: 'POST',
-            url: '/api/department/batch',
-            data: item
-        })
-
-        return res
-    }
-
+    /**
+     * 조직 정보 수정
+     * @param item 
+     * @returns 
+     */
     static async update(item: any) {
         const res = await request({
-            method: 'PUT',
-            url: '/api/department',
+            method: 'POST',
+            url: '/api/v1/company/dept/update',
             data: item
         })
 
@@ -37,8 +36,8 @@ export default class Department {
 
     static async remove(item: any) {
         const res = await request({
-            method: 'DELETE',
-            url: '/api/department',
+            method: 'POST',
+            url: '/api/v1/company/dept/delete',
             data: item
         })
 
@@ -56,7 +55,7 @@ export default class Department {
     }
 
     /**
-     * 부서목록
+     * 부서 및 회원목록
      * 
      * @param params 
      * @returns 
@@ -64,7 +63,20 @@ export default class Department {
     static async find(params: any) {
         const res = await request({
             method: 'GET',
-            url: `/api/v1/company/dept/list?${util.objectToQueryString(params)}`,
+            url: `/api/v1/company/dept/member/list?${util.objectToQueryString(params)}`,
+        })
+        return res
+    }
+
+    /**
+     * 조직 목록 (검색조건용)
+     * @param params 
+     * @returns 
+     */
+    static async list(params: any) {
+        const res = await request({
+            method: 'GET',
+            url: `/api/v1/company/dept/list`,
         })
         return res
     }

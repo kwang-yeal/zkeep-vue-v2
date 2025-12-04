@@ -7,9 +7,9 @@
     ~
     <el-date-picker v-model="data.search.enddate" type="date" size="small" style="width: 120px" format="YYYY.MM.DD" value-format="YYYY-MM-DD" /> -->
 
-    <el-input v-model="data.search.compName" placeholder="업체명" style="margin-left: 5px; width: 300px" @keyup.enter="clickSearch" />
-    <el-input v-model="data.search.ceoName" placeholder="대표자명" style="margin-left: 5px; width: 300px" @keyup.enter="clickSearch" />
-    <el-input v-model="data.search.bizNo" placeholder="사업자번호" style="margin-left: 5px; width: 300px" @keyup.enter="clickSearch" />
+    <el-input v-model="data.search.compName" placeholder="업체명" style="margin-left: 5px; width: 300px" @keyup.enter="handleEnterKey" />
+    <el-input v-model="data.search.ceoName" placeholder="대표자명" style="margin-left: 5px; width: 300px" @keyup.enter="handleEnterKey" />
+    <el-input v-model="data.search.bizNo" placeholder="사업자번호" style="margin-left: 5px; width: 300px" @keyup.enter="handleEnterKey" />
 
     <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
 
@@ -21,10 +21,12 @@
     </div>
   </div>
   <!-- 고객 리스트 테이블 -->
+  <div class="wrapper">
+    <div class="table-wrapper">
   <el-table :data="data.items" border :height="height(235)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems">
     <el-table-column type="selection" width="40" align="center" />
-    <el-table-column prop="compName" label="고객명" align="left" width="250" />
-    <el-table-column prop="ceoName" label="대표자" align="left" width="120" />
+    <el-table-column prop="compName" label="고객명" align="left" min-width="100" />
+    <el-table-column prop="ceoName" label="대표자" align="left" min-width="80" />
     <el-table-column prop="bizNo" label="사업자번호" align="left" width="120" />
     <el-table-column label="주소" align="left">
       <template #default="scope"> {{ scope.row.compAddr }} {{ scope.row.compAddrDtl }} </template>
@@ -42,6 +44,8 @@
       </template>
     </el-table-column>
   </el-table>
+  </div>
+  </div>
 
   <!-- 고객 등록 1단계 다이얼로그 -->
   <el-dialog v-model="data.visible" width="400px">
@@ -330,8 +334,6 @@ const building = reactive({
   bdCeoName: '',
   bdManager: '',
   bdManagerTel: '',
-  bdAccntStaff: '',
-  bdAccntStaffTel: '',
   bdAddr: '',
   bdAddrDtl: '',
   bdZipcode: '',
@@ -388,10 +390,13 @@ const data = reactive({
 })
 
 
-// const handleExceed: UploadProps["onExceed"] = files => {
-//   data.filelist = []
-//   data.filelist = files
-// }
+const handleEnterKey = async (event) => {
+  if(event.target) {
+    // console.log("## blue 후 검색");
+    event.target.blur();
+    await clickSearch();
+  }
+}
 
 /**
  * 검색
@@ -462,13 +467,16 @@ async function getItems(reset) {
     items.push(item)
   }
 
-  data.total = page.totalCnt
+  //data.total = page.totalCnt
   // data.items = data.items.concat(items)
-  if(reset === true) {
+  if(reset === true || page.pageNo === 1) {
     data.items = items;
   } else {
     data.items.push(...items)
   }
+  if(page.pageNo === 1 || page.totalCnt > 0) {
+      data.total = page.totalCnt;
+    }
   
 
   data.page.pageNo++
@@ -771,6 +779,8 @@ function clickUpdateBuilding(item, index) {
   building.rcvAddr = item.rcvAddr
   building.rcvAddrDtl = item.rcvAddrDtl
   building.rcvName = item.rcvName
+  building.rcvTel = item.rcvTel
+  building.rcvEmail = item.rcvEmail
   building.posttel = item.posttel
   building.score = item.score
   building.totalweight = item.totalweight
@@ -840,8 +850,6 @@ function clickCheckPost() {
     building.rcvZipcode = building.bdZipcode
     building.rcvAddr = building.bdAddr
     building.rcvAddrDtl = building.bdAddrDtl
-    // building.rcvName = util.isEmpty(building.rcvName) ? building.bdAccntStaff : building.rcvName
-    // building.rcvTel = util.isEmpty(building.rcvTel) ? building.bdAccntStaffTel : building.rcvTel
   } else {
     building.rcvZipcode = ''
     building.rcvAddr = ''
@@ -873,18 +881,20 @@ function clickCancelBuilding() {
 }
 
 async function clickSubmitBuilding() {
+  console.log(building);
   let item = util.clone(building)
+  console.log(item)
 
   if (item.bdName == '') {
     util.alert('건물명을 입력하세요')
     return
   }
-  item.bdBizNo = item.bdBizNo.replaceAll("-", "");
+  item.bdBizNo = util.isEmpty(item.bdBizNo) ? "" : item.bdBizNo.replace(/[^0-9]/g, '');
   // if (/^[0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9][0-9][0-9][0-9]$/.test(item.bdBizNo) == false) {
   //   alert('사업자번호 양식이 맞지 않습니다')
   //   return    
   // }
-  if (/^[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/.test(item.bdBizNo) == false) {
+  if (!util.isEmpty(item.bdBizNo) && /^[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/.test(item.bdBizNo) == false) {
     alert('사업자번호 형식이 맞지 않습니다')
     return    
   }

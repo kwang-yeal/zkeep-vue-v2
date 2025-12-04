@@ -91,32 +91,80 @@ export default class User {
 
         return res
     }
-
+    
+    /**
+     * 업체에서 직원 삭제(현재는 퇴사와 동일) -> 향후 회원-업체 근무이력 관계 추가 필요
+     * 근속 관리 진행 전까지 가입 거절과 같이 사용
+     * @param item 
+     * @returns 
+     */
     static async removeMulti(item: any) {
         const res = await request({
             method: 'DELETE',
-            url: '/api/v1/member/delete',
-            data: item
-        })
-
+            url: '/api/v1/company/member/delete',
+            data: item,
+        });
         return res
     }
 
-    static async removebatch(item: any) {
-        const res = await request({
-            method: 'DELETE',
-            url: '/api/user/batch',
-            data: item
-        })
-
-        return res
-    }
-    //id 중복 체크
-    static async find(params: any) {
+    /**
+     * 가입요청 승인, 회원 조직 이동과 같은 api사용
+     * @param item 
+     */
+    static async acceptJoin(item: any) {
         const res = await request({
             method: 'POST',
-            url: '/api/v1/member/check-id',
-            params: params
+            url: '/api/v1/member/join/accept',
+            data: item,
+        });
+        return res;
+    }
+
+    static async addCompTfMember(item: any) {
+        const res = await request({
+            method: 'POST',
+            url: '/api/v1/company/tf/member/add',
+            data: item,
+        });
+        return res;
+    }
+
+    static async getMemSiteAccount(item: any) {
+        const res = await request({
+            method: 'POST',
+            url: '/api/v1/member/site/account',
+            data: item,
+        });
+        return res;
+    }
+
+    /**
+     * 파워체크 스크래핑
+     */
+    static async scrapPowerCheck(item: any) {
+        await request({
+            method: 'POST',
+            url: '/api/v1/scrap/power-check',
+            withCredentials: true,
+            data: item
+        });
+    }
+    //id로 검색 (equal)
+    static async find(memId:string) {
+        const res = await request({
+            method: 'GET',
+            url: '/api/v1/member/id?memId=' + memId,
+        })
+
+        // console.log(res);
+
+        return res
+    }
+    
+    static async findTfMem(memId:string) {
+        const res = await request({
+            method: 'GET',
+            url: '/api/v1/member/tf/id?memId=' + memId,
         })
 
         // console.log(res);

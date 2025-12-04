@@ -1,6 +1,7 @@
 import axios from 'axios'
 import store from '../store'
 import router from '../router'
+import util from '~/global/util'
 
 // create an axios instance
 const request = axios.create({
@@ -56,21 +57,35 @@ request.interceptors.response.use(
     return res;
   },
   function (error) {
-    if (error.response && error.response.status === 401) {
-      store.commit('clear')
-      router.push({ name: 'SignIn' })
+    if(error.response) {
+      // const response = error.response;
+      const status = error.response.status;
+      if(status === 400) {
+        store.commit('clear');
+        router.push({ name: 'SignIn' });
+      } else if(status === 500) {
+        alert("서버 오류가 발생했습니다. \n관리자에게 문의하세요.");
+      }
+    } else if(error.request) {
+      alert("응답이 없습니다. \n인터넷 연결 상태를 확인해주세요.");
+    } else if (error instanceof Error) {
+      if(error.name === "TimeoutError") {
+        alert("응답시간이 초과 되었습니다. \n인터넷 연결상태를 확인하시고 다시 시도해주세요.");
+      } else {
+        alert("오류가 발생했습니다.");
+      }
     }
-    console.log('err' + error)
-    // eslint-disable-next-line no-undef
-    /*
-    Message({
-      message: error.message,
-      type: 'error',
-      duration: 5 * 1000,
-    });
-    return Promise.reject(error);
-    */
+    util.loading(false);
 
+    // if (error.response && error.response.status === 401) {
+    //   store.commit('clear')
+    //   router.push({ name: 'SignIn' })
+    // } else {
+    //   alert("서버 오류가 발생했습니다. \n관리자에게 문의하세요.");
+    //   util.loading(false)
+    // }
+    console.log('err' + error)
+    
     return Promise.reject(error)
   }
 );

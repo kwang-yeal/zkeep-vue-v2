@@ -6,50 +6,66 @@
       <template #label>
         <div style="text-align: center">대상</div>
       </template>
-      <el-input v-model="data.search.custCompName" placeholder="고객명" style="margin-left: 5px; width: 150px" @keyup.enter="clickSearch" />
-      <el-input v-model="data.search.building.bdName" placeholder="건물명" style="margin-left: 5px; width: 150px" @keyup.enter="clickSearch" />
+      <el-input v-model="data.search.custCompName" placeholder="고객명" style="margin-left: 5px; width: 150px" @keyup.enter="handleEnterKey" />
+      <el-input v-model="data.search.building.bdName" placeholder="건물명" style="margin-left: 5px; width: 150px" @keyup.enter="handleEnterKey" />
     </el-descriptions-item>
     <el-descriptions-item>
+      <template #label>
+        <div style="text-align: center">고객번호</div>
+      </template>
+      <el-input v-model="data.search.contract.compCntrNo" placeholder="고객번호" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
+    </el-descriptions-item>
+    <!-- <el-descriptions-item>
       <template #label>
         <div style="text-align: center">계약형태</div>
       </template>
       <el-select v-model="data.search.contract.cntrType" placeholder="계약형태" size="small" style="margin-left: 5px; width: 200px">
         <el-option v-for="item in data.cntrTypes" :key="item.id" :label="item.name" :value="item.id" />
       </el-select>
-    </el-descriptions-item>
+    </el-descriptions-item> -->
     <el-descriptions-item>
       <template #label>
-        <div style="text-align: center">청구방법</div>
+        <div style="text-align: center">청구/수금방법</div>
       </template>
       <el-select v-model="data.search.billType" placeholder="청구방법" size="small" style="margin-left: 5px; width: 100px">
         <el-option v-for="item in data.billingtypes" :key="item.id" :label="item.name" :value="item.id" />
+      </el-select>
+      <el-select v-model="data.search.payType" placeholder="수금방법" size="small" style="margin-left: 5px; width: 100px">
+        <el-option v-for="item in data.payTypes" :key="item.id" :label="item.name" :value="item.id" />
       </el-select>
     </el-descriptions-item>
     <el-descriptions-item>
       <template #label>
         <div style="text-align: center">점검자명</div>
       </template>
-      <el-input v-model="data.search.contract.checkMemName" placeholder="점검자명" style="margin-left: 5px; width: 200px" @keyup.enter="clickSearch" />
+      <el-input v-model="data.search.contract.checkMemName" placeholder="점검자명" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
     </el-descriptions-item>
     <el-descriptions-item>
       <template #label>
         <div style="text-align: center">영업자명</div>
       </template>
-      <el-input v-model="data.search.contract.salesMemName" placeholder="영업자명" style="margin-left: 5px; width: 200px" @keyup.enter="clickSearch" />
+      <el-input v-model="data.search.contract.salesMemName" placeholder="영업자명" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
     </el-descriptions-item>
     <el-descriptions-item>
       <template #label>
         <div style="text-align: center">청구일</div>
       </template>
-      <el-date-picker style="margin: 0px 10px 0px 0px; height: 24px; width: 150px" v-model="data.page.sdate1" format="YYYY.MM.DD" value-format="YYYYMMDD" />
-      <el-date-picker style="margin: 0px 0px; height: 24px; width: 150px" v-model="data.page.edate1" format="YYYY.MM.DD" value-format="YYYYMMDD" />
+      <el-date-picker style="height: 24px; width: 150px" v-model="data.page.sdate1" format="YYYY.MM.DD" value-format="YYYYMMDD" />
+      ~  <el-date-picker style="margin: 0px 0px; height: 24px; width: 150px" v-model="data.page.edate1" format="YYYY.MM.DD" value-format="YYYYMMDD" />
     </el-descriptions-item>
     <el-descriptions-item>
       <template #label>
         <div style="text-align: center">납부기한</div>
       </template>
-      <el-date-picker style="margin: 0px 10px 0px 0px; height: 24px; width: 150px" v-model="data.page.sdate2" format="YYYY.MM.DD" value-format="YYYYMMDD" />
-      <el-date-picker style="margin: 0px 0px; height: 24px; width: 150px" v-model="data.page.edate2" format="YYYY.MM.DD" value-format="YYYYMMDD" />
+      <el-date-picker style="height: 24px; width: 150px" v-model="data.page.sdate2" format="YYYY.MM.DD" value-format="YYYYMMDD" />
+      ~ <el-date-picker style="height: 24px; width: 150px" v-model="data.page.edate2" format="YYYY.MM.DD" value-format="YYYYMMDD" />
+    </el-descriptions-item>
+    <el-descriptions-item>
+      <template #label>
+        <div style="text-align: center">수금일</div>
+      </template>
+      <el-date-picker style="height: 24px; width: 150px" v-model="data.page.sdate3" format="YYYY.MM.DD" value-format="YYYYMMDD" />
+      ~ <el-date-picker style="height: 24px; width: 150px" v-model="data.page.edate3" format="YYYY.MM.DD" value-format="YYYYMMDD" />
     </el-descriptions-item>
     <el-descriptions-item>
       <template #label>
@@ -62,9 +78,22 @@
           <el-radio value="01">미수</el-radio>
           <el-radio value="02">부분수금</el-radio>
         </el-radio-group>
-        <div style="flex: 1; display: flex; align-items: center; justify-content: right">
+        <!-- <div style="flex: 1; display: flex; align-items: center; justify-content: right">
           <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
-        </div>
+        </div> -->
+      </div>
+    </el-descriptions-item>
+    <el-descriptions-item>
+      <template #label>
+        <div style="text-align: center">정렬순서</div>
+      </template>
+      <div style="display: flex; justify-content: space-between">
+      <el-select v-model="data.page.orderBy" placeholder="매출번호" size="small" style="margin-left: 5px; width: 200px">
+        <el-option v-for="item in data.orderTypes" :key="item.id" :label="item.name" :value="item.id" />
+      </el-select>
+      <div style="flex: 1; display: flex; align-items: center;">
+          <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
+      </div>
       </div>
     </el-descriptions-item>
   </el-descriptions>
@@ -72,17 +101,48 @@
 
   <!-- <div style="display: flex; justify-content: space-between; gap: 5px; margin-bottom: 10px"> -->
     <div style="flex: 1; text-align: right; gap: 5">
-      <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: 20px">매출삭제</el-button>
-      <!-- <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: 20px">삭제</el-button> -->
-      <el-button size="small" type="primary" @click="clickExcel('myster')" style="margin-right: 20px">엑셀다운</el-button>
-      <el-button size="small" type="primary" @click="clickExcel('ecount')" style="margin-right: 20px">이카운트</el-button>
+      <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: 5px">매출삭제</el-button>
+      <!-- <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: 5px">삭제</el-button> -->
+      <el-button size="small" type="primary" @click="clickExcel('myster')" style="margin-right: 5px">엑셀다운</el-button>
+      <el-button size="small" type="primary" @click="clickExcel('ecount')" style="margin-right: 5px">이카운트</el-button>
+      <el-button size="small" type="primary" @click="popTax" style="margin-right: 5px">세금계산서</el-button>
+      <el-button size="small" type="primary" @click="showOverpay" style="margin-right: 20px">과수금내역</el-button>
       
     </div>
   <!-- </div> -->
+
+  <div style="width: 80%;margin-top: 10px; margin-bottom: 20px; display: flex; justify-content: space-evenly">
+    <div style="float: left; width: 280px; padding: 10px; border: 1px solid">
+      <p style="float: center; font-weight: 700; font-size: 16px">미수합계</p>
+      <!-- <p style="float: center; font-weight: 700; font-size: 25px">{{ data.status.currentuser }}</p> -->
+      <p style="float: right; font-weight: 700; font-size: 25px">{{ util.money(data.summary.unpayMny) }}원</p>
+    </div>
+    <div style="float: left; width: 280px; padding: 10px; border: 1px solid">
+      <p style="float: center; font-weight: 700; font-size: 16px">부분수금합계</p>
+      <!-- <p style="float: center; font-weight: 700; font-size: 25px">{{ data.status.user }}</p> -->
+      <p style="float: right; font-weight: 700; font-size: 25px">{{ util.money(data.summary.partPayMny) }}원</p>
+    </div>
+    <div style="float: left; width: 280px; padding: 10px; border: 1px solid">
+      <p style="float: center; font-weight: 700; font-size: 16px">수금합계</p>
+      <!-- <p style="float: center; font-weight: 700; font-size: 25px">{{ util.money(data.status.money) }}</p> -->
+      <p style="float: right; font-weight: 700; font-size: 25px">{{ util.money(data.summary.payMny) }}원</p>
+    </div>
+    <div style="float: left; width: 280px; padding: 10px; border: 1px solid">
+      <p style="float: center; font-weight: 700; font-size: 16px">총액</p>
+      <!-- <p style="float: center; font-weight: 700; font-size: 25px">{{ data.status.score }}</p> -->
+      <p style="float: right; font-weight: 700; font-size: 25px">{{ util.money(data.summary.totalMny) }}원</p>
+    </div>
+  </div>
+
   <!-- 메인 리스트 테이블 영역 -->
-  <el-table :data="data.items" border :height="height(300)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList">
+  <div class="wrapper">
+    <div class="table-wrapper">
+  <h3>검색결과 {{data.total}}건</h3>
+  <el-table :data="data.items" border :height="height(300)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems">
     <el-table-column type="selection" width="40" align="center" :selectable="selectable" />
-    <el-table-column label="청구대상 월" align="center" width="120">
+    <el-table-column prop="billSeq" align="right" label="매출번호" min-width="60" />
+    <el-table-column prop="contract.compCntrNo" align="right" label="고객번호" min-width="60" />
+    <el-table-column label="청구대상 월" align="center" min-width="100">
       <template #default="scope"> 
         {{ util.viewDate(scope.row.billSmonth) }} ~ {{ util.viewDate(scope.row.billEmonth) }}
       </template>
@@ -90,23 +150,17 @@
     <el-table-column label="기간" align="center" width="60">
       <template #default="scope"> {{ scope.row.period }}개월분 </template>
     </el-table-column>
-    <el-table-column prop="summary" label="적요" align="left"  width="150"/>      
-    <el-table-column label="고객명" align="left" width="200">
+    <el-table-column prop="summary" label="적요" align="left"  min-width="100"/>      
+    <el-table-column label="고객명" align="left" min-width="80">
       <template #default="scope">
         {{ scope.row.custCompName }}
       </template>
     </el-table-column>
-    <el-table-column label="건물" align="left" width="200">
+    <el-table-column label="건물명/청구명" align="left" min-width="100">
       <template #default="scope">
         {{ scope.row.bdName }}
       </template>
     </el-table-column>
-    <el-table-column prop="contract.checkMemName" label="점검자" align="center" width="80" />
-    <el-table-column prop="contract.salesMemName" label="영업자" align="center" width="80" />
-    <el-table-column prop="contract.cntrTypeName" label="계약형태" align="center" width="80" />
-    <el-table-column prop="billTypeName" label="청구방법" align="center" width="80" />
-    <el-table-column prop="billDate" label="청구일" align="center" width="80" :formatter="util.tableDate" />
-    <el-table-column prop="dueDate" label="납부기한" align="center" width="80" :formatter="util.tableDate" />
     <el-table-column label="공급가" align="right" width="80">
       <template #default="scope"> {{ util.money(scope.row.supplyPrice) }} 원 </template>
     </el-table-column>
@@ -142,13 +196,58 @@
     </el-table-column>
     <el-table-column label="수금처리" align="center" width="80" class="button">
       <template #default="scope">
-        <el-button v-if="scope.row.billStat != '10'" size="small" type="primary" @click="clickPay(scope.row, $event)">수금처리</el-button>
+        <el-tooltip v-if="scope.row.billStat != '10'" placement="top" :content="scope.row.contract.compCntrNo">
+          <el-button size="small" type="primary" @click="clickPay(scope.row, $event)">수금처리</el-button>
+        </el-tooltip>
+        <span v-if="scope.row.billStat == '10'">{{ scope.row.contract.compCntrNo }}</span>
+        
       </template>
     </el-table-column>
+    <el-table-column prop="billTargetName" label="청구단위" align="center" width="80" />
+    <el-table-column prop="billTypeName" label="청구방법" align="center" width="80" />
+    <el-table-column prop="billDate" label="청구일" align="center" width="80" :formatter="util.tableDate" />
+    <el-table-column prop="dueDate" label="납부기한" align="center" width="80" :formatter="util.tableDate" />
+    <el-table-column prop="contract.checkMemName" label="점검자" align="center" min-width="60" />
+    <el-table-column prop="contract.salesMemName" label="영업자" align="center" min-width="60" />
     <!-- <el-table-column prop="taxMemName" label="담당자" align="left" width="80" />
     <el-table-column prop="taxMemTel" label="연락처" align="left" />
     <el-table-column prop="taxMemEmail" label="이메일" align="left" /> -->
   </el-table>
+  </div>
+  </div>
+
+  <!-- 과수금 내역 시작 -->
+  <el-dialog v-model="data.overpayVisible" width="900px">
+    <div style="display: flex; justify-content: space-between; gap: 5px">
+      <Title title="과수금 내역" />
+
+    </div>
+    
+    <el-table :data="data.overpayList" border height="200" >
+      <el-table-column prop="srcBillSeq" label="발생매출번호" align="center" width="80" />
+      <el-table-column prop="custCompany.compName" label="고객명" align="center" width="120"/>
+      <el-table-column prop="building.bdName" label="건물/청구명" align="center"/>
+      <el-table-column prop="billTargetName" label="청구단위" align="center" width="80" />
+      <el-table-column prop="targetSeq" label="고객번호/지킴이코드" align="center"/>
+      <el-table-column prop="payTypeName" label="수금방법" align="center" width="80" />
+      <el-table-column label="금액" align="right">
+        <template #default="scope">
+          {{util.money(scope.row.mny)}}
+        </template>
+      </el-table-column>
+      <el-table-column prop="boStatName" label="상태" align="center" />
+      <el-table-column prop="payBillSeq" label="처리매출번호" align="center" />
+      <el-table-column label="과수발생일" align="center">
+        <template #default="scope">
+          {{ util.viewDate(scope.row.overpayDate) }}
+        </template>
+      </el-table-column>
+    </el-table>
+    <template #footer>
+      <el-button size="small" @click="data.overpayVisible = false">닫기</el-button>      
+    </template>
+  </el-dialog>
+  <!-- 과수금 내역 끝 -->
 
   <!-- 수금 상세 -->
   <el-dialog v-model="deposit.visible" width="800px">
@@ -231,9 +330,10 @@
     </el-table>
 
     <template #footer>
-      <el-button size="small" @click="deposit.visible = false">취소</el-button>      
+      <el-button size="small" @click="deposit.visible = false">닫기</el-button>      
     </template>
   </el-dialog>
+  <!-- 수금 상세 끝 -->
 
   <!-- 수금 추가 팝업 -->
   <el-dialog v-model="deposit.visibleInsert" width="800px">
@@ -279,6 +379,261 @@
     <template #footer>
       <el-button size="small" @click="clickCancelDeposit">취소</el-button>
       <el-button size="small" type="primary" @click="clickSubmitDeposit">등록</el-button>
+    </template>
+  </el-dialog>
+
+  <!-- 세금계산서 발행 팝업 -->
+  <el-dialog v-model="taxIssue.visible" style="width: 90%;min-width: 1500px;">
+    <Title title="공급자 정보" />
+    <y-table style="width: 600px">
+      <y-tr>
+        <y-th>상호</y-th>
+        <y-td>
+          <el-input v-model="data.company.compName" />
+        </y-td>
+        <y-th style="width: 150px">사업자번호</y-th>
+        <y-td>
+          <el-input v-model="data.company.bizNo" />
+        </y-td>
+      </y-tr>
+      <y-tr>
+        <y-th>대표자 성명</y-th>
+        <y-td>
+          <el-input v-model="data.company.ceoName" />
+        </y-td>
+        <y-th>주소</y-th>
+        <y-td>
+          <el-input v-model="data.company.compAddr" />
+        </y-td>
+      </y-tr>
+      <y-tr>
+        <y-th>종목</y-th>
+        <y-td>
+          <el-input v-model="data.company.bizItem" />
+        </y-td>
+        <y-th>업태</y-th>
+        <y-td>
+          <el-input v-model="data.company.bizType" />
+        </y-td>
+      </y-tr>
+      <y-tr>
+        <y-th>담당자 성명</y-th>
+        <y-td>
+          <el-input v-model="data.company.taxMemName" />
+        </y-td>
+        <y-th>메일주소</y-th>
+        <y-td>
+          <el-input v-model="data.company.taxMemEmail" />
+        </y-td>
+      </y-tr>
+      <y-tr>
+        <y-th>연락처</y-th>
+        <y-td>
+          <el-input v-model="data.company.taxMemTel" />
+        </y-td>
+        <y-th>휴대폰번호</y-th>
+        <y-td>
+          <el-input v-model="data.company.taxMemHp" />
+        </y-td>
+      </y-tr>
+      <!-- <y-tr>
+        <y-th>발행 안내 문자 전송</y-th>
+        <y-td colspan="3">
+          <el-switch v-model="taxIssue.item.invoicerSMSSendYN" />
+        </y-td>
+      </y-tr> -->
+    </y-table>
+    <Title title="세금계산서 발행" />
+    <el-table :data="taxIssue.items" border width="100%" :expand-row-keys="expandedRowKeys" :row-key="row => row.billSeq">
+      <el-table-column type="expand">
+        <template #default="props">
+          <div style="padding: 10px 50px;">
+            <y-table style="max-width: 600px;">
+              <y-tr>
+                <y-th style="width: 100px">품목명</y-th>
+                <y-th style="width: 100px">공급가</y-th>
+                <y-th style="width: 100px">부가세</y-th>
+              </y-tr>
+              <y-tr v-for="(dtl, index) in props.row.taxIssueDtlList" :key="index">
+                <y-td><el-input v-model="dtl.itemName" /></y-td>
+                <y-td><el-input v-model="dtl.supplyCost" /></y-td>
+                <y-td><el-input v-model="dtl.tax" /></y-td>
+              </y-tr>
+            </y-table>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column type="selection" width="40" align="center" />
+      <el-table-column prop="billSeq" label="매출번호" align="right" width="70" />
+      <el-table-column label="공급받는자 구분" align="center" width="120">
+        <template #default="scope">
+          <el-select v-model="scope.row.custType" size="small" style="width: 100%">
+            <el-option v-for="item in taxIssue.invoiceeTypes" :key="item.id" :label="item.name" :value="item.id" />
+          </el-select>
+        </template>
+      </el-table-column>
+      <el-table-column label="공급받는자 사업자번호" align="center" width="150">
+        <template #default="scope">
+          <el-input v-model="scope.row.custBizNo" />
+        </template>
+      </el-table-column>
+      <el-table-column label="공급받는자 상호" align="center" width="150">
+        <template #default="scope">
+          <el-input v-model="scope.row.custCompName" />
+        </template>
+      </el-table-column>
+      <el-table-column label="공급받는자 주소" align="center" width="200">
+        <template #default="scope">
+          <el-input v-model="scope.row.custAddr" />
+        </template>
+      </el-table-column>
+      <el-table-column label="공급가액 합계" align="center" width="120">
+        <template #default="scope">
+          <el-input v-model="scope.row.supplyCostTotal" />
+        </template>
+      </el-table-column>
+      <el-table-column label="세액 합계" align="center" width="120">
+        <template #default="scope">
+          <el-input v-model="scope.row.taxTotal" />
+        </template>
+      </el-table-column>
+      <el-table-column label="합계금액" align="center" width="120">
+        <template #default="scope">
+          <el-input v-model="scope.row.totalAmount" />
+        </template>
+      </el-table-column>
+      <el-table-column label="종사업장 식별번호" align="center" width="150">
+        <template #default="scope">
+          <el-input v-model="scope.row.custTaxRgeId" />
+        </template>
+      </el-table-column>
+      <el-table-column label="문서번호" align="center" width="150">
+        <template #default="scope">
+          <el-input v-model="scope.row.custMgtKey" />
+        </template>
+      </el-table-column>
+      <el-table-column label="대표자 성명" align="center" width="120">
+        <template #default="scope">
+          <el-input v-model="scope.row.custCeoName" />
+        </template>
+      </el-table-column>
+      <el-table-column label="종목" align="center" width="120">
+        <template #default="scope">
+          <el-input v-model="scope.row.custBizItem" />
+        </template>
+      </el-table-column>
+      <el-table-column label="업태" align="center" width="120">
+        <template #default="scope">
+          <el-input v-model="scope.row.custBizType" />
+        </template>
+      </el-table-column>
+      <el-table-column label="발행형태" align="center" width="100">
+        <template #default="scope">
+          <el-select v-model="scope.row.issueType" size="small">
+            <el-option v-for="item in taxIssue.issueTypes" :key="item.id" :label="item.name" :value="item.id" />
+          </el-select>
+        </template>
+      </el-table-column>
+      <el-table-column label="과세형태" align="center" width="100">
+        <template #default="scope">
+          <el-select v-model="scope.row.taxType" size="small">
+            <el-option v-for="item in taxIssue.taxTypes" :key="item.id" :label="item.name" :value="item.id" />
+          </el-select>
+        </template>
+      </el-table-column>
+      <el-table-column label="과금방향" align="center" width="100">
+        <template #default="scope">
+          <el-select v-model="scope.row.chargeDirection" size="small" style="width: 100%">
+            <el-option v-for="item in taxIssue.chargeDirections" :key="item.id" :label="item.name" :value="item.id" />
+          </el-select>
+        </template>
+      </el-table-column>
+      <el-table-column label="작성일자" align="center" width="100">
+        <template #default="scope">
+          <el-date-picker style="height: 24px; width: 100%" v-model="scope.row.writeDate" format="YYYY.MM.DD" value-format="YYYYMMDD" />
+        </template>
+      </el-table-column>
+      <el-table-column label="영수/청구" align="center" width="100">
+        <template #default="scope">
+          <el-select v-model="scope.row.purposeType" size="small" style="width: 100%">
+            <el-option v-for="item in taxIssue.purposeTypes" :key="item.id" :label="item.name" :value="item.id" />
+          </el-select>
+        </template>
+      </el-table-column>
+      
+      <!-- <el-table-column label="사업자번호" v-model="bizNo" align="center" /> -->
+      <el-table-column label="담당자 성명" align="center" width="120">
+        <template #default="scope">
+          <el-input v-model="scope.row.custContactName" />
+        </template>
+      </el-table-column>
+      <el-table-column label="메일주소" align="center" width="180">
+        <template #default="scope">
+          <el-input v-model="scope.row.custContactEmail" />
+        </template>
+      </el-table-column>
+      <el-table-column label="연락처" align="center" width="150">
+        <template #default="scope">
+          <el-input v-model="scope.row.custContactTel" />
+        </template>
+      </el-table-column>
+      <el-table-column label="휴대폰번호" align="center" width="150">
+        <template #default="scope">
+          <el-input v-model="scope.row.custContactHp" />
+        </template>
+      </el-table-column>
+      <el-table-column label="현금" align="center" width="120">
+        <template #default="scope">
+          <el-input v-model="scope.row.cash" />
+        </template>
+      </el-table-column>
+      <el-table-column label="수표" align="center" width="120">
+        <template #default="scope">
+          <el-input v-model="scope.row.chkBill" />
+        </template>
+      </el-table-column>
+      <el-table-column label="어음" align="center" width="120">
+        <template #default="scope">
+          <el-input v-model="scope.row.note" />
+        </template>
+      </el-table-column>
+      <el-table-column label="외상미수금" align="center" width="120">
+        <template #default="scope">
+          <el-input v-model="scope.row.credit" />
+        </template>
+      </el-table-column>
+      <!-- <el-table-column label="책번호 '권'" align="center" width="100">
+        <template #default="scope">
+          <el-input-number v-model="scope.row.kwon" :min="1" />
+        </template>
+      </el-table-column>
+      <el-table-column label="책번호 '호'" align="center" width="100">
+        <template #default="scope">
+          <el-input-number v-model="scope.row.ho" :min="1" />
+        </template>
+      </el-table-column> -->
+      <el-table-column label="비고1" align="center" width="150">
+        <template #default="scope">
+          <el-input v-model="scope.row.remark1" />
+        </template>
+      </el-table-column>
+      <el-table-column label="비고2" align="center" width="150">
+        <template #default="scope">
+          <el-input v-model="scope.row.remark2" />
+        </template>
+      </el-table-column>
+      <el-table-column label="비고3" align="center" width="150">
+        <template #default="scope">
+          <el-input v-model="scope.row.remark3" />
+        </template>
+      </el-table-column>
+    </el-table>
+    
+
+
+    <template #footer>
+      <el-button size="small" @click="taxIssue.visible = false">닫기</el-button>
+      <el-button size="small" type="primary" @click="clickIssueTaxInvoice">발행</el-button>
     </template>
   </el-dialog>
   
@@ -332,9 +687,16 @@ const data = reactive({
     level: 0,
     company: 0,
   },
+  summary: {
+    unpayMny: 0,
+    partPayMny: 0,
+    payMny: 0,
+    totalMny: 0,
+  },
   id: 0,
   mode: 'normal',
   items: [],
+  company: {},
   total: 0,
   // page: 1,
   // pagesize: 0,
@@ -345,9 +707,13 @@ const data = reactive({
     edate1: '',
     sdate2: '',
     edate2: '',
+    sdate3: '',
+    edate3: '',
+    orderBy: '',
   },
   item: util.clone(item),
-  visible: false,  
+  visible: false, 
+  overpayVisible: false,
   search: {
     page: {},
     custCompany: {
@@ -361,10 +727,13 @@ const data = reactive({
       checkMemName: null,
       salesMemName: null,
       cntrType: null,
+      compCntrNo: null,
     },
-    billType: null,
+    billType: '',
+    payType: '',
     billStat: '',
   },
+  overpayList: [],
   buildings: [],
   allbuildings: [],
   cntrTypes: [
@@ -383,6 +752,16 @@ const data = reactive({
     { id: '04', name: 'CMS' },
     { id: '05', name: '현금' },
   ],
+  payTypes: [
+    { id: '', name: '수금방법' },
+    { id: '01', name: '지로' },
+    { id: '02', name: '이체' },
+    { id: '03', name: '카드' },
+    { id: '04', name: 'CMS' },
+    { id: '05', name: '현금' },
+    { id: '06', name: '대손' },
+    { id: '07', name: '기타' },
+  ],
   billStats: [
     {id: '', name: ' 선 택 '},
     {id: '01', name: '미수'},
@@ -400,14 +779,14 @@ const data = reactive({
     { id: 2, name: '연도별' },
     { id: 3, name: '월별' },
   ],
-  /*
-  <el-radio-button size="small" value="01">지로</el-radio-button>
-            <el-radio-button size="small" value="02">이체</el-radio-button>
-            <el-radio-button size="small" value="03">현금</el-radio-button>
-            <el-radio-button size="small" value="04">카드</el-radio-button>
-            <el-radio-button size="small" value="05">CMS</el-radio-button>
-            <el-radio-button size="small" value="06">기타</el-radio-button>
-  */
+  orderTypes: [
+    {id: '', name: '매출번호'},
+    {id: 'comp_cntr_no', name: '고객번호'},
+    {id: 'cust_comp_name', name: '고객명'},
+    {id: 'bd_name', name: '건물명'},
+    {id: 'bill_date', name: '청구일'},
+    {id: 'due_date', name: '납부기한'},
+  ],
   payTypeArr: [
     {id: '', name: ' 선 택 '},
     {id: '01', name: ' 지로 '},
@@ -418,14 +797,14 @@ const data = reactive({
     {id: '06', name: ' 기타 '},
   ],
   index: -1
-})
+});
 
 /**
  * 미수건만 선택 가능
  * @param row 
  * @param index 
  */
-const selectable = (row, index) => {
+const selectable = (row: any, index: any) => {
   // return row.billStat === "01";
   return true;
 }
@@ -435,7 +814,7 @@ const selectable = (row, index) => {
  * @param item 
  * @param event 
  */
-function checkPayConfirm(item) {
+function checkPayConfirm(item: any) {
   console.log(item)
   console.log(item.check)
   // const price = item.
@@ -445,11 +824,20 @@ function checkPayConfirm(item) {
     console.log(item.contract.vat)
 
     item.payMny = Number(item.contract.supplyPrice) + Number(item.contract.vat)
-    item.payDate = new Date().format("yyyyMMdd")
+    item.payDate = moment().format("yyyyMMdd")
   } else {
     console.log("체크 해제")
     item.payMny = ""
     item.payDate = ""
+  }
+}
+
+const showOverpay = async(param: any) => {
+  // const param = {}
+  const res: any = await Billing.listOverpay(param);
+  if(util.checkResponse(res)) {
+    data.overpayList = res.overpayList;
+    data.overpayVisible = true;
   }
 }
 
@@ -458,7 +846,7 @@ function checkPayConfirm(item) {
  * @param item 
  * @param event 
  */
-async function clickPay(item: any, event) {
+async function clickPay(item: any, event: any) {
   //console.log("수금처리버튼 클릭")
   console.log(item)
   // item.payMny = "100000";
@@ -473,10 +861,10 @@ async function clickPay(item: any, event) {
     alert("수금액을 입력하세요.")
     return
   }
-  if(payMny > item.contract.supplyPrice + item.contract.vat) {
-    util.alert("수금액이 미수금보다 큽니다.")
-    return
-  }
+  // if(payMny > item.contract.supplyPrice + item.contract.vat) {
+  //   util.alert("수금액이 미수금보다 큽니다.")
+  //   return
+  // }
   if(util.isEmpty(payDate)) {
     util.alert("수금일을 선택하세요.")
     return
@@ -485,8 +873,12 @@ async function clickPay(item: any, event) {
     alert("수금방법을 선택하세요.")
     return
   }
+  let msg = "수금 처리 하시겠습니까?";
+  if(payMny > item.contract.supplyPrice + item.contract.vat) {
+    msg = "과납금액은 다음 매출 시 자동 수금 처리 됩니다. \n" + msg;
+  }
 
-  util.confirm("수금 처리 하시겠습니까?", async function() {
+  util.confirm(msg, async function() {
     util.loading(true)
     const params = {
       billSeq,
@@ -494,7 +886,7 @@ async function clickPay(item: any, event) {
       payDate,
       payType,
     }
-    const res = await Extra.addBillPay(params);
+    const res: any = await Extra.addBillPay(params);
     const result = res.result
     if(util.checkResult(result)) {
       await getItems(true)
@@ -521,7 +913,13 @@ async function clickPay(item: any, event) {
   })
    */
 }
-
+const handleEnterKey = async (event: any) => {
+  if(event.target) {
+    // console.log("## blue 후 검색");
+    event.target.blur();
+    await clickSearch();
+  }
+}
 async function clickSearch() {
   await getItems(true)
 }
@@ -533,67 +931,55 @@ async function initData() {
   // data.companys = [{ id: 0, name: ' ' }, ...res.companys]
 }
 
-// async function getItems() {  
-//   let res = await model.find({
-//     name: data.search.text,
-//     page: data.page,
-//     pagesize: data.pagesize,
-//     company: data.session.company,
-//     building: data.search.building,
-//     status: util.getInt(data.search.status),
-//     startbilldate: data.search.startbilldate,
-//     endbilldate: data.search.endbilldate,
-//     orderby: 'bi_id desc',
-//   })
-
-//   if (res.items == null) {
-//     res.items = []
-//   }
-
-//   let items = []
-
-//   for (let i = 0; i < res.items.length; i++) {
-//     let item = res.items[i]
-
-//     item.index = i + 1
-//     items.push(item)
-//   }
-
-//   data.total = res.total
-//   data.items = items
-// }
 
 /**
  * 전체 청구 목록 불러오기
  */
-async function getItems(reset) {
+async function getItems(reset: boolean) {
+  util.loading(true);
   if (reset == true) {
-    console.log("리셋!!")
+    // console.log("리셋!!")
     data.page.pageNo = 1
     data.items = []
-  } else {
-    console.log("이건 뭐??" + reset)
   }
   // console.log("@@ getItems")
   // const res = await model.find({
   //   page: data.page,
   // })
+  if(!util.isEmpty(data.page.sdate3) || !util.isEmpty(data.page.edate3)) {
+    //수금일 조건이 있으면 수금 상태를 "수금"으로 고정
+    data.search.billStat = "10";
+  }
   data.search.page = data.page
-  console.log(data.search)
-  const res = await model.find(data.search)
-  console.log(res)
-  if(util.checkResult(res.result)) {
+  //console.log(data.search)
+  const res: any = await model.find(data.search)
+  //console.log(res)
+  util.loading(false);
+  if(util.checkResponse(res)) {
     // console.log("성공")
     const page = res.page
-    data.total = page.totalCnt
-    data.page = page
-    if(reset == true) {
+    // console.log(page)
+    
+    data.page = page;
+    data.summary = res.summary;
+
+    //계산서 발행용 점검업체 정보
+    data.company = res.company;
+    if(!util.isEmpty((data.company as any).compAddrDtl)) {
+      (data.company as any).compAddr = (data.company as any).compAddr + " " + (data.company as any).compAddrDtl;
+    }
+
+    // console.log(data.page);
+    if(reset === true || data.page.pageNo === 1) {
       console.log("리셋이라니까?");
       data.items = res.billList;
     } else {
       data.items.push(...res.billList)
     }
-    
+    if(page.pageNo === 1 || page.totalCnt > 0) {
+      data.total = page.totalCnt;
+    }
+    data.page.pageNo++;
   }
 }
 
@@ -616,7 +1002,7 @@ function clickCancel() {
 
 const listRef = ref<InstanceType<typeof ElTable>>()
 const listSelection = ref([])
-const toggleListSelection = rows => {
+const toggleListSelection = (rows: any) => {
   if (rows) {
     rows.forEach(row => {
       listRef.value!.toggleRowSelection(row, undefined)
@@ -625,11 +1011,11 @@ const toggleListSelection = rows => {
     listRef.value!.clearSelection()
   }
 }
-const changeList = val => {
+const changeList = (val: any) => {
   listSelection.value = val
 }
 
-const clickExcel = (downType:string) => {
+const clickExcel = (downType: string) => {
   const seqs = listSelection.value.map(item => item.billSeq)
   console.log(seqs)
   let msg = "선택된 자료를 다운로드 합니다."
@@ -704,16 +1090,12 @@ function clickDeleteMulti() {
       }
     }
   }
-  // for (let i = 0; i < listSelection.value.length; i++) {
-  //   // console.log(listRef)
-  //   // console.log(listRef[i])
-  // }
-  for(const data of listSelection.value) {
+  for(const item of listSelection.value) {
     if(checkCnt > 0) {
       seqs += ","
     }
-    if(data.billStat === "01") {
-      seqs += data.billSeq;
+    if((item as any).billStat === "01") {
+      seqs += (item as any).billSeq;
       checkCnt++;
     } else {
       // data.
@@ -723,32 +1105,108 @@ function clickDeleteMulti() {
     util.alert("미수와 지로미발행 데이터만 삭제 가능합니다.")
     return;
   }
-  
   util.confirm(`발행된 계산서와 지로가 모두 삭제됩니다. \n미수 데이터를 삭제하시겠습니까?`, async function () {
     util.loading(true)
     
-    const res = await Billing.remove(seqs);
+    const res: any = await Billing.remove(seqs);
     if(util.checkResponse(res)) {
       //util.info('삭제되었습니다')
       util.alert("삭제되었습니다.");
       await getItems(true)
     }
-
-    
     util.loading(false)
   })
+}
+
+const popTax = async () => {
+  console.log("## 계산서 팝업");
+  if (listSelection.value.length === 0) {
+    util.alert("세금계산서를 발행할 매출 데이터를 선택하세요.");
+    return;
+  }
+  const seqs = listSelection.value.map(item => item.billSeq)
+  console.log(seqs);
+  const params = {
+    seqs: seqs.join(','),
+  }
+  const res: any = await model.listTaxTarget(params);
+  if(!util.checkResponse(res)) {
+    return;
+  }
+  data.company = res.company;
+  const list = res.taxTargetList;
+  console.log(list);
+  taxIssue.items = [];
+  const writeDate = moment().format('YYYYMMDD');
+  console.log(writeDate);
+  for(const item of list) {
+   const custCompany = item.custCompany;
+   const contractList = item.contractList;
+   const cntr = contractList[0];
+
+   let dtlList = [];
+   for(const contract of contractList) {
+    dtlList.push({
+      itemName: contract.bdName,
+      supplyCost: contract.supplyPrice,
+      tax: contract.vat,
+    });
+   }
+   taxIssue.items.push({
+    billSeq: item.billSeq,
+    issueType: '정발행',
+    taxType: '과세',
+    chargeDirection: '정과금',
+    writeDate,
+    purposeType: '청구',
+    custType: '사업자',
+    custBizNo: custCompany.bizNo,  //custBizNo
+    custTaxRgeId: '',
+    custCompName: custCompany.compName, //custCompName
+    custMgtKey: '',
+    custCeoName: custCompany.ceoName,  //custCeoName
+    custAddr: custCompany.compAddr,     //custCompAddr
+    custBizItem: custCompany.bizItem, //custBizItem
+    custBizType: custCompany.bizType,  //custBizType
+    custContactName: custCompany.taxMemName, //taxMemname
+    custContactEmail: custCompany.taxMemEmail, //taxMemEmail
+    custContactTel: custCompany.taxMemTel, //taxMemTel
+    custContactHp: '',
+    supplyCostTotal: item.supplyPrice,
+    taxTotal: item.vat,
+    totalAmount: Number(item.supplyPrice) + Number(item.vat),
+    taxIssueDtlList: dtlList,
+   } as never);
+  }
+  
+  expandedRowKeys.value = taxIssue.items.map(row => row.billSeq);
+  
+  // taxIssue.items = util.clone(list).map(item => {
+  //   return {
+  //     ...item,
+  //     ...taxIssue.item,
+  //     custBizNo: item.contract.compCntrNo,
+  //     custCompName: item.custCompName,
+  //     custCompAddr: item.bdName,
+  //     supplyCostTotal: item.supplyPrice,
+  //     taxTotal: item.vat,
+  //     totalAmount: item.supplyPrice + item.vat,
+  //     writeDate: moment().format('YYYYMMDD'),
+  //   }
+  // });
+  taxIssue.visible = true;
 }
 
 async function clickSubmit() {
   let item = util.clone(data.item)
 
   if (data.session.level == User.level.rootadmin) {
-    if (item.company == 0) {
+    if ((item as any).company == 0) {
       util.alert('업체를 선택하세요')
       return
     }
   } else {
-    item.company = data.session.compSeq
+    (item as any).company = data.session.compSeq
   }
 
   if (item.building == 0) {
@@ -786,7 +1244,7 @@ async function clickSubmit() {
   util.loading(false)
 }
 
-function clickStatusMulti(status) {
+function clickStatusMulti(status: any) {
   let title = ''
   if (status == 2) {
     title = '수금 처리하시겠습니까'
@@ -800,7 +1258,7 @@ function clickStatusMulti(status) {
     for (let i = 0; i < listSelection.value.length; i++) {
       let value = listSelection.value[i]
 
-      let res = await Billing.get(value.id)
+      let res: any = await Billing.get((value as any).id)
       res.item.status = status
       await Extra.updateBilling(res.item)
     }
@@ -812,9 +1270,9 @@ function clickStatusMulti(status) {
   })
 }
 
-async function changeCompany(item) {
+async function changeCompany(item: any) {
   console.log(item)
-  let res = await Building.find({
+  let res: any = await Building.find({
     company: item,
     orderby: 'b_name',
   })
@@ -839,10 +1297,96 @@ const deposit = reactive({
   items: []
 })
 
+const taxIssue = reactive({
+  visible: false,
+  billSeq: 0,
+  taxSeq: 0,
+  issueType: '정발행',
+  taxType: '과세',
+  chargeDirection: '정과금',
+  writeDate: moment().format('YYYYMMDD'),
+  purposeType: '영수',
+  bizNo: '',
+  taxRegID: '',
+  compName: '',
+  mgtKey: '',
+  ceoName: '',
+  compAddr: '',
+  bizType: '',
+  bizItem: '',
+  contactName: '',
+  contactEmail: '',
+  contactTel: '',
+  contactHp: '',
+  smsSendFlag: '02',
+  custType: '사업자',
+  custBizNo: '',  //custBizNo
+  custTaxRgeId: '',
+  custCompName: '', //custCompName
+  custMgtKey: '',
+  custCeoName: '',  //custCeoName
+  custAddr: '',     //custCompAddr
+  custBizItem: '', //custBizItem
+  custBizType: '',  //custBizType
+  custContactName: '', //taxMemname
+  custContactEmail: '', //taxMemEmail
+  custContactTel: '', //taxMemTel
+  custContactHp: '',
+  supplyCostTotal: '0',
+  taxTotal: '0',
+  totalAmount: '0',
+  serialNum: '',
+  cash: '',
+  chkBill: '',
+  note: '',
+  credit: '',
+  remark1: '',
+  remark2: '',
+  remark3: '',
+  kwon: '',
+  ho: '',
+  taxInvoiceDetailList: [],
+  detail: {
+    itemName: '',
+    spec: '',
+    qty: 1,
+    unitCost: '',
+    supplyCost: '',
+    tax: '',
+    remark: '',
+  },
+  items: [],
+  issueTypes: [
+    { id: '정발행', name: '정발행' },
+    { id: '역발행', name: '역발행' },
+    { id: '위수탁', name: '위수탁' },
+  ],
+  taxTypes: [
+    { id: '과세', name: '과세' },
+    { id: '영세', name: '영세' },
+    { id: '면세', name: '면세' },
+  ],
+  chargeDirections: [
+    { id: '정과금', name: '정과금' },
+    { id: '역과금', name: '역과금' },
+  ],
+  purposeTypes: [
+    { id: '영수', name: '영수' },
+    { id: '청구', name: '청구' },
+    { id: '없음', name: '없음' },
+  ],
+  invoiceeTypes: [
+    { id: '사업자', name: '사업자' },
+    { id: '개인', name: '개인' },
+    { id: '외국인', name: '외국인' },
+  ],
+})
 
 const bulidingRef = ref<InstanceType<typeof ElTable>>()
 const depositSelection = ref([])
-const toggleDepositSelection = rows => {
+const expandedRowKeys = ref([]);
+
+const toggleDepositSelection = (rows: any) => {
   if (rows) {
     rows.forEach(row => {
       bulidingRef.value!.toggleRowSelection(row, undefined)
@@ -851,12 +1395,12 @@ const toggleDepositSelection = rows => {
     bulidingRef.value!.clearSelection()
   }
 }
-const changeListDeposit = val => {
+const changeListDeposit = (val: any) => {
   depositSelection.value = val
 }
 
-async function readBillinghistory(id) {
-  let res = await Billinghistory.find({
+async function readBillinghistory(id: any) {
+  let res: any = await Billinghistory.find({
     billSeq: id
   })
   const result = res.result
@@ -871,7 +1415,7 @@ async function readBillinghistory(id) {
  * @param item 
  * @param index 
  */
-async function clickUpdate(item, index) {
+async function clickUpdate(item: any, index: any) {
   // console.log(item)
   // console.log(index)
   const label = index.label
@@ -888,17 +1432,21 @@ async function clickUpdate(item, index) {
 }
 
 /**
- * 수금 팝업 저장
+ * 수금 팝업 -> 적요 및 비고 저장 저장
  * 
  */
 async function clickSave() {
-  await Billing.update(deposit.item)
+  console.log(deposit.item);
+  const item = deposit.item;
 
-  let items = util.clone(data.items)
-  items[deposit.item.index - 1] = util.clone(deposit.item)
-  data.items = items
-  
-  util.alert('저장되었습니다')
+  // const res = await Billing.update({billSeq: item.billSeq, summary: item.summary, remark: item.remark})
+  const res: any = await Billing.updateSummary(item)
+  if(util.checkResponse(res)) {
+    data.items[(deposit.item as any).index - 1] = util.clone(deposit.item)
+    //data.items = items
+    
+    util.alert('저장되었습니다')
+  }
 }
 
 
@@ -925,9 +1473,9 @@ async function clickSubmitDeposit() {
   console.log("@@clickSubmitDeposit")
   let item = util.clone(deposit.temp)
   // console.log(item)
-  const payType = item.payType
-  const payMny = util.getInt(item.payMny)
-  const payDate = item.payDate
+  const payType = (item as any).payType
+  const payMny = util.getInt((item as any).payMny)
+  const payDate = (item as any).payDate
 
   if(util.isEmpty(payMny) || payMny === 0) {
     util.alert("금액을 입력하세요.")
@@ -945,38 +1493,63 @@ async function clickSubmitDeposit() {
 
   // await Extra.deposit(item)
   const param = {
-    billSeq: item.item.billSeq,
+    billSeq: (item as any).item.billSeq,
     payType,
     payMny,
     payDate,
-    remark: item.remark,
+    remark: (item as any).remark,
   }
   console.log(param)
-  const res = await Extra.addBillPay(param);
+  const res: any = await Extra.addBillPay(param);
   const result = res.result
-  if(util.checkResult(result)) {
-    console.log("@@ 수금처리 후 response")
-    console.log(res)
-    const bill = res.bill
-    const billPayList = bill.billPayList
-    deposit.items = billPayList
-    
-    let items = util.clone(data.items)
-
-    // //변경될 row를 찾아서 수금액 등 업데이트
-    const index = items.findIndex((e) => e.billSeq === bill.billSeq)
-    items[index] = util.clone(bill)
-    // //data.items = items
-    
-
-    deposit.item = util.clone(items[index])
-
+  if(util.checkResponse(res)) {
     await getItems(true)
 
     util.alert("처리 되었습니다.");
+    // data.items = items
     
     deposit.visibleInsert = false
   }
+}
+
+/**
+ * 세금계산서 발행
+ */
+async function clickIssueTaxInvoice() {
+  console.log("## 세금계산서 발행 클릭");
+  console.log("발행할 세금계산서 데이터:", taxIssue.items);
+  console.log(taxIssue.items);
+  if (taxIssue.items.length === 0) {
+    util.alert("세금계산서를 발행할 매출 데이터를 선택하세요.");
+    return;
+  }
+  const param = util.clone(data.company);
+  param.taxIssueList = taxIssue.items;
+  console.log(param);
+
+  if(confirm("세금계산서를 발행하시겠습니까?")) {
+    const res = await model.insertTaxBill(param);
+    if (util.checkResponse(res)) {
+      util.alert("세금계산서가 발행되었습니다.");
+      // await getItems(true); // Refresh the list after issuing
+    } else {
+      util.alert("세금계산서 발행에 실패했습니다.");
+    }
+    // util.alert("세금계산서 발행 기능은 API 연동이 필요합니다. 콘솔을 확인해주세요.");
+    taxIssue.visible = false;
+  }
+  
+  // API 호출 부분은 사용자께서 구현하실 부분입니다.
+  // 예: const res = await TaxInvoiceAPI.issue(taxIssue.item);
+  // if (util.checkResponse(res)) {
+  //   util.alert("세금계산서가 발행되었습니다.");
+  //   taxInvoice.visible = false;
+  //   await getItems(true); // Refresh the list after issuing
+  // } else {
+  //   util.alert("세금계산서 발행에 실패했습니다.");
+  // }
+  // util.alert("세금계산서 발행 기능은 API 연동이 필요합니다. 콘솔을 확인해주세요.");
+  // taxIssue.visible = false;
 }
 
 /**
@@ -984,13 +1557,13 @@ async function clickSubmitDeposit() {
  */
 async function clickDeleteDepositMulti() {
   console.log(depositSelection.value)
-  let payList = []
+  let payList: any[] = []
   for (let i = 0; i < depositSelection.value.length; i++) {
     const value = depositSelection.value[i]
 
     let item = {
-      billSeq: value.billSeq,
-      paySeq: value.paySeq,
+      billSeq: (value as any).billSeq,
+      paySeq: (value as any).paySeq,
     }
 
     payList.push(item)
@@ -1016,7 +1589,7 @@ async function clickDeleteDepositMulti() {
     //   ids.push(item)      
     // }
 
-    const res = await Extra.deleteBillPay(payList)
+    const res: any = await Extra.deleteBillPay(payList)
     const result = res.result
     if(util.checkResult(result)) {
       console.log("@@ 수금 삭제 후 response")
@@ -1028,7 +1601,7 @@ async function clickDeleteDepositMulti() {
       let items = util.clone(data.items)
 
       //변경될 row를 찾아서 수금액 등 업데이트
-      const index = items.findIndex((e) => e.billSeq === bill.billSeq)
+      const index = items.findIndex((e: any) => e.billSeq === bill.billSeq)
       items[index] = util.clone(bill)
 
       deposit.item = util.clone(items[index])

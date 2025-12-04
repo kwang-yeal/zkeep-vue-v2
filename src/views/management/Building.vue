@@ -1,49 +1,66 @@
 <template>
-  <Title title="건물 관리" />
+  <Title title="설비 현황" />
 
-  <div style="display:flex;justify-content: space-between;gap:5px;margin-bottom:10px;">
-
-    <el-select v-model.number="data.search.company" placeholder="업체" style="width:150px;" v-if="data.session.level == User.level.rootadmin">
-      <el-option
-        v-for="item in data.companys"
-        :key="item.id"
-        :label="item.name"
-        :value="item.id"
-      />
-    </el-select>
-
-    <el-input v-model="data.search.text" placeholder="검색할 내용을 입력해 주세요" style="width:300px;" @keyup.enter.native="clickSearch" />
-    
-    <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
-    
-    <div style="flex:1;text-align:right;gap:5;">
-      <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right:-5px;">삭제</el-button>
-      <el-button size="small" type="success" @click="clickInsert">등록</el-button>
-    </div>
-  </div>  
-
-  
-  <el-table :data="data.items" border :height="height(170)" @row-click="clickUpdate"  ref="listRef" @selection-change="changeList">
-    <el-table-column type="selection" width="40" align="center" />
-    <el-table-column label="업체" align="left" width="200" v-if="data.session.level == User.level.rootadmin">
-      <template #default="scope">
-        {{getCompany(scope.row.company)}}
+  <div>
+    <el-descriptions class="margin-top" :column="3" border style="margin-bottom: 10px">
+    <el-descriptions-item>
+      <template #label>
+        <div style="text-align: center">대상</div>
       </template>
-    </el-table-column>        
-    <el-table-column prop="name" label="명칭" align="left" />
-    <el-table-column prop="remark" label="대표" align="left" width="100" />
-    <el-table-column prop="remark" label="주소" align="left">
+      <el-input v-model="data.search.custCompany.compName" placeholder="고객명" style="margin-left: 5px; width: 150px" @keyup.enter="handleEnterKey" />
+      <el-input v-model="data.search.building.bdName" placeholder="건물명" style="margin-left: 5px; width: 150px" @keyup.enter="handleEnterKey" />
+    </el-descriptions-item>
+    
+    <el-descriptions-item>
+      <template #label>
+        <div style="text-align: center">점검자명</div>
+      </template>
+      <el-input v-model="data.search.checkMemName" placeholder="점검자명" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
+      &nbsp;&nbsp;<el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
+    </el-descriptions-item>
+    </el-descriptions>
+    
+
+    <!-- <div style="flex: 1; text-align: right; gap: 5">
+      <el-button size="small" type="warning" @click="clickExcel" style="margin-right: -5px">엑셀</el-button>
+      <el-button size="small" type="success" @click="clickSingle">등록</el-button>
+    </div> -->
+  </div>
+  <div class="wrapper">
+    <div class="table-wrapper">
+  <h3>검색결과 {{data.total}}건</h3>
+  
+  <el-table :show-overflow-tooltip="true" :header-cell-style="headerStyle" :data="data.items" border :height="height(337)"  ref="listRef" @selection-change="changeList" v-infinite="getItems" :infinite-scroll-delay="500">
+    <!-- <el-table-column type="selection" width="40" align="center" /> -->
+    <el-table-column prop="bdSeq" label="건물번호" align="left" width="80" />
+    <el-table-column prop="custCompany.compName" label="고객명" align="left" min-width="60"/>
+    <el-table-column prop="bdName" label="건물명" align="left" min-width="60"/>
+    <el-table-column prop="contract.checkMemName" label="점검자명" align="center" min-width="40" />
+    <el-table-column prop="totPower" label="총용량" align="left" min-width="40" />
+    <el-table-column prop="weight" label="계약점수" align="left" min-width="40" />
+    <el-table-column prop="realWeight" label="측정점수" align="left" min-width="40" />
+    <el-table-column prop="monthCheckCnt" label="점검횟수" align="left" min-width="40" />
+    <el-table-column prop="voltTypeName" label="전압형태" align="left" min-width="40" />
+    <el-table-column prop="rcvVolt" label="수전전압" align="left" min-width="40" />
+    <el-table-column prop="rcvPower" label="수전용량" align="left" min-width="40" />
+    <el-table-column prop="genVolt" label="발전전압" align="left" min-width="40" />
+    <el-table-column prop="genPower" label="발전용량" align="left" min-width="40" />
+    <el-table-column prop="solPower" label="태양광용량" align="left" min-width="40" />
+    <el-table-column prop="kepcoNo" label="한전번호" align="left" min-width="40" />
+    <el-table-column prop="kescoNo" label="안전공사번호" align="left" min-width="40" />
+    <!-- <el-table-column prop="weight" label="주소" align="left">
       <template #default="scope">
-        {{scope.row.address}} {{scope.row.addressetc}}
+        {{scope.row.bdAddr}} {{scope.row.bdAddrDtl}}
       </template>      
-    </el-table-column>
-    <el-table-column prop="date" label="등록일" align="center" width="150" />
-    <el-table-column prop="remark" label="" align="center" width="100">
+    </el-table-column> -->
+    <el-table-column label="설비현황" align="center" min-width="80">
       <template #default="scope">
-        <el-button size="small" class="filter-item" type="primary" @click="clickFacility(scope.row.id)">설비 관리</el-button>
+        <el-button size="small" class="filter-item" type="primary" @click="clickFacility(scope.row.bdSeq)">설비현황</el-button>
       </template>
     </el-table-column>
   </el-table>  
+</div>
+</div>
 
   
   <el-dialog
@@ -124,9 +141,9 @@ const route = useRoute()
 const model = Building
 
 const item = {
-  id: 0,
-  name: '',
-  companyno: '',
+  bdSeq: 0,
+  bdName: '',
+  custCompName: '',
   ceo: '',
   address: '',
   addressetc: '',
@@ -143,61 +160,93 @@ const data = reactive({
   mode: 'normal',
   items: [],
   total: 0,
-  page: 1,
-  pagesize: 0,
+  page: {
+    pageNo: 1,
+    pageSize: 50,
+  },
   item: util.clone(item),
   visible: false,
   search: {
-    company: 0,
-    text: '',
-    type: 0
+    checkMemName: '',
+    cntrStat: '01',
+    page: {},
+    building: {
+      bdName: '',
+    },
+    custCompany: {
+      compName: '',
+    }
   },
   companys: []
 })
 
+const handleEnterKey = async (event) => {
+  if(event.target) {
+    // console.log("## blue 후 검색");
+    event.target.blur();
+    await clickSearch();
+  }
+}
 async function clickSearch() {
   await getItems(true)
 }
 
-async function initData() {
-  let res = await Company.find({
-    page: data.page,
-    pagesize: data.pagesize,
-    orderby: 'c_name'
-  })
-  
-  data.companys = [{id: 0, name: ' '}, ...res.items]  
+const headerStyle = ({columnIndex}) => {
+  console.log(columnIndex);
+  if(columnIndex == 1) {
+    return {
+      colspan: 3,
+    };
+  }
+  return {}
 }
 
-async function getItems() {
-  if (data.session.level != User.level.rootadmin) {
-    data.search.company = data.session.compSeq
-  }
-
-  let res = await model.find({
-    name: data.search.text,
-    page: data.page,
-    pagesize: data.pagesize,
-    company: data.search.company,
-    type: data.search.type,
-    orderby: 'b_id desc'
-  })
-
-  if (res.items == null) {
-    res.items = []
-  }
-
-  let items = []
+async function initData() {
+  // let res = await Company.find({
+  //   page: data.page,
+  //   pagesize: data.pagesize,
+  //   orderby: 'c_name'
+  // })
   
-  for (let i = 0; i < res.items.length; i++) {
-    let item = res.items[i]
+  // data.companys = [{id: 0, name: ' '}, ...res.items]  
+}
 
-    item.index = i + 1
-    items.push(item)
+async function getItems(reset:boolean) {
+  if (reset == true) {
+    data.page.pageNo = 1
+    data.items = []
+  } else {
+    if(data.total < data.page.pageSize) {
+      console.log("total < pageSize")
+      return;
+    }
   }
+  data.search.page = data.page
+  data.search.compSeq = data.session.compSeq;
+  const res = await model.find(data.search);
+  if(util.checkResponse(res)) {
+    console.log(res);
+    const items = res.buildingList;
 
-  data.total = res.total
-  data.items = items
+    const page = res.page;
+    data.page = page;
+    if(reset === true || data.page.pageNo === 1) {
+      data.items = items
+    } else {
+      data.items.push(...items)
+    }
+    if(page.pageNo === 1 || page.totalCnt > 0) {
+      data.total = page.totalCnt;
+    }
+    data.page.pageNo++;
+  }
+}
+
+function clickFacility(bdSeq:number) {
+  console.log(item);
+  // router.push(`/management/facility/${bdSeq}`)
+  window.open(`/report/facility/${bdSeq}`);
+  //data.visibleFacility = true
 }
 
 function clickInsert() {  
@@ -220,7 +269,7 @@ onMounted(async () => {
   util.loading(true)
   
   await initData()
-  await getItems()
+  await getItems(true);
 
   data.visible = false
   util.loading(false)
@@ -307,8 +356,4 @@ function getCompany(id) {
   return items[0].name
 }
 
-function clickFacility(id) {
-  console.log(id)
-  router.push(`/building/${id}/facility`)
-}
 </script>
