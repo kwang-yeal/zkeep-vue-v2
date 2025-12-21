@@ -13,9 +13,9 @@
     </el-descriptions-item>
     <el-descriptions-item>
       <template #label>
-        <div style="text-align: center">고객번호</div>
+        <div style="text-align: center">업체관리코드</div>
       </template>
-      <el-input v-model="data.search.contract.compCntrNo" placeholder="고객번호" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
+      <el-input v-model="data.search.contract.compCntrNo" placeholder="업체관리코드" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
     </el-descriptions-item>
     <el-descriptions-item>
       <template #label>
@@ -76,8 +76,8 @@
     <div style="flex: 1; text-align: right; gap: 5">
       <!-- <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: 20px">삭제</el-button> -->
       <!-- <el-button size="small" type="primary" @click="clickSetting" style="margin-right: 20px">출력설정</el-button> -->
-      <el-button size="small" type="primary" @click="clickGiroMultiInput" style="margin-right: -5px">e지로 업로드</el-button>
-      <el-button size="small" type="primary" @click="clickGiroMulti">지로발행</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="clickGiroMultiInput" style="margin-right: -5px">e지로 업로드</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="clickGiroMulti">지로발행</el-button>
     </div>
   </div>
 
@@ -146,7 +146,7 @@
 
     <template #footer>
       <el-button size="small" @click="clickCancelSetting">취소</el-button>
-      <el-button size="small" type="primary" @click="clickSubmitSetting">등록</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="clickSubmitSetting">등록</el-button>
     </template>
   </el-dialog>
 
@@ -156,15 +156,16 @@
     </el-upload>
     <template #footer>
       <el-button size="small" @click="clickCancelGiro">취소</el-button>
-      <el-button size="small" type="primary" @click="clickSubmitGiro">등록</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="clickSubmitGiro">등록</el-button>
     </template>
   </el-dialog>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, onMounted, onUnmounted, computed } from 'vue'
 import router from '~/router'
 import { util, size, request } from '~/global'
+import { canShowWriteControls } from '~/access/menuRules'
 import { User, Customer, Building, Billinglist, Company, Billing } from '~/models'
 import Extra from '~/models/extra'
 import { useStore } from 'vuex'
@@ -177,6 +178,8 @@ const { width, height } = size()
 
 const store = useStore()
 const route = useRoute()
+
+const canWrite = computed(() => canShowWriteControls(store.getters['getUser']?.memType || '', String(route.name || '')))
 
 const headers = {
   Authorization: 'Bearer ' + store.state.token,

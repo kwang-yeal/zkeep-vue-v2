@@ -190,10 +190,10 @@
   </div>
 
   <el-dialog v-model="data.visibleDefect" style="width: 600px;">
-    <InspectDefectDialog :defectList="data.defectList" :editable="true" />
+    <InspectDefectDialog :defectList="data.defectList" :editable="canWrite" />
     <template #footer>
       <el-button size="small" @click="data.visibleDefect = false">닫기</el-button>
-      <el-button size="small" type="primary" @click="clickDefectSave">저장</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="clickDefectSave">저장</el-button>
     </template>
   </el-dialog>
 
@@ -207,9 +207,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted, popScopeId } from 'vue'
+import { ref, reactive, onMounted, onUnmounted, popScopeId, computed } from 'vue'
 import router from '~/router'
 import { util, size } from '~/global'
+import { canShowWriteControls } from '~/access/menuRules'
 import { User, Customer, Building, Company, Inspect, Facility } from '~/models'
 import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
@@ -219,6 +220,8 @@ const { width, height } = size()
 
 const store = useStore()
 const route = useRoute()
+
+const canWrite = computed(() => canShowWriteControls(store.getters['getUser']?.memType || '', String(route.name || '')))
 
 const model = Inspect
 

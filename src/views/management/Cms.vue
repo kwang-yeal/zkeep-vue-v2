@@ -13,9 +13,9 @@
     </el-descriptions-item>
     <el-descriptions-item>
       <template #label>
-        <div style="text-align: center">고객번호</div>
+        <div style="text-align: center">업체관리코드</div>
       </template>
-      <el-input v-model="data.search.contract.compCntrNo" placeholder="고객번호" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
+      <el-input v-model="data.search.contract.compCntrNo" placeholder="업체관리코드" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
     </el-descriptions-item>
     <el-descriptions-item>
       <template #label>
@@ -99,7 +99,7 @@
   <!-- 메인 리스트 테이블 영역 -->
   <el-table :data="data.items" border :height="height(300)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems">
     <el-table-column type="selection" width="40" align="center" />
-    <el-table-column prop="contract.compCntrNo" width="80" align="right" label="고객번호" />
+    <el-table-column prop="contract.compCntrNo" width="80" align="right" label="업체관리코드" />
     <el-table-column prop="billTargetName" label="청구단위" align="center" width="80" />
     <el-table-column label="청구대상 월" align="center" width="120">
       <template #default="scope"> 

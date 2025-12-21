@@ -14,9 +14,9 @@
       </el-descriptions-item>
       <el-descriptions-item>
         <template #label>
-          <div style="text-align: center">고객번호</div>
+          <div style="text-align: center">업체관리코드</div>
         </template>
-        <el-input v-model="data.search.compCntrNo" placeholder="고객번호" style="margin-left: 5px; width: 200px"
+        <el-input v-model="data.search.compCntrNo" placeholder="업체관리코드" style="margin-left: 5px; width: 200px"
           @keyup.enter="handleEnterKey" />
       </el-descriptions-item>
       <el-descriptions-item>
@@ -76,9 +76,9 @@
 
 
     <div style="flex: 1; text-align: right; gap: 5">
-      <el-button size="small" type="warning" @click="clickExcel" style="margin-right: -5px">엑셀</el-button>
+      <el-button v-if="canWrite" size="small" type="warning" @click="clickExcel" style="margin-right: -5px">엑셀</el-button>
       <!-- <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: -5px">삭제</el-button> -->
-      <el-button size="small" type="success" @click="clickSingle">등록</el-button>
+      <el-button v-if="canWrite" size="small" type="success" @click="clickSingle">등록</el-button>
     </div>
   </div>
 
@@ -94,7 +94,7 @@
       <p style="float: center; font-weight: 700; font-size: 25px">{{ data.summary.cancelCnt }}</p>
     </div>
     <div style="float: left; width: 280px; padding: 10px; border: 1px solid">
-      <p style="float: center; font-weight: 700; font-size: 16px">매출액</p>
+      <p style="float: center; font-weight: 700; font-size: 16px">계약금액</p>
       <!-- <p style="float: center; font-weight: 700; font-size: 25px">{{ util.money(data.status.money) }}</p> -->
       <p style="float: center; font-weight: 700; font-size: 25px">{{ util.money(data.summary.totalPrice) }}</p>
     </div>
@@ -113,7 +113,7 @@
         @sort-change="handleSortChange" @selection-change="changeList" v-infinite="getItems"
         :infinite-scroll-delay="500">
         <el-table-column type="selection" v-model="data.item.cntrSeq" width="40" align="center" />
-        <el-table-column prop="compCntrNo" min-width="60" align="right" label="고객번호" sortable="custom" />
+        <el-table-column prop="compCntrNo" min-width="60" align="right" label="업체관리코드" sortable="custom" />
         <el-table-column prop="building.bdName" label="건물명" min-width="240" align="left" header-align="center"
           sortable="custom">
         </el-table-column>
@@ -231,7 +231,7 @@
                   <span v-if="data.item.cntrSeq > 0">{{ data.item.cntrSeq }}</span>
                   <el-input type="hidden" v-model="data.item.cntrSeq" />
                 </y-td>
-                <y-th style="width: 120px">고객번호</y-th>
+                <y-th style="width: 120px">업체관리코드</y-th>
                 <y-td>
                   <el-input v-model="data.item.compCntrNo" style="width: 250px" @change="checkCompCntrNo" />
                 </y-td>
@@ -253,7 +253,7 @@
                   <el-input v-model="data.item.building.bdName" style="width: 250px" />
                   <el-button v-if="data.item.cntrSeq === 0" size="small" type="primary"
                     @click="showBuildingList">찾기</el-button>
-                  <el-button v-if="data.item.cntrSeq === 0" size="small" type="primary"
+                  <el-button v-if="canWrite && data.item.cntrSeq === 0" size="small" type="primary"
                     @click="reset('building')">신규</el-button>
                 </y-td>
               </y-tr>
@@ -392,7 +392,7 @@
                   <el-input type="hidden" v-if="data.item.checkMember" v-model="data.item.checkMember.memSeq" />
                   <el-input v-if="data.item.checkMember" v-model="data.item.checkMember.memName" style="width:100px" readonly />
                   <el-button size="small" @click="showMemSearch('check', true)">점검자변경</el-button>
-                  <el-button size="small" type="danger" @click="reset('check')">삭제</el-button>
+                  <el-button v-if="canWrite" size="small" type="danger" @click="reset('check')">삭제</el-button>
                 </y-td>
                 <y-th>2nd 담당자</y-th>
                 <y-td>
@@ -400,7 +400,7 @@
                   <el-input v-if="data.item.subMember" v-model="data.item.subMember.memName" style="width:100px"
                     readonly />
                   <el-button size="small" @click="showMemSearch('sub', true)">2nd변경</el-button>
-                  <el-button size="small" type="danger" @click="reset('sub')">삭제</el-button>
+                  <el-button v-if="canWrite" size="small" type="danger" @click="reset('sub')">삭제</el-button>
                 </y-td>
               </y-tr>
               <!-- <y-tr>
@@ -471,7 +471,7 @@
           <td style="vertical-align: bottom;">
             <div style="height:45px; vertical-align: top; text-align: right; padding-right: 30px;">
               <el-button size="default" @click="clickCancel">닫기</el-button>
-              <el-button size="default" type="primary" @click="clickSave">저장</el-button>
+              <el-button v-if="canWrite" size="default" type="primary" @click="clickSave">저장</el-button>
             </div>
 
             <span style="color:blue;">고객정보</span>
@@ -483,7 +483,7 @@
                   <el-input type="hidden" v-model="data.item.custCompany.compSeq" />
                   <el-input v-model="data.item.custCompany.compName" style="width: 250px" />
                   <el-button size="small" type="primary" @click="showCustomerList">찾기</el-button>
-                  <el-button size="small" type="primary" @click="reset('custCompany')">신규</el-button>
+                  <el-button v-if="canWrite" size="small" type="primary" @click="reset('custCompany')">신규</el-button>
                 </y-td>
               </y-tr>
               <y-tr>
@@ -697,7 +697,7 @@
                   <el-input type="hidden" v-model="data.item.salesMemSeq" />
                   <el-input v-model="data.item.salesMemName" style="width:250px" readonly />
                   <el-button size="small" @click="showMemSearch('sales', true)">영업자변경</el-button>
-                  <el-button size="small" type="danger" @click="reset('sales')">삭제</el-button>
+                  <el-button v-if="canWrite" size="small" type="danger" @click="reset('sales')">삭제</el-button>
                 </y-td>
               </y-tr>
 
@@ -741,7 +741,7 @@
                       </template>
                     </el-table-column>
                   </el-table>
-                  <el-button style="float:right;" size="small" type="danger" @click="deleteCompFile">선택삭제</el-button>
+                  <el-button v-if="canWrite" style="float:right;" size="small" type="danger" @click="deleteCompFile">선택삭제</el-button>
                 </y-td>
               </y-tr>
             </y-table>
@@ -751,7 +751,7 @@
     </table>
     <template #footer>
       <el-button size="small" @click="clickCancel">닫기</el-button>
-      <el-button size="small" type="primary" @click="clickSave">저장</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="clickSave">저장</el-button>
     </template>
   </el-dialog>
 
@@ -1070,9 +1070,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted, getCurrentInstance } from 'vue'
+import { ref, reactive, onMounted, onUnmounted, getCurrentInstance, computed } from 'vue'
 import router from '~/router'
 import { util, size } from '~/global'
+import { canShowWriteControls } from '~/access/menuRules'
 import { User, Customer, Building, Company, Customercompanylist, Companylist, Department } from '~/models'
 import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
@@ -1085,6 +1086,8 @@ const { width, height } = size()
 
 const store = useStore()
 const route = useRoute()
+
+const canWrite = computed(() => canShowWriteControls(store.getters['getUser']?.memType || '', String(route.name || '')))
 
 const headers = {
   Authorization: 'Bearer ' + store.state.token,

@@ -48,11 +48,11 @@ export default class User {
     }
 
     /**
-     * 회원정보 수정
+     * 회사 관리자가 회원정보 수정
      * @param item 
      * @returns 
      */
-    static async update(item: any) {
+    static async updateByCompany(item: any) {
 
         const res = await request({
             method: 'POST',
@@ -60,6 +60,34 @@ export default class User {
             data: item
         })
 
+        return res
+    }
+
+    /**
+     * 회원정보 수정
+     * @param item 
+     * @returns 
+     */
+    static async update(item: any) {
+        const res = await request({
+            method: 'POST',
+            url: '/api/v1/member/update',
+            data: item
+        })
+        return res
+    }
+
+    /**
+     * 비밀번호 수정
+     * @param item 
+     * @returns 
+     */
+    static async updatePassword(item: any) {
+        const res = await request({
+            method: 'POST',
+            url: '/api/v1/member/password-update',
+            data: item
+        })
         return res
     }
 

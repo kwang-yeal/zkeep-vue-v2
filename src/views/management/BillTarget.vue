@@ -12,9 +12,9 @@
     </el-descriptions-item>
     <el-descriptions-item>
       <template #label>
-        <div style="text-align: center">고객번호</div>
+        <div style="text-align: center">업체관리코드</div>
       </template>
-      <el-input v-model="data.search.compCntrNo" placeholder="고객번호" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
+      <el-input v-model="data.search.compCntrNo" placeholder="업체관리코드" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
     </el-descriptions-item>
     <el-descriptions-item>
       <template #label>
@@ -63,8 +63,8 @@
 
     <div style="flex: 1; text-align: right; gap: 5">
       <!-- <el-button size="small" type="warning" @click="clickExcel" style="margin-right: -5px">엑셀</el-button> -->
-      <el-button size="small" type="warning" @click="showBillGroupForm" >일괄청구설정</el-button>
-      <el-button size="small" type="warning" @click="clickBill" style="margin-right: 20px">매출 실행</el-button>
+      <el-button v-if="canWrite" size="small" type="warning" @click="showBillGroupForm" >일괄청구설정</el-button>
+      <el-button v-if="canWrite" size="small" type="warning" @click="clickBill" style="margin-right: 20px">매출 실행</el-button>
       <!-- <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: -5px">삭제</el-button> -->
       <!-- <el-button size="small" type="success" @click="clickInsert">등록</el-button> -->
       <!-- <el-button size="small" type="success" @click="clickSingle">등록</el-button> -->
@@ -77,7 +77,7 @@
   <el-table :data="data.items" border :height="height(337)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems">
     <el-table-column type="selection" v-model="data.item.cntrSeq" width="40" align="center" />
     <!-- <el-table-column prop="compCntrNo" width="80" align="right" label="고객번호" /> -->
-    <el-table-column label="고객번호" width="70" align="right">
+    <el-table-column label="업체관리코드" width="70" align="right">
       <template #default="scope">
         <el-tooltip v-if="scope.row.billTarget == '02'" placement="top" :content="scope.row.cntrNoList">
           {{ scope.row.compCntrNo }} 
@@ -172,7 +172,7 @@
     <!-- <span style="color: blue;">CMS는 익일 기준으로 출금요청이 됩니다.</span> -->
     <el-table :data="bill.items" border width="100%" @selection-change="checkContract">
       <el-table-column type="selection" width="40" align="center" />
-      <el-table-column prop="compCntrNo" label="고객번호" align="right" width="70" />
+      <el-table-column prop="compCntrNo" label="업체관리코드" align="right" width="70" />
       <el-table-column label="건물/고객" align="center">
         <template #default="scope">
           <div style="float: left;margin-left: 5px;">[건물명] {{ scope.row.building.bdName }}</div>
@@ -257,7 +257,7 @@
 
     <template #footer>
       <el-button size="small" @click="bill.visible = false">취소</el-button>
-      <el-button size="small" type="primary" @click="clickBillSubmit">매출 실행</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="clickBillSubmit">매출 실행</el-button>
     </template>
   </el-dialog>
   <!-- 매출 실행 다이얼로그 끝 -->
@@ -384,9 +384,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, onMounted, onUnmounted, computed } from 'vue'
 import router from '~/router'
 import { util, size } from '~/global'
+import { canShowWriteControls } from '~/access/menuRules'
 import { User, Customer, Building, Company, Customercompanylist, Billing, Department } from '~/models'
 import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
@@ -399,6 +400,8 @@ const { width, height } = size()
 
 const store = useStore()
 const route = useRoute()
+
+const canWrite = computed(() => canShowWriteControls(store.getters['getUser']?.memType || '', String(route.name || '')))
 
 const headers = {
   Authorization: 'Bearer ' + store.state.token,
@@ -1407,6 +1410,7 @@ const bill = reactive({
     { id: 2023, name: '2023' },
     { id: 2024, name: '2024' },
     { id: 2025, name: '2025' },
+    { id: 2026, name: '2026' },
   ],
   billTypes: [
     { id: '01', name: '지로' },

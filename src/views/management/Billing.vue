@@ -11,9 +11,9 @@
     </el-descriptions-item>
     <el-descriptions-item>
       <template #label>
-        <div style="text-align: center">고객번호</div>
+        <div style="text-align: center">업체관리코드</div>
       </template>
-      <el-input v-model="data.search.contract.compCntrNo" placeholder="고객번호" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
+      <el-input v-model="data.search.contract.compCntrNo" placeholder="업체관리코드" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
     </el-descriptions-item>
     <!-- <el-descriptions-item>
       <template #label>
@@ -101,12 +101,12 @@
 
   <!-- <div style="display: flex; justify-content: space-between; gap: 5px; margin-bottom: 10px"> -->
     <div style="flex: 1; text-align: right; gap: 5">
-      <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: 5px">매출삭제</el-button>
+      <el-button v-if="canWrite" size="small" type="danger" @click="clickDeleteMulti" style="margin-right: 5px">매출삭제</el-button>
       <!-- <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: 5px">삭제</el-button> -->
       <el-button size="small" type="primary" @click="clickExcel('myster')" style="margin-right: 5px">엑셀다운</el-button>
       <el-button size="small" type="primary" @click="clickExcel('ecount')" style="margin-right: 5px">이카운트</el-button>
-      <el-button size="small" type="primary" @click="popTax" style="margin-right: 5px">세금계산서</el-button>
-      <el-button size="small" type="primary" @click="showOverpay" style="margin-right: 20px">과수금내역</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="popTax" style="margin-right: 5px">세금계산서</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="showOverpay" style="margin-right: 20px">과수금내역</el-button>
       
     </div>
   <!-- </div> -->
@@ -141,7 +141,7 @@
   <el-table :data="data.items" border :height="height(300)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems">
     <el-table-column type="selection" width="40" align="center" :selectable="selectable" />
     <el-table-column prop="billSeq" align="right" label="매출번호" min-width="60" />
-    <el-table-column prop="contract.compCntrNo" align="right" label="고객번호" min-width="60" />
+    <el-table-column prop="contract.compCntrNo" align="right" label="업체관리코드" min-width="60" />
     <el-table-column label="청구대상 월" align="center" min-width="100">
       <template #default="scope"> 
         {{ util.viewDate(scope.row.billSmonth) }} ~ {{ util.viewDate(scope.row.billEmonth) }}
@@ -196,7 +196,7 @@
     </el-table-column>
     <el-table-column label="수금처리" align="center" width="80" class="button">
       <template #default="scope">
-        <el-tooltip v-if="scope.row.billStat != '10'" placement="top" :content="scope.row.contract.compCntrNo">
+        <el-tooltip v-if="canWrite && scope.row.billStat != '10'" placement="top" :content="scope.row.contract.compCntrNo">
           <el-button size="small" type="primary" @click="clickPay(scope.row, $event)">수금처리</el-button>
         </el-tooltip>
         <span v-if="scope.row.billStat == '10'">{{ scope.row.contract.compCntrNo }}</span>
@@ -255,7 +255,7 @@
       <Title title="매출 정보" />
 
       <div style="flex: 1; text-align: right; gap: 5; margin-top: 15px">
-        <el-button size="small" type="primary" @click="clickSave">저장</el-button>
+        <el-button v-if="canWrite" size="small" type="primary" @click="clickSave">저장</el-button>
       </div>
     </div>
     
@@ -308,8 +308,8 @@
       <Title title="수금 내역" />
 
       <div style="flex: 1; text-align: right; gap: 5; margin-top: 15px">
-        <el-button size="small" type="danger" @click="clickDeleteDepositMulti" style="margin-right: -5px">수금 삭제</el-button>
-        <el-button size="small" type="success" @click="clickInsertDeposit">수금 추가</el-button>
+        <el-button v-if="canWrite" size="small" type="danger" @click="clickDeleteDepositMulti" style="margin-right: -5px">수금 삭제</el-button>
+        <el-button v-if="canWrite" size="small" type="success" @click="clickInsertDeposit">수금 추가</el-button>
       </div>
     </div>
 
@@ -640,9 +640,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, onMounted, onUnmounted, computed } from 'vue'
 import router from '~/router'
 import { util, size } from '~/global'
+import { canShowWriteControls } from '~/access/menuRules'
 import { User, Customer, Building, Billinglist, Company, Billing, Billinghistory } from '~/models'
 import Extra from '~/models/extra'
 import { useStore } from 'vuex'
@@ -655,6 +656,8 @@ const { width, height } = size()
 
 const store = useStore()
 const route = useRoute()
+
+const canWrite = computed(() => canShowWriteControls(store.getters['getUser']?.memType || '', String(route.name || '')))
 
 const headers = {
   Authorization: 'Bearer ' + store.state.token,
@@ -781,7 +784,7 @@ const data = reactive({
   ],
   orderTypes: [
     {id: '', name: '매출번호'},
-    {id: 'comp_cntr_no', name: '고객번호'},
+    {id: 'comp_cntr_no', name: '업체관리코드'},
     {id: 'cust_comp_name', name: '고객명'},
     {id: 'bd_name', name: '건물명'},
     {id: 'bill_date', name: '청구일'},

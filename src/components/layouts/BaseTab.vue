@@ -2,17 +2,17 @@
   <div class="base-tab">
     <ul v-if="isMenuActive('ManagementCustomercompany') || isMenuActive('ManagementCustomer') || isMenuActive('ManagementCustomerTotal')">
       <li class="tab">
-        <router-link class="tab-title" :to="{ name: 'ManagementCustomerTotal' }">
+        <router-link v-if="showCustomerTabSub('ManagementCustomerTotal')" class="tab-title" :to="{ name: 'ManagementCustomerTotal' }">
           <h2 :class="isMenuActive('ManagementCustomerTotal') ? 'tab-tit' : 'tab-subtit'">점검대상 관리</h2>
         </router-link>
       </li>
       <li class="tab">
-        <router-link class="tab-title" :to="{ name: 'ManagementCustomer' }">
+        <router-link v-if="showCustomerTabSub('ManagementCustomer')" class="tab-title" :to="{ name: 'ManagementCustomer' }">
           <h2 :class="isMenuActive('ManagementCustomer') ? 'tab-tit' : 'tab-subtit'">계약 관리</h2>
         </router-link>
       </li>
       <li class="tab">
-        <router-link class="tab-title" :to="{ name: 'ManagementCustomercompany' }">
+        <router-link v-if="showCustomerTabSub('ManagementCustomercompany')" class="tab-title" :to="{ name: 'ManagementCustomercompany' }">
           <h2 :class="isMenuActive('ManagementCustomercompany') ? 'tab-tit' : 'tab-subtit'">고객 현황</h2>
         </router-link>
       </li>
@@ -20,22 +20,22 @@
     </ul>
     <ul v-if="isMenuActive('ManagementBilling') || isMenuActive('ManagementGiro') || isMenuActive('ManagementCms') || isMenuActive('ManagementBillTarget')">
       <li class="tab">
-        <router-link class="tab-title" :to="{ name: 'ManagementBillTarget' }">
+        <router-link v-if="showSalesTabSub('ManagementBillTarget')" class="tab-title" :to="{ name: 'ManagementBillTarget' }">
           <h2 :class="isMenuActive('ManagementBillTarget') ? 'tab-tit' : 'tab-subtit'">매출 실행</h2>
         </router-link>
       </li>
       <li class="tab">
-        <router-link class="tab-title" :to="{ name: 'ManagementBilling' }">
+        <router-link v-if="showSalesTabSub('ManagementBilling')" class="tab-title" :to="{ name: 'ManagementBilling' }">
           <h2 :class="isMenuActive('ManagementBilling') ? 'tab-tit' : 'tab-subtit'">매출 현황</h2>
         </router-link>
       </li>
       <li class="tab">
-        <router-link class="tab-title" :to="{ name: 'ManagementGiro' }">
+        <router-link v-if="showSalesTabSub('ManagementGiro')" class="tab-title" :to="{ name: 'ManagementGiro' }">
           <h2 :class="isMenuActive('ManagementGiro') ? 'tab-tit' : 'tab-subtit'">지로 관리</h2>
         </router-link>
       </li>
       <li class="tab">
-        <router-link class="tab-title" :to="{ name: 'ManagementCms' }">
+        <router-link v-if="showSalesTabSub('ManagementCms')" class="tab-title" :to="{ name: 'ManagementCms' }">
           <h2 :class="isMenuActive('ManagementCms') ? 'tab-tit' : 'tab-subtit'">CMS 관리</h2>
         </router-link>
       </li>
@@ -52,12 +52,12 @@
         </router-link>
       </li>
       <li class="tab">
-        <router-link class="tab-title" :to="{ name: 'ManagementInspect' }">
+        <router-link v-if="showSafetyTabSub('ManagementInspect')" class="tab-title" :to="{ name: 'ManagementInspect' }">
           <h2 :class="isMenuActive('ManagementInspect') ? 'tab-tit' : 'tab-subtit'">점검관리</h2>
         </router-link>
       </li>
       <li class="tab">
-        <router-link class="tab-title" :to="{ name: 'ManagementInspectDefect' }">
+        <router-link v-if="showSafetyTabSub('ManagementInspectDefect')" class="tab-title" :to="{ name: 'ManagementInspectDefect' }">
           <h2 :class="isMenuActive('ManagementInspectDefect') ? 'tab-tit' : 'tab-subtit'">결함관리</h2>
         </router-link>
       </li>
@@ -86,22 +86,22 @@
     </ul>
     <ul v-if="isMenuActive('ManagementCompanyinfo') || isMenuActive('ManagementCompanylicene') || isMenuActive('ManagementUser') || isMenuActive('ManagementDepartment')">
       <li class="tab">
-        <router-link class="tab-title" :to="{ name: 'ManagementCompanyinfo' }">
+        <router-link v-if="showCompanyTabSub('ManagementCompanyinfo')" class="tab-title" :to="{ name: 'ManagementCompanyinfo' }">
           <h2 :class="isMenuActive('ManagementCompanyinfo') ? 'tab-tit' : 'tab-subtit'">기본정보 관리</h2>
         </router-link>
       </li>
       <li class="tab">
-        <router-link class="tab-title" :to="{ name: 'ManagementCompanylicene' }">
+        <router-link v-if="showCompanyTabSub('ManagementCompanylicene')" class="tab-title" :to="{ name: 'ManagementCompanylicene' }">
           <h2 :class="isMenuActive('ManagementCompanylicene') ? 'tab-tit' : 'tab-subtit'">보유면허 관리</h2>
         </router-link>
       </li>
       <li class="tab">
-        <router-link class="tab-title" :to="{ name: 'ManagementUser' }">
+        <router-link v-if="showCompanyTabSub('ManagementUser')" class="tab-title" :to="{ name: 'ManagementUser' }">
           <h2 :class="isMenuActive('ManagementUser') ? 'tab-tit' : 'tab-subtit'">소속회원 관리</h2>
         </router-link>
       </li>
       <li class="tab">
-        <router-link class="tab-title" :to="{ name: 'ManagementDepartment' }">
+        <router-link v-if="showCompanyTabSub('ManagementDepartment')" class="tab-title" :to="{ name: 'ManagementDepartment' }">
           <h2 :class="isMenuActive('ManagementDepartment') ? 'tab-tit' : 'tab-subtit'">조직 관리</h2>
         </router-link>
       </li>
@@ -115,6 +115,7 @@ import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 import router from '~/router'
 import { util } from '~/global'
+import { visibleInGroup } from '~/access/menuRules'
 
 const store = useStore()
 const route = useRoute()
@@ -135,4 +136,14 @@ const data = reactive({
 const isMenuActive = routeName => routeName === route.name
 
 onMounted(async () => {})
+
+const getMemType = () => store.getters['getUser']?.memType
+
+const showCustomerTabSub = (name: string) => visibleInGroup(getMemType(), 'customer', name)
+
+const showSalesTabSub = (name: string) => visibleInGroup(getMemType(), 'sales', name)
+
+const showSafetyTabSub = (name: string) => visibleInGroup(getMemType(), 'safety', name)
+
+const showCompanyTabSub = (name: string) => visibleInGroup(getMemType(), 'company', name)
 </script>

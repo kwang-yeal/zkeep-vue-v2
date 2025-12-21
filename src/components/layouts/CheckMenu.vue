@@ -36,7 +36,7 @@
           <!-- <a href="https://guide.zkeep.space" target="_blank"><button>지킴e 이용가이드</button></a> -->
           
         </li>
-        <li :class="{ on: isMenuActive('ManagementDashboard') }">
+        <li v-if="showDashboard()" :class="{ on: isMenuActive('ManagementDashboard') }">
           <router-link :to="{ name: 'ManagementDashboard' }">
             <img v-if="!store.getters['getNav'] && !isMenuActive('ManagementDashboard')" class="side-icon" alt="approval" src="../../assets/icon/fill/fill_piechart.svg" />
             <img v-if="store.getters['getNav'] || isMenuActive('ManagementDashboard')" class="side-icon" alt="piechart" src="../../assets/icon/piechart.svg" />
@@ -147,7 +147,7 @@
           style="display: block"
           :class="{ on: isMenuActive('ManagementCompanyinfo') || isMenuActive('ManagementCompanylicene') || isMenuActive('ManagementUser') || isMenuActive('ManagementDepartment') }"
         >
-          <router-link :to="{ name: 'ManagementCompanyinfo' }">
+          <router-link :to="companyDefaultRoute()">
             <img
               v-if="
                 !store.getters['getNav'] &&
@@ -176,17 +176,17 @@
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementCompanyinfo') }">기본정보 관리</span>
               </router-link>
             </li>
-            <li class="subtit-mi">
+            <li class="subtit-mi" v-if="showCompanySub('ManagementCompanylicene')">
               <router-link :to="{ name: 'ManagementCompanylicene' }">
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementCompanylicene') }">보유면허 관리</span>
               </router-link>
             </li>
-            <li class="subtit-mi">
+            <li class="subtit-mi" v-if="showCompanySub('ManagementUser')">
               <router-link :to="{ name: 'ManagementUser' }">
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementUser') }">소속회원 관리</span>
               </router-link>
             </li>
-            <li class="subtit-mi">
+            <li class="subtit-mi" v-if="showCompanySub('ManagementDepartment')">
               <router-link :to="{ name: 'ManagementDepartment' }">
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementDepartment') }">조직 관리</span>
               </router-link>
@@ -226,6 +226,7 @@ import router from '~/router'
 import { Company, Department } from '~/models'
 import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
+import { visibleInGroup, defaultRouteForGroup, hasVisibleRoutes, canView } from '~/access/menuRules'
 
 const store = useStore()
 const route = useRoute()
@@ -280,41 +281,23 @@ const goGuide = () => {
 }
 
 const getMemType = () => store.getters['getUser']?.memType
+const getHeadFlag = () => store.getters['getUser']?.headFlag
 
-const showCustomerGroup = () => getMemType() !== '01'
+const showDashboard = () => canView(getMemType(), 'ManagementDashboard', getHeadFlag())
 
-const showCustomerSub = (name: string) => {
-  const m = getMemType()
-  if (m === '01') return false
-  if (m === '05') return name === 'ManagementCustomerTotal'
-  return true
-}
+const showCustomerGroup = () => hasVisibleRoutes(getMemType(), 'customer', getHeadFlag())
 
-const salesDefaultRoute = () => {
-  const m = getMemType()
-  return m === '01' || m === '05' ? { name: 'ManagementBilling' } : { name: 'ManagementBillTarget' }
-}
+const showCustomerSub = (name: string) => visibleInGroup(getMemType(), 'customer', name, getHeadFlag())
 
-const customerDefaultRoute = () => {
-  const m = getMemType()
-  return m === '05' ? { name: 'ManagementCustomerTotal' } : { name: 'ManagementCustomer' }
-}
+const salesDefaultRoute = () => defaultRouteForGroup(getMemType(), 'sales', getHeadFlag())
 
-const showSalesSub = (name: string) => {
-  const m = getMemType()
-  if (m === '01' || m === '05') return name === 'ManagementBilling'
-  return true
-}
+const customerDefaultRoute = () => defaultRouteForGroup(getMemType(), 'customer', getHeadFlag())
 
-const showSafetySub = (name: string) => {
-  const m = getMemType()
-  if (m === '02') return name !== 'ManagementInspectDefect'
-  return true
-}
+const companyDefaultRoute = () => defaultRouteForGroup(getMemType(), 'company', getHeadFlag())
 
-const showCompanySub = (name: string) => {
-  const m = getMemType()
-  if (m === '05') return name !== 'ManagementCompanyinfo'
-  return true
-}
+const showSalesSub = (name: string) => visibleInGroup(getMemType(), 'sales', name, getHeadFlag())
+
+const showSafetySub = (name: string) => visibleInGroup(getMemType(), 'safety', name, getHeadFlag())
+
+const showCompanySub = (name: string) => visibleInGroup(getMemType(), 'company', name, getHeadFlag())
 </script>

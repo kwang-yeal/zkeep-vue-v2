@@ -719,7 +719,7 @@ async function clickSubmit(type: string) {
     // if(util.isEmpty(item.memPwd)) {
     //   item.memPwd = null
     // }
-    res = await model.update(item)
+    res = await model.updateByCompany(item)
   } else {
     console.log("가입");
     console.log(item)

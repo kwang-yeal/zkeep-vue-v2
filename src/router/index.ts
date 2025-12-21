@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import store from '~/store'
+import { isRouteAllowed, fallbackRoute } from '~/access/menuRules'
 import FindId from '~/views/FindId.vue'
 import ManagementBillTarget from '~/views/management/BillTarget.vue'  //매출 실행
 import ManagementBilling from '~/views/management/Billing.vue'  //매출 현황
@@ -263,50 +264,10 @@ router.beforeEach(function (to, from, next) {
     const memType: string = user?.memType || ''
     const routeName: string = String(to.name || '')
 
-    const customerRoutes = ['ManagementCustomerTotal', 'ManagementCustomer', 'ManagementCustomercompany']
-    const salesRoutes = ['ManagementBillTarget', 'ManagementBilling', 'ManagementGiro']
+    
 
-    const allowed = (m: string, name: string) => {
-      if (m === '04' || m === '10') return true
-      if (m === '01') {
-        if (customerRoutes.includes(name)) return false
-        if (salesRoutes.includes(name) && name !== 'ManagementBilling') return false
-        return true
-      }
-      if (m === '02') {
-        if (name === 'ManagementInspectDefect') return false
-        return true
-      }
-      if (m === '05') {
-        if (customerRoutes.includes(name) && name !== 'ManagementCustomerTotal') return false
-        if (salesRoutes.includes(name) && name !== 'ManagementBilling') return false
-        if (name === 'ManagementCompanyinfo') return false
-        return true
-      }
-      return true
-    }
-
-    const fallback = (m: string, name: string) => {
-      if (m === '01') {
-        if (customerRoutes.includes(name)) return '/management/dashboard'
-        if (salesRoutes.includes(name)) return '/management/billing'
-        return '/management/dashboard'
-      }
-      if (m === '02') {
-        if (name === 'ManagementInspectDefect') return '/management/inspect'
-        return '/management/dashboard'
-      }
-      if (m === '05') {
-        if (customerRoutes.includes(name)) return '/management/customer-total'
-        if (salesRoutes.includes(name)) return '/management/billing'
-        if (name === 'ManagementCompanyinfo') return '/management/companylicense'
-        return '/management/dashboard'
-      }
-      return '/management/dashboard'
-    }
-
-    if (memType && !allowed(memType, routeName)) {
-      next(fallback(memType, routeName))
+    if (memType && !isRouteAllowed(memType, routeName)) {
+      next(fallbackRoute(memType, routeName))
       return
     }
 

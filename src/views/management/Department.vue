@@ -12,7 +12,7 @@
         :filter-node-method="filterNode"
         :expand-on-click-node="false"
         @node-click="handleNodeClick"
-        draggable
+        :draggable="canWrite"
         node-key="deptSeq"
         :allow-drop="allowDrop"
         :allow-drag="allowDrag"
@@ -35,9 +35,9 @@
             <el-input v-model="name" style="width: 300px" placeholder="검색할 조직 명을 입력해 주세요" />
             <div style="flex: 1; display: flex; align-items: center; justify-content: right">
               <!-- <el-button size="small" type="info" @click="clickShareUrl">가입 URL 공유</el-button> -->
-              <el-button size="small" type="success" @click="showDeptDialog">조직이동</el-button>
-              <el-button size="small" type="primary" @click="clickInsert">등록</el-button>
-              <el-button size="small" type="primary" @click="clickUpdate">수정</el-button>
+              <el-button v-if="canWrite" size="small" type="success" @click="showDeptDialog">조직이동</el-button>
+              <el-button v-if="canWrite" size="small" type="primary" @click="clickInsert">등록</el-button>
+              <el-button v-if="canWrite" size="small" type="primary" @click="clickUpdate">수정</el-button>
             </div>
           </div>
         </el-descriptions-item>
@@ -103,7 +103,7 @@
     <template #footer>
       <el-button v-if="data.item.deptSeq > 0" size="small" type="danger" @click="clickRemove">삭제</el-button>
       <el-button size="small" @click="clickCancel">취소</el-button>
-      <el-button size="small" type="primary" @click="clickSubmit"><span v-if="data.item.deptSeq > 0">수정</span> <span v-else>등록</span></el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="clickSubmit"><span v-if="data.item.deptSeq > 0">수정</span> <span v-else>등록</span></el-button>
     </template>
   </el-dialog>
 
@@ -180,9 +180,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted, watch } from 'vue'
+import { ref, reactive, onMounted, onUnmounted, watch, computed } from 'vue'
 import router from '~/router'
 import { util, size } from '~/global'
+import { canShowWriteControls } from '~/access/menuRules'
 import { User, Department, Company, Userlist } from '~/models'
 import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
@@ -218,6 +219,8 @@ const { width, height } = size()
 
 const store = useStore()
 const route = useRoute()
+
+const canWrite = computed(() => canShowWriteControls(store.getters['getUser']?.memType || '', String(route.name || '')))
 
 const model = Department
 
@@ -563,9 +566,9 @@ const moveMember = async () => {
   const internalSeqs: number[] = []
   const externalSeqs: number[] = []
   for (const mem of listSelection.value) {
-    if (mem.memCompType === '사내') {
+    if (mem.memCompType === '사내' || mem.memCompType === '본사') {
       internalSeqs.push(mem.memSeq)
-    } else if (mem.memCompType === '외부') {
+    } else {
       externalSeqs.push(mem.memSeq)
     }
   }

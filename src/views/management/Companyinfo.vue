@@ -164,7 +164,7 @@
         <y-th>이용기관코드(Cust ID)</y-th>
         <y-td>
           <el-input v-model="data.item.cmsId" placeholder="이용기관코드 입력" style="width: 300px;" />
-          <el-button size="small" type="primary" @click="viewCmsInfo">이용기관조회</el-button>
+          <el-button v-if="canWrite" size="small" type="primary" @click="viewCmsInfo">이용기관조회</el-button>
         </y-td>
       </y-tr>
       <y-tr v-if="data.item.cmsType === '02'">
@@ -259,25 +259,25 @@
     <div
       style="margin-top: 10px; display: flex; justify-content: space-between"
     >
-      <el-button size="small" type="primary" @click="clickSubmit">저장</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="clickSubmit">저장</el-button>
     </div>
   </div>
   <!-- </el-tab-pane>
     <el-tab-pane label="일괄 데이터 등록" name="external"> -->
 
-  <h2 class="tab-title">일괄 데이터 등록</h2>
-  <div :style="{ height: data.height, overflow: 'auto' }">
+  <h2 v-if="canWrite" class="tab-title">일괄 데이터 등록</h2>
+  <div v-if="canWrite" :style="{ height: data.height, overflow: 'auto' }">
     <div
       style="margin-top: 10px; display: flex; justify-content: space-between"
     >
       <div style="display: flex; gap: 5px">
-        <el-button size="small" type="primary" @click="clickMultiView"
+        <el-button v-if="canWrite" size="small" type="primary" @click="clickMultiView"
           >지킴e 일괄 데이터 등록</el-button
         >
 
-        <el-button size="small" type="success" @click="clickData('/api/v1/company/building/excel/upload')">수용가관리카드 업로드</el-button>
-        <el-button size="small" type="success" @click="clickData('/api/v1/company/contract/external')">외부 계약데이터 연동</el-button>
-        <el-button size="small" type="success" @click="clickData('/api/v1/bill/external/upload')">외부 매출데이터 연동</el-button>
+        <el-button v-if="canWrite" size="small" type="success" @click="clickData('/api/v1/company/building/excel/upload')">수용가관리카드 업로드</el-button>
+        <el-button v-if="canWrite" size="small" type="success" @click="clickData('/api/v1/company/contract/external')">외부 계약데이터 연동</el-button>
+        <el-button v-if="canWrite" size="small" type="success" @click="clickData('/api/v1/bill/external/upload')">외부 매출데이터 연동</el-button>
         <el-upload
           :action="external.upload"
           :headers="headers"
@@ -430,7 +430,7 @@
 
     <template #footer>
       <el-button size="small" @click="clickCancel">취소</el-button>
-      <el-button size="small" type="primary" @click="clickSubmit"
+      <el-button v-if="canWrite" size="small" type="primary" @click="clickSubmit"
         >등록</el-button
       >
     </template>
@@ -471,7 +471,7 @@
 
     <template #footer>
       <el-button size="small" @click="clickDataCancel">취소</el-button>
-      <el-button size="small" type="primary" @click="clickDataSubmit">등록</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="clickDataSubmit">등록</el-button>
     </template>
   </el-dialog>
 
@@ -521,7 +521,7 @@
         <y-td>
           <div style="margin-top:10px;flex: 1; justify-content:center; gap: 5; ">
 
-              <el-button type="success"@click="clickData('/api/v1/company/contract/excel/upload')">엑셀 등록</el-button>
+              <el-button v-if="canWrite" type="success"@click="clickData('/api/v1/company/contract/excel/upload')">엑셀 등록</el-button>
               <el-button type="primary" @click="clickDownloadExcel({ type: 'alldata' })" >데이터 다운로드</el-button>
               <el-button type="warning" @click="clickDownloadExcel({ type: 'alldata', downType: 'empty' })">빈양식 다운로드</el-button>
           </div>
@@ -532,7 +532,7 @@
         <y-td>
           <div style="margin-top:10px;flex: 1; justify-content:center; gap: 5; ">
 
-              <el-button type="success"@click="clickData('/api/v1/member/excel/upload')">엑셀 등록</el-button>
+              <el-button v-if="canWrite" type="success"@click="clickData('/api/v1/member/excel/upload')">엑셀 등록</el-button>
               <el-button type="primary" @click="clickDownloadExcel({ type: 'member' })" >데이터 다운로드</el-button>
               <el-button type="warning" @click="clickDownloadExcel({ type: 'member', downType: 'empty' })">빈양식 다운로드</el-button>
           </div>
@@ -549,9 +549,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted } from "vue";
+import { ref, reactive, onMounted, onUnmounted, computed } from "vue";
 import router from "~/router";
 import { util, size } from "~/global";
+import { canShowWriteControls } from "~/access/menuRules";
 import { Company, Tax } from "~/models";
 import Extra from "~/models/extra";
 import { useStore } from "vuex";
@@ -564,6 +565,8 @@ const { width, height } = size();
 
 const store = useStore();
 const route = useRoute();
+
+const canWrite = computed(() => canShowWriteControls(store.getters['getUser']?.memType || '', String(route.name || '')))
 
 const headers = {
   Authorization: "Bearer " + store.state.token,

@@ -14,8 +14,8 @@
     <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button> -->
 
     <div style="flex: 1; text-align: right; gap: 5">
-      <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: -5px">삭제</el-button>
-      <el-button size="small" type="success" @click="clickInsert">등록</el-button>
+      <el-button v-if="canWrite" size="small" type="danger" @click="clickDeleteMulti" style="margin-right: -5px">삭제</el-button>
+      <el-button v-if="canWrite" size="small" type="success" @click="clickInsert">등록</el-button>
     </div>
   </div>
 
@@ -81,15 +81,16 @@
 
       <template #footer>
         <el-button size="small" @click="clickCancel">취소</el-button>
-        <el-button size="small" type="primary" @click="clickSubmit">등록</el-button>
+        <el-button v-if="canWrite" size="small" type="primary" @click="clickSubmit">등록</el-button>
       </template>
   </el-dialog>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, onMounted, onUnmounted, computed } from 'vue'
 import router from '~/router'
 import { util, size }  from "~/global"
+import { canShowWriteControls } from '~/access/menuRules'
 import { User, Company, Companylicense, Companylicensecategory } from "~/models"
 import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
@@ -99,6 +100,8 @@ const { width, height } = size()
 
 const store = useStore()
 const route = useRoute()
+
+const canWrite = computed(() => canShowWriteControls(store.getters['getUser']?.memType || '', String(route.name || '')))
 
 const model = Companylicense
 

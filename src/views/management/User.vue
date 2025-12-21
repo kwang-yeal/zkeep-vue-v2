@@ -50,9 +50,9 @@
     <div style="flex: 1; text-align: right; gap: 5">
       <el-button v-if="data.search.memStat == '01'" size="small" type="primary" @click="showAcceptDialog" style="margin-right: -5px">가입승인</el-button>
       <el-button v-if="data.search.memStat == '01'" size="small" type="danger" @click="rejectMember" style="margin-right: -5px">승인거절</el-button>
-      <el-button size="small" type="primary" @click="data.visibleTf = true" style="margin-right: -5px">외부인력추가</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="data.visibleTf = true" style="margin-right: -5px">외부인력추가</el-button>
       <el-button size="small" type="primary" @click="clickExcel" style="margin-right: -5px">엑셀</el-button>
-      <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: -5px">삭제</el-button>
+      <el-button v-if="canWrite" size="small" type="danger" @click="clickDeleteMulti" style="margin-right: -5px">삭제</el-button>
       <!-- <el-button size="small" type="success" @click="clickInsertSelect">등록</el-button> -->
       <!-- 일괄등록 기능으로 통일되도록 일단 숨김. 회원 등록화면 개선되면 다시 활성화 예정 <el-button size="small" type="success" @click="clickInsert">등록</el-button> -->
     </div>
@@ -167,7 +167,7 @@
     </y-table>
     <template #footer>
       <el-button size="small" @click="data.visibleTf = false">닫기</el-button>
-      <el-button size="small" type="primary" @click="addTfMember">외부인력추가</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="addTfMember">외부인력추가</el-button>
     </template>
   </el-dialog>
 
@@ -275,7 +275,7 @@
       </y-tr>
     </y-table>
     
-    <el-button size="small" style="float: right;" type="primary" @click="clickSubmit('member')"><span v-if="data.item.memSeq > 0">수정</span><span v-else>등록</span></el-button>
+    <el-button v-if="canWrite" size="small" style="float: right;" type="primary" @click="clickSubmit('member')"><span v-if="data.item.memSeq > 0">수정</span><span v-else>등록</span></el-button>
     
     <div v-if="data.item.memSeq > 0">
     <br/><br/>
@@ -307,7 +307,7 @@
           {{ item.certDate }}
         </y-td>
         <y-td>
-          <el-button size="small" type="primary" @click="delMemCert(item.certSeq)">삭제</el-button>
+          <el-button v-if="canWrite" size="small" type="primary" @click="delMemCert(item.certSeq)">삭제</el-button>
         </y-td>
       </y-tr>
       <!-- <y-tr v-if="!data.item.memCertList || data.item.memCertList.length < 2"> -->
@@ -322,7 +322,7 @@
           <el-date-picker style="margin: 0px 0px; height: 24px; width: 150px" v-model="data.memCert.certDate" format="YYYY.MM.DD" value-format="YYYYMMDD" />
         </y-td>
         <y-td>
-          <el-button size="small" type="primary" @click="addMemCert">추가</el-button>
+          <el-button v-if="canWrite" size="small" type="primary" @click="addMemCert">추가</el-button>
         </y-td>
       <!-- </y-tr> -->
     </y-table>
@@ -343,7 +343,7 @@
         </y-td>
       </y-tr>
     </y-table>
-    <el-button size="small" style="float: right;" type="primary" @click="startPowerCheck"><span>연동하기</span></el-button>
+    <el-button v-if="canWrite" size="small" style="float: right;" type="primary" @click="startPowerCheck"><span>연동하기</span></el-button>
   </div>
     
 
@@ -415,9 +415,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, onMounted, onUnmounted, computed } from 'vue'
 import router from '~/router'
 import { util, size } from '~/global'
+import { canShowWriteControls } from '~/access/menuRules'
 import { User, Userlist, Company, Department, Customer, License, Building } from '~/models'
 import Extra from '~/models/extra'
 import { useStore } from 'vuex'
@@ -430,6 +431,8 @@ const { width, height } = size()
 
 const store = useStore()
 const route = useRoute()
+
+const canWrite = computed(() => canShowWriteControls(store.getters['getUser']?.memType || '', String(route.name || '')))
 
 const headers = {
   Authorization: 'Bearer ' + store.state.token,
@@ -536,8 +539,8 @@ const data = reactive({
     { id: '01', name: '일반' },
     { id: '02', name: '계약관리자' },
     { id: '03', name: '행정관리자' },
-    { id: '05', name: '책임자' },
-    { id: '04', name: '대표관리자' },
+    { id: '04', name: '책임자' },
+    { id: '09', name: '대표관리자' },
   ],
   grades: [
   { id: '', name: '선택' },
@@ -1334,7 +1337,7 @@ async function clickSubmit(type: string) {
     // if(util.isEmpty(item.memPwd)) {
     //   item.memPwd = null
     // }
-    res = await model.update(item)
+    res = await model.updateByCompany(item)
   } else {
     console.log("가입");
     console.log(item)
