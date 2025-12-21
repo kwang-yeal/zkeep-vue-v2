@@ -1,4 +1,4 @@
-# Zkeep Vue V2
+# zkeep-vue v2
 
 
 
@@ -15,14 +15,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin http://git.myster.kr/myster/zkeep-vue-v2.git
+git remote add origin https://gitlab.com/puheol/zkeep-vue-v2.git
 git branch -M main
 git push -uf origin main
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](http://git.myster.kr/myster/zkeep-vue-v2/-/settings/integrations)
+- [ ] [Set up project integrations](https://gitlab.com/puheol/zkeep-vue-v2/-/settings/integrations)
 
 ## Collaborate with your team
 
