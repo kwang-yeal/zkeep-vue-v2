@@ -110,8 +110,7 @@
   <!-- 조직장 설정화면 -->
   <el-dialog v-model="data.visibleMaster" width="800px">
     <div style="display: flex; justify-content: space-between; gap: 5px; margin-bottom: 10px">
-      <el-input v-model="data.searchMaster.memName" placeholder="회원명" style="width: 300px" @keyup.enter.native="handleEnterKey" />
-      <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
+      <el-input v-model="data.searchMaster.memName" placeholder="회원명" style="width: 300px" @input="debouncedSearch" />
     </div>
     <el-table  :data="data.masters" border :height="'300px'" ref="listRef" @row-click="changeMasterList" v-infinite="getMasters">
       <el-table-column prop="memId" label="로그인아이디" align="left" />
@@ -774,6 +773,7 @@ async function clickUpdate() {
 
 function clickMaster() {
   console.log("@clickMaster");
+  data.searchMaster.memName = ''
   getMasters(true)
   data.visibleMaster = true
 }
@@ -802,6 +802,18 @@ const handleEnterKey = async (event: any) => {
     await clickSearch();
   }
 }
+
+const debounce = (fn: Function, delay: number) => {
+  let timeoutId: ReturnType<typeof setTimeout>
+  return (...args: any[]) => {
+    clearTimeout(timeoutId)
+    timeoutId = setTimeout(() => fn(...args), delay)
+  }
+}
+
+const debouncedSearch = debounce(() => {
+  clickSearch()
+}, 300)
 
 function clickSearch() {
   getMasters(true)

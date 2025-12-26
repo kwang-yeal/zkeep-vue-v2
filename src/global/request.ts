@@ -11,8 +11,38 @@ const request = axios.create({
 })
 
 request.interceptors.request.use(
-  function (config: any) {
+  async function (config: any) {
     config.headers.Authorization = 'Bearer ' + store.state.token
+
+    if (config.data instanceof FormData) {
+      try {
+        const formData = config.data as FormData;
+        const files: File[] = [];
+        formData.forEach((value) => {
+          if (value instanceof File) {
+            files.push(value);
+          }
+        });
+
+        if (files.length > 0) {
+          await Promise.all(files.map(file => {
+            return new Promise<void>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve();
+              reader.onerror = () => reject(new Error('FileChanged'));
+              reader.readAsArrayBuffer(file.slice(0, 1));
+            });
+          }));
+        }
+      } catch (e: any) {
+        if (e.message === 'FileChanged') {
+          util.loading(false);
+          util.alert("파일 내용이 변경됐습니다. 다시 선택해주세요.");
+          return new Promise(() => {}); // Abort request and hang caller
+        }
+      }
+    }
+
     return config
   },
   function (error) {
@@ -57,6 +87,11 @@ request.interceptors.response.use(
     return res;
   },
   function (error) {
+    if (error.config && error.config.skipErrorAlert) {
+      util.loading(false);
+      return Promise.reject(error);
+    }
+
     if(error.response) {
       // const response = error.response;
       const status = error.response.status;

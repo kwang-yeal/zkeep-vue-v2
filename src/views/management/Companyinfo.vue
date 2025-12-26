@@ -859,29 +859,53 @@ async function clickDataSubmit() {
   //let filenames = external.files.map(item => item.response.filename)
   // await Extra.external(external.type, filenames)
   
-  const res = await Extra.externalUpload(external);
-  const result = res.result;
-  util.loading(false);
-  if (util.isEmpty(res)) {
-    util.alert("오류가 발생했습니다. 관리자에게 문의하세요.");
-    return;
-  } else if (result.code != 1) {
-    util.alert(result.msg);
-    return;
-  } else {
-    let msg = "저장되었습니다."
-    if(res.successCnt) {
-      msg = `저장되었습니다. 성공 건수: ${res.successCnt}, 실패 건수: ${res.failCnt}`
-    } else if(res.insCnt) {
-      msg = `저장되었습니다. 신규 건수: ${res.insCnt}, 갱신 건수: ${res.updCnt}`
+  // 파일 무결성 검사
+  try {
+    const files = external.files as any;
+    if (files && files.length > 0 && files[0].raw) {
+      await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(true);
+        reader.onerror = () => reject(new Error('FileChanged'));
+        reader.readAsArrayBuffer(files[0].raw.slice(0, 1));
+      });
     }
-    util.alert(
-      msg
-    );
+  } catch (e: any) {
+    if (e.message === 'FileChanged') {
+      util.alert("파일 내용이 변경됐습니다. 다시 선택해주세요.");
+      return;
+    }
   }
 
-  external.visible = false;
-  external.files = [];
+  try {
+    const res: any = await Extra.externalUpload(external);
+    const result = res.result;
+    util.loading(false);
+    if (util.isEmpty(res)) {
+      util.alert("오류가 발생했습니다. 관리자에게 문의하세요.");
+      return;
+    } else if (result.code != 1) {
+      util.alert(result.msg);
+      return;
+    } else {
+      let msg = "저장되었습니다."
+      if(res.successCnt) {
+        msg = `저장되었습니다. 성공 건수: ${res.successCnt}, 실패 건수: ${res.failCnt}`
+      } else if(res.insCnt) {
+        msg = `저장되었습니다. 신규 건수: ${res.insCnt}, 갱신 건수: ${res.updCnt}`
+      }
+      util.alert(
+        msg
+      );
+    }
+
+    external.visible = false;
+    external.files = [];
+  } catch (e: any) {
+    util.loading(false);
+    console.error(e);
+    util.alert("오류가 발생했습니다. 관리자에게 문의하세요.");
+  }
 }
 
 //const uploadFile()

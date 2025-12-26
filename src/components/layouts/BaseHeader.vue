@@ -36,9 +36,9 @@
           <div style="width: 240px">{{ data.edit.memId }}</div>
         </el-form-item>
         <el-form-item label="이름">
-          <el-input v-model="data.edit.memName" maxlength="20" style="width: 240px" />
+          <el-input v-model="data.edit.memName" :readonly="isMemType10" maxlength="20" style="width: 240px" />
         </el-form-item>
-        <el-form-item label="휴대폰번호">
+        <el-form-item :label="isMemType10 ? '전화번호' : '휴대폰번호'">
           <el-input :model-value="data.edit.memTel" placeholder="숫자만 입력" @input="onTelInput" maxlength="13" style="width: 240px" />
         </el-form-item>
         <el-form-item label="이메일주소">
@@ -86,6 +86,8 @@ import { User } from '~/models'
 
 const store = useStore()
 const route = useRoute()
+
+const isMemType10 = computed(() => store.getters['getUser']?.memType === '10')
 
 const repairInsert = ref({})
 const detailInsert = ref({})
@@ -255,7 +257,7 @@ async function saveEdit() {
   const res = await User.update(payload)
   util.loading(false)
   if (util.checkResponse(res)) {
-    const member = res.loginMember
+    const member = (res as any).loginMember
     store.commit('setLogin', { token: store.state.token, user: member })
     util.alert('저장되었습니다.')
     data.visibleEdit = false
