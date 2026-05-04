@@ -47,12 +47,12 @@
           <router-link :to="customerDefaultRoute()">
             <div class="icon">
               <img
-                v-if="!store.getters['getNav'] && !isMenuActive('ManagementCustomercompany') && !isMenuActive('ManagementCustomer') && !isMenuActive('ManagementCustomer')"
+                v-if="!store.getters['getNav'] && !isMenuActive('ManagementCustomercompany') && !isMenuActive('ManagementCustomer') && !isMenuActive('ManagementCustomerTotal')"
                 class="side-icon"
                 alt="approval"
                 src="../../assets/icon/fill/fill_team.svg"
               />
-              <img v-if="store.getters['getNav'] || isMenuActive('ManagementCustomercompany') || isMenuActive('ManagementCustomer') || isMenuActive('ManagementCustomer')" class="side-icon" alt="team" src="../../assets/icon/team.svg" />
+              <img v-if="store.getters['getNav'] || isMenuActive('ManagementCustomercompany') || isMenuActive('ManagementCustomer') || isMenuActive('ManagementCustomerTotal')" class="side-icon" alt="team" src="../../assets/icon/team.svg" />
             </div>
             <h3 class="check-tit hiden">고객관리</h3>
           </router-link>
@@ -106,11 +106,11 @@
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementGiro') }">지로 관리</span>
               </router-link>
             </li>
-            <!-- <li class="subtit-mi">
+            <li class="subtit-mi">
               <router-link :to="{ name: 'ManagementCms' }">
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementCms') }">CMS 관리</span>
               </router-link>
-            </li> -->
+            </li>
             
           </ul>
         </li>
@@ -235,15 +235,16 @@ const data = reactive({
   session: {
     level: 0,
     company: 0,
-  },
+  } as any,
   company: {
     type: 0,
-  },
+  } as any,
   user: {
     name: '홍길동',
   },
   companyName: '',
   departmentName: '',
+  deptName: '',
 })
 
 onMounted(async () => {
@@ -274,7 +275,7 @@ const isWork = () => compType === Company.type.work
 const isBuilding = () => compType === Company.type.building
 const isAdmin = () => data.session.level == 4
 
-const isMenuActive = routeName => routeName === route.name
+const isMenuActive = (routeName: string) => routeName === route.name
 
 const goGuide = () => {
   window.open("https://guide.zkeep.space");
@@ -282,22 +283,23 @@ const goGuide = () => {
 
 const getMemType = () => store.getters['getUser']?.memType
 const getHeadFlag = () => store.getters['getUser']?.headFlag
+const getSalesFlag = () => store.getters['getUser']?.salesFlag
 
-const showDashboard = () => canView(getMemType(), 'ManagementDashboard', getHeadFlag())
+const showDashboard = () => canView(getMemType(), 'ManagementDashboard', getHeadFlag(), getSalesFlag())
 
-const showCustomerGroup = () => hasVisibleRoutes(getMemType(), 'customer', getHeadFlag())
+const showCustomerGroup = () => hasVisibleRoutes(getMemType(), 'customer', getHeadFlag(), getSalesFlag())
 
-const showCustomerSub = (name: string) => visibleInGroup(getMemType(), 'customer', name, getHeadFlag())
+const showCustomerSub = (name: string) => visibleInGroup(getMemType(), 'customer', name, getHeadFlag(), getSalesFlag())
 
-const salesDefaultRoute = () => defaultRouteForGroup(getMemType(), 'sales', getHeadFlag())
+const salesDefaultRoute = () => defaultRouteForGroup(getMemType(), 'sales', getHeadFlag(), getSalesFlag())
 
-const customerDefaultRoute = () => defaultRouteForGroup(getMemType(), 'customer', getHeadFlag())
+const customerDefaultRoute = () => defaultRouteForGroup(getMemType(), 'customer', getHeadFlag(), getSalesFlag())
 
-const companyDefaultRoute = () => defaultRouteForGroup(getMemType(), 'company', getHeadFlag())
+const companyDefaultRoute = () => defaultRouteForGroup(getMemType(), 'company', getHeadFlag(), getSalesFlag())
 
-const showSalesSub = (name: string) => visibleInGroup(getMemType(), 'sales', name, getHeadFlag())
+const showSalesSub = (name: string) => visibleInGroup(getMemType(), 'sales', name, getHeadFlag(), getSalesFlag())
 
-const showSafetySub = (name: string) => visibleInGroup(getMemType(), 'safety', name, getHeadFlag())
+const showSafetySub = (name: string) => visibleInGroup(getMemType(), 'safety', name, getHeadFlag(), getSalesFlag())
 
-const showCompanySub = (name: string) => visibleInGroup(getMemType(), 'company', name, getHeadFlag())
+const showCompanySub = (name: string) => visibleInGroup(getMemType(), 'company', name, getHeadFlag(), getSalesFlag())
 </script>

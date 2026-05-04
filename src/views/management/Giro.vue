@@ -84,6 +84,7 @@
   <div class="wrapper">
     <div class="table-wrapper">
   <!-- 메인 리스트 테이블 영역 -->
+  <h3>검색결과 {{data.total}}건</h3>
   <el-table :data="data.items" border :height="height(300)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems">
     <el-table-column type="selection" width="40" align="center" />
     <el-table-column prop="contract.compCntrNo" width="80" align="right" label="고객번호" />
@@ -171,6 +172,7 @@ import Extra from '~/models/extra'
 import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 import { ElTable } from 'element-plus'
+import type { UploadProps } from 'element-plus'
 import axios from 'axios'
 import moment from 'moment'
 
@@ -179,7 +181,7 @@ const { width, height } = size()
 const store = useStore()
 const route = useRoute()
 
-const canWrite = computed(() => canShowWriteControls(store.getters['getUser']?.memType || '', String(route.name || '')))
+const canWrite = computed(() => canShowWriteControls(store.getters['getUser']?.memType || '', String(route.name || ''), store.getters['getUser']?.headFlag || '', store.getters['getUser']?.salesFlag || ''))
 
 const headers = {
   Authorization: 'Bearer ' + store.state.token,
@@ -214,7 +216,7 @@ const data = reactive({
   },
   id: 0,
   mode: 'normal',
-  items: [],
+  items: [] as any[],
   total: 0,
   page: {
     pageNo: 1,
@@ -244,8 +246,8 @@ const data = reactive({
     seqs: null,
     page: {},
   },
-  buildings: [],
-  allbuildings: [],
+  buildings: [] as any[],
+  allbuildings: [] as any[],
   billStats: [
     {id: '', name: ' 선 택 '},
     {id: '01', name: '미수'},
@@ -267,14 +269,14 @@ const data = reactive({
     {id: 'check_mem_name', name: '점검자명'},
   ],
   upload: `${import.meta.env.VITE_REPORT_URL}/api/upload/index`,
-  files: []
+  files: [] as any[]
 })
 
 const setting = reactive({
   giroMsg: '',
 })
 
-const handleEnterKey = async (event) => {
+const handleEnterKey = async (event: any) => {
   if(event.target) {
     // console.log("## blue 후 검색");
     event.target.blur();
@@ -294,29 +296,56 @@ async function initData() {
 /**
  * 지로 청구 목록 불러오기
  */
-async function getItems(reset) {
+async function getItems(reset?: boolean) {
+  if (isFetchingItems.value) {
+    return
+  }
+
+  if (reset !== true) {
+    if (data.total > 0 && data.items.length >= data.total) {
+      return
+    }
+
+    const wrapEl = getTableWrapEl()
+    if (wrapEl) {
+      const { scrollTop, scrollHeight, clientHeight } = wrapEl
+      const atBottom = scrollHeight <= Math.ceil(scrollTop + clientHeight)
+      if (atBottom) {
+        if (lastInfiniteTriggerScrollTop.value === scrollTop) {
+          return
+        }
+        lastInfiniteTriggerScrollTop.value = scrollTop
+      }
+    }
+  } else {
+    lastInfiniteTriggerScrollTop.value = null
+  }
+
+  isFetchingItems.value = true
   if (reset == true) {
     data.page.pageNo = 1
     data.items = []
   }
   // console.log("@@ getItems")
   data.search.page = data.page
-  const res = await model.find(data.search)
-  console.log(res)
-  if(util.checkResponse(res)) {
-    // console.log("성공")
-    const page = res.page
-    // data.total = page.totalCnt
-    data.page = page
-    if(reset === true || page.pageNo === 1) {
-      data.items = res.billList;
-    } else {
-      data.items.push(...res.billList)
+  try {
+    const res: any = await (model as any).find(data.search)
+    console.log(res)
+    if (util.checkResponse(res)) {
+      const page = res.page
+      data.page = page
+      if (reset === true || page.pageNo === 1) {
+        data.items = res.billList
+      } else {
+        data.items.push(...res.billList)
+      }
+      if (page.pageNo === 1 || page.totalCnt > 0) {
+        data.total = page.totalCnt
+      }
+      data.page.pageNo++
     }
-    if(page.pageNo === 1 || page.totalCnt > 0) {
-      data.total = page.totalCnt;
-    }
-    data.page.pageNo++;
+  } finally {
+    isFetchingItems.value = false
   }
 }
 
@@ -325,7 +354,7 @@ function clickInsert() {
   data.visible = true
 }
 
-function clickUpdate(item, index) {
+function clickUpdate(item: any, index: any) {
   console.log(item)
   data.item = util.clone(item);
   data.visibleSetting = true;
@@ -350,8 +379,16 @@ function clickCancel() {
 }
 
 const listRef = ref<InstanceType<typeof ElTable>>()
-const listSelection = ref([])
-const toggleListSelection = rows => {
+const listSelection = ref<any[]>([])
+const isFetchingItems = ref(false)
+const lastInfiniteTriggerScrollTop = ref<number | null>(null)
+
+const getTableWrapEl = (): HTMLElement | null => {
+  const el = (listRef.value as any)?.$el as HTMLElement | undefined
+  return (el?.querySelector?.('.el-scrollbar__wrap') as HTMLElement | null) ?? null
+}
+
+const toggleListSelection = (rows: any[] | undefined) => {
   if (rows) {
     rows.forEach(row => {
       listRef.value!.toggleRowSelection(row, undefined)
@@ -360,7 +397,7 @@ const toggleListSelection = rows => {
     listRef.value!.clearSelection()
   }
 }
-const changeList = val => {
+const changeList = (val: any[]) => {
   listSelection.value = val
 }
 
@@ -375,14 +412,14 @@ function clickDeleteMulti() {
         id: value.id,
       }
 
-      await Billing.remove(item)
+      await (Billing as any).remove(item)
     }
 
     //util.info('삭제되었습니다')
     await getItems(true)
 
     util.loading(false)
-  })
+  }, null)
 }
 
 async function clickSubmit() {
@@ -432,7 +469,7 @@ async function clickSubmit() {
   util.loading(false)
 }
 
-function clickStatusMulti(status) {
+function clickStatusMulti(status: any) {
   let title = ''
   if (status == 2) {
     title = '수금 처리하시겠습니까'
@@ -446,16 +483,16 @@ function clickStatusMulti(status) {
     for (let i = 0; i < listSelection.value.length; i++) {
       let value = listSelection.value[i]
 
-      let res = await Billing.get(value.id)
+      let res = await (Billing as any).get(value.id)
       res.item.status = status
-      await Extra.updateBilling(res.item)
+      await (Extra as any).updateBilling(res.item)
     }
 
     //util.info('삭제되었습니다')
     await getItems(true)
 
     util.loading(false)
-  })
+  }, null)
 }
 
 /// 지로발행
@@ -463,26 +500,26 @@ function clickGiroMulti() {
   let msg = "검색된 전체 지로를 다운로드 합니다.";
   let ids = listSelection.value.map(item => item.billSeq)
   
-  console.log(data.search.seqs)
-  if(!util.isEmpty(ids)) {
-    // util.alert("데이터를 선택해주세요.");
-    // return;
+  const downloadSearch = util.clone(data.search) as any
+  if (util.isEmpty(ids)) {
+    delete downloadSearch.seqs
+  } else {
     msg = "선택된 지로를 다운로드 합니다."
-    data.search.seqs = ids.join(',');
+    downloadSearch.seqs = ids.join(',')
   }
   util.confirm(msg, async function () {
     
     util.loading(true)
     
     // const url = "/api/v1/download/giro/" + ids.join(',')
-    const url = "/api/v1/download/giro?" + util.objectToQueryString(data.search);
+    const url = "/api/v1/download/giro?" + util.objectToQueryString(downloadSearch);
     const date = moment().format('YYYYMMDDhhmmss')
     const filename = `지로-${date}.pdf`
 
     await util.download(store, url, filename)
 
     util.loading(false);
-  })
+  }, null)
 }
 
 function clickSetting() {
@@ -512,16 +549,16 @@ async function clickSubmitSetting() {
   
 }
 
-async function changeCompany(item) {
+async function changeCompany(item: any) {
   console.log(item)
-  let res = await Building.find({
+  let res: any = await (Building as any).find({
     company: item,
     orderby: 'b_name',
   })
 
   data.buildings = [{ id: 0, name: ' ' }, ...res.items]
 
-  data.search.building = 0
+  data.search.building = 0 as any
 }
 
 async function clickGiroMultiInput() {

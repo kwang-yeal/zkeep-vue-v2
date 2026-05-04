@@ -13,14 +13,34 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watchEffect } from 'vue'
+import { reactive, watchEffect, onMounted } from 'vue'
 import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
+import { User } from '~/models'
+import { util } from '~/global'
+
 const store = useStore()
 const route = useRoute()
 
 const data = reactive({
   menu: '',
+})
+
+onMounted(async () => {
+  if (store.state.token) {
+    try {
+      const res = await User.getMyInfo()
+      if (util.checkResponse(res)) {
+        // 기존 토큰은 유지하고 사용자 정보만 업데이트
+        store.commit('setLogin', { 
+          token: store.state.token, 
+          user: res.member 
+        })
+      }
+    } catch (e) {
+      console.error(e)
+    }
+  }
 })
 
 watchEffect(() => {
@@ -42,7 +62,7 @@ watchEffect(() => {
   }
 })
 
-const isMenuActive = routeName => routeName === route.name
+const isMenuActive = (routeName: any) => routeName === route.name
 </script>
 
 <!-- <style>

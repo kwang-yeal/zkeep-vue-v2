@@ -27,40 +27,11 @@ export default class Billinglist {
         return res
     }
 
-    static async insertbatch(item: any) {
-        const res = await request({
-            method: 'POST',
-            url: '/api/billinglist/batch',
-            data: item
-        })
-
-        return res
-    }
 
     static async update(item: any) {
         const res = await request({
             method: 'POST',
             url: '/api/v1/bill/update',
-            data: item
-        })
-
-        return res
-    }
-
-    static async remove(item: any) {
-        const res = await request({
-            method: 'DELETE',
-            url: '/api/billinglist',
-            data: item
-        })
-
-        return res
-    }
-
-    static async removebatch(item: any) {
-        const res = await request({
-            method: 'DELETE',
-            url: '/api/billinglist/batch',
             data: item
         })
 
@@ -100,6 +71,7 @@ export default class Billinglist {
         return res
     }
 
+
     /**
      * 세금계산서 발행
      * @param item 
@@ -116,6 +88,24 @@ export default class Billinglist {
         return res
     }
 
+    /**
+     * 세금계산서 보기
+     * @param taxSeq 
+     * @returns 
+     */
+    static async viewTaxIssue(taxSeq: number) {
+        const res = await request({
+            method: 'GET',
+            url: `/api/v1/tax/view/${taxSeq}`,
+        })
+        return res
+    }
+
+    /**
+     * cms 출금요청(요청 대기상태가 됨)
+     * @param item 
+     * @returns 
+     */
     static async reqWithdraw(item: any) {
         console.log(item)
         const res = await request({

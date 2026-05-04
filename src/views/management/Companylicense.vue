@@ -101,7 +101,7 @@ const { width, height } = size()
 const store = useStore()
 const route = useRoute()
 
-const canWrite = computed(() => canShowWriteControls(store.getters['getUser']?.memType || '', String(route.name || '')))
+const canWrite = computed(() => canShowWriteControls(store.getters['getUser']?.memType || '', String(route.name || ''), store.getters['getUser']?.headFlag || '', store.getters['getUser']?.salesFlag || ''))
 
 const model = Companylicense
 

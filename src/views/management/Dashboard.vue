@@ -237,13 +237,29 @@ async function getItems() {
 onMounted(async () => {
   data.session = store.getters['getUser']
 
+  try {
+    const res = await User.getMyInfo()
+    if (util.checkResponse(res)) {
+      store.commit('setLogin', {
+        token: store.state.token,
+        user: res.member
+      })
+    }
+  } catch (e) {
+    console.error(e)
+  }
+
   util.loading(true)
 
   //TODO 임시로 막아놓았음. 대시보드 작업 필요
   // await initData()
-  await getItems(true)
-
-  util.loading(false)
+  try {
+    await getItems()
+  } catch (e) {
+    console.error(e)
+  } finally {
+    util.loading(false)
+  }
 })
 
 function clickOrder(item) {

@@ -1,4 +1,4 @@
-import { getCurrentInstance } from 'vue'
+import { getCurrentInstance, h } from 'vue'
 import { ElMessage, ElMessageBox, ElLoading } from 'element-plus'
 
 import moment from 'moment'
@@ -118,9 +118,9 @@ export default class util {
     ElMessage.error({ message: str, duration: 1000 })
   }
 
-  static confirm(title: string, successFunc: any, cancelFunc: any) {
-    ElMessageBox.confirm(title.replace(/(\n)/g, "<br/>"), '', {
-      dangerouslyUseHTMLString: true,
+  static confirm(title: string, successFunc?: any, cancelFunc?: any) {
+    const message = h('div', { style: { whiteSpace: 'pre-line' } }, title)
+    ElMessageBox.confirm(message as any, '', {
       confirmButtonText: '확인',
       cancelButtonText: '취소',
       type: 'warning',
@@ -140,7 +140,7 @@ export default class util {
   static messagebox(title: string, content: string, func: any) {
     ElMessageBox.alert(content, title, {
       confirmButtonText: '확인',
-      callback: (action: Action) => {
+      callback: (action: any) => {
         if (func != undefined && func != null) {
           func()
         }
@@ -214,13 +214,13 @@ export default class util {
   }
 
   static fixed(value: number, size: number) {
-    let mul = parseInt(Math.pow(10, size))
+    const mul = Math.pow(10, size)
     let num = Math.floor(value * mul) / mul
 
     return num
   }
 
-  _loading: any = null
+  private static _loading: any = null
 
   static loading(value: boolean) {
     if (value == true) {
@@ -310,8 +310,7 @@ export default class util {
       return ''
     }
     const date = new Date(Number(str))
-    // return date
-    return date.format("yyyy.MM.dd")
+    return moment(date).format('YYYY.MM.DD')
   }
 
   static isEmpty(str: any) {
@@ -396,7 +395,7 @@ export default class util {
     return res;
   }
 
-  static autoBizNoHyphen = (val) => {
+  static autoBizNoHyphen = (val: string) => {
     //console.log(event.target.value)
     return(val.replace(/[^0-9]/g, '').replace(/^(\d{0,3})(\d{0,2})(\d{0,5})$/g, "$1-$2-$3").replace(/(\-{1,2})$/g, ""));
     // val = val + "adf"
@@ -511,7 +510,7 @@ export default class util {
    * key의 값과 target과 같은 글자가 많은 순으로 정렬
    * arr: json array, key: 비교할 field의 key, target: 비교할 문자열
    */
-  static sortByMatchingKey(arr:any, key:string, target:string) {
+  static sortByMatchingKey(arr: any[], key: string, target: string) {
     // 두 문자열에서 일치하는 문자의 수를 계산하는 함수
     // const getMatchCount = (str, target) => {
     //     const targetChars = new Set(target); // 대상 문자열의 문자 집합
@@ -540,7 +539,7 @@ export default class util {
     };
 
     // 배열을 일치하는 문자 수에 따라 정렬
-    return arr.sort((a, b) => {
+    return arr.sort((a: any, b: any) => {
         const aValue = a[key] || ""; // key가 없으면 빈 문자열
         const bValue = b[key] || ""; // key가 없으면 빈 문자열
         const aMatchCount = getMatchCount(aValue, target);

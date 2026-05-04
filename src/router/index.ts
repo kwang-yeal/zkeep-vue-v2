@@ -262,12 +262,14 @@ router.beforeEach(function (to, from, next) {
   } else {
     const user = store.getters['getUser']
     const memType: string = user?.memType || ''
+    const headFlag: string = user?.headFlag || ''
+    const salesFlag: string = user?.salesFlag || ''
     const routeName: string = String(to.name || '')
 
     
 
-    if (memType && !isRouteAllowed(memType, routeName)) {
-      next(fallbackRoute(memType, routeName))
+    if (memType && !isRouteAllowed(memType, routeName, headFlag, salesFlag)) {
+      next(fallbackRoute(memType, routeName, headFlag, salesFlag))
       return
     }
 

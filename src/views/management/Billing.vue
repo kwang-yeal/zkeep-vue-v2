@@ -391,10 +391,10 @@
     </template>
   </el-dialog>
 
-  <!-- 세금계산서 발행 팝업 -->
+  <!-- 세금계산서 멀티 발행 팝업 -->
   <el-dialog v-model="taxIssue.visible" style="width: 98%;min-width: 1500px;">
     <Title title="공급자 정보" />
-    <y-table style="width: 600px">
+    <y-table style="width: 750px">
       <y-tr>
         <y-th>상호</y-th>
         <y-td>
@@ -469,31 +469,41 @@
         </y-td>
         <y-th style="width: 100px">작성일변경</y-th>
         <y-td><el-button size="small" style="margin-left: 6px;" :type="taxIssue.writeDateToToday ? 'primary' : 'default'" @click="setTaxIssueWriteDateToday">오늘날짜</el-button>
-            <el-button size="small" style="margin-left: 4px;" :disabled="!taxIssue.writeDateToToday" @click="restoreTaxIssueWriteDates">청구일자</el-button>
+            <el-button size="small" style="margin-left: 4px;" :type="!taxIssue.writeDateToToday ? 'primary' : 'default'" @click="restoreTaxIssueWriteDates">청구일자</el-button>
             </y-td>
       </y-tr>
     </y-table>
     <!-- <el-table :data="taxIssue.items" border width="100%" :expand-row-keys="expandedRowKeys" :row-key="row => row.billSeq"> -->
-    <el-table :data="taxIssue.items" border width="100%">
-      <!-- <el-table-column type="expand">
-        <template #default="props">
-          <div style="padding: 10px 50px;">
-            <y-table style="max-width: 600px;">
-              <y-tr>
-                <y-th style="width: 100px">품목명</y-th>
-                <y-th style="width: 100px">공급가</y-th>
-                <y-th style="width: 100px">부가세</y-th>
-              </y-tr>
-              <y-tr v-for="(dtl, index) in props.row.taxIssueDtlList" :key="index">
-                <y-td><el-input v-model="dtl.itemName" /></y-td>
-                <y-td><el-input v-model="dtl.supplyCost" /></y-td>
-                <y-td><el-input v-model="dtl.tax" /></y-td>
-              </y-tr>
-            </y-table>
+    <el-table class="tax-issue-table" ref="taxIssueTableRef" :data="taxIssue.items" border width="100%" :expand-row-keys="expandedRowKeys" :row-key="row => row.billSeq" @selection-change="changeTaxIssueSelection" @expand-change="changeTaxIssueExpand">
+      <el-table-column type="selection" width="40" align="center" />
+      <el-table-column type="expand" width="40" align="center">
+        <template #default="scope">
+          <div style="padding: 6px 10px;">
+            <div class="tax-issue-dtl-wrap">
+              <div class="tax-issue-dtl-inner">
+                <y-table class="tax-issue-dtl-table">
+                  <y-tr>
+                    <y-th style="width: 120px">품목명</y-th>
+                    <y-th style="width: 50px">수량</y-th>
+                    <y-th style="width: 90px">단가</y-th>
+                    <y-th style="width: 90px">공급가</y-th>
+                    <y-th style="width: 90px">부가세</y-th>
+                    <y-th style="width: 160px">품목비고</y-th>
+                  </y-tr>
+                  <y-tr v-for="(dtl, index) in (scope.row.taxIssueDtlList || [])" :key="index">
+                    <y-td><el-input v-model="dtl.itemName" /></y-td>
+                    <y-td><el-input v-model="dtl.qty" /></y-td>
+                    <y-td><el-input v-model="dtl.unitCost" /></y-td>
+                    <y-td><el-input v-model="dtl.supplyCost" /></y-td>
+                    <y-td><el-input v-model="dtl.tax" /></y-td>
+                    <y-td><el-input v-model="dtl.remark" /></y-td>
+                  </y-tr>
+                </y-table>
+              </div>
+            </div>
           </div>
         </template>
-      </el-table-column> -->
-      <!-- <el-table-column type="selection" width="40" align="center" /> -->
+      </el-table-column>
       <el-table-column prop="billSeq" label="매출번호" align="right" width="70" />
       <!-- <el-table-column label="문서번호" align="center" width="150">
         <template #default="scope">
@@ -517,16 +527,16 @@
           <el-input v-model="scope.row.custBizNo" />
         </template>
       </el-table-column>
+      <el-table-column label="종사업장 식별번호" align="center" width="150">
+        <template #default="scope">
+          <el-input v-model="scope.row.custTaxRegId" maxlength="4" @input="val => (scope.row.custTaxRegId = normalizeTaxRegId(val))" />
+        </template>
+      </el-table-column>
       <el-table-column label="상호" align="center" width="150">
         <template #default="scope">
           <el-input v-model="scope.row.custCompName" />
         </template>
       </el-table-column>
-      <!-- <el-table-column label="종사업장 식별번호" align="center" width="150">
-        <template #default="scope">
-          <el-input v-model="scope.row.custTaxRgeId" />
-        </template>
-      </el-table-column> -->
       <el-table-column label="대표자" align="center" width="120">
         <template #default="scope">
           <el-input v-model="scope.row.custCeoName" />
@@ -564,9 +574,18 @@
           </el-select>
         </template>
       </el-table-column>
-      <el-table-column label="품목명" align="center" width="120">
+      <el-table-column label="품목명" align="left" width="160">
         <template #default="scope">
-          <el-input v-model="scope.row.summary" />
+          <div style="display: flex; align-items: center; gap: 6px;" :style="{ justifyContent: canShowTaxIssueItemName(scope.row) ? 'flex-start' : 'center' }">
+            <span v-if="canShowTaxIssueItemName(scope.row)" style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              {{ scope.row.taxItemName || scope.row.summary }}
+            </span>
+            <el-button size="small" type="primary" @click="() => toggleTaxIssueRowExpand(scope.row)">
+              <el-icon :class="['tax-issue-item-expand', isTaxIssueRowExpanded(scope.row) ? 'is-expanded' : '']" style="font-size: 16px;">
+                <ArrowDown />
+              </el-icon>
+            </el-button>
+          </div>
         </template>
       </el-table-column>
       <el-table-column label="공급가액 합계" align="center" width="120">
@@ -582,6 +601,11 @@
       <el-table-column label="합계금액" align="center" width="120">
         <template #default="scope">
           <el-input v-model="scope.row.totalAmount" />
+        </template>
+      </el-table-column>
+      <el-table-column label="계산서 비고" align="center" width="200">
+        <template #default="scope">
+          <el-input v-model="scope.row.remark1" />
         </template>
       </el-table-column>
       <el-table-column label="공급받는자 구분" align="center" width="120">
@@ -720,7 +744,9 @@
              <y-table style="width: 100%">
                 <y-tr>
                     <y-th style="width: 80px;">등록번호</y-th>
-                    <y-td colspan="3"><el-input v-model="taxIssueSingle.items[0].custBizNo" /></y-td>
+                    <y-td><el-input v-model="taxIssueSingle.items[0].custBizNo" /></y-td>
+                    <y-th style="width: 120px;">종사업장</y-th>
+                    <y-td><el-input v-model="taxIssueSingle.items[0].custTaxRegId" maxlength="4" @input="val => (taxIssueSingle.items[0].custTaxRegId = normalizeTaxRegId(val))" /></y-td>
                 </y-tr>
                 <y-tr>
                     <y-th>상호</y-th>
@@ -771,8 +797,19 @@
 
       <!-- Detail Items -->
       <div style="margin-top: 10px;">
+          <div style="display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 6px;">
+              <el-button size="small" type="primary" @click="clickTaxIssueSingleDtlAdd">+추가</el-button>
+              <el-button size="small" type="danger" @click="clickTaxIssueSingleDtlDelete">-삭제</el-button>
+          </div>
           <y-table style="width: 100%">
               <y-tr>
+                <y-th style="width: 40px; text-align: center;">
+                  <el-checkbox
+                    :model-value="taxIssueSingleDtlAllChecked"
+                    :indeterminate="taxIssueSingleDtlIndeterminate"
+                    @change="val => toggleTaxIssueSingleDtlAll(!!val)"
+                  />
+                </y-th>
                 <y-th>일자</y-th>
                 <y-th>품목</y-th>
                 <y-th>규격</y-th>
@@ -782,24 +819,27 @@
                 <y-th>세액</y-th>
                 <y-th>비고</y-th>
               </y-tr>
-              <y-tr>
+              <y-tr v-for="(dtl, index) in (taxIssueSingle.items[0].taxIssueDtlList || [])" :key="index">
+                <y-td style="text-align: center;">
+                  <el-checkbox :model-value="taxIssueSingleDtlSelection.includes(Number(index))" @change="val => toggleTaxIssueSingleDtl(Number(index), !!val)" />
+                </y-td>
                 <y-td style="width: 140px; text-align: center;">
-                  <el-date-picker 
-                    v-model="taxIssueSingle.items[0].purchaseDt" 
-                    type="date" 
-                    placeholder="일자" 
-                    format="MM-DD" 
+                  <el-date-picker
+                    v-model="dtl.purchaseDt"
+                    type="date"
+                    placeholder="일자"
+                    format="MM-DD"
                     value-format="YYYYMMDD"
-                    style="width: 100%" 
+                    style="width: 100%"
                   />
                 </y-td>
-                <y-td><el-input v-model="taxIssueSingle.items[0].summary" /></y-td>
-                <y-td><el-input v-model="taxIssueSingle.items[0].spec" /></y-td>
-                <y-td><el-input v-model="taxIssueSingle.items[0].qty" /></y-td>
-                <y-td><el-input v-model="taxIssueSingle.items[0].unitCost" /></y-td>
-                <y-td><el-input v-model="taxIssueSingle.items[0].supplyCostTotal" /></y-td>
-                <y-td><el-input v-model="taxIssueSingle.items[0].taxTotal" /></y-td>
-                <y-td><el-input v-model="taxIssueSingle.items[0].remark" /></y-td>
+                <y-td><el-input v-model="dtl.itemName" /></y-td>
+                <y-td><el-input v-model="dtl.spec" /></y-td>
+                <y-td><el-input v-model="dtl.qty" /></y-td>
+                <y-td><el-input v-model="dtl.unitCost" /></y-td>
+                <y-td><el-input v-model="dtl.supplyCost" /></y-td>
+                <y-td><el-input v-model="dtl.tax" /></y-td>
+                <y-td><el-input v-model="dtl.remark" /></y-td>
               </y-tr>
           </y-table>
       </div>
@@ -848,6 +888,7 @@ import Extra from '~/models/extra'
 import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 import { ElTable } from 'element-plus'
+import { ArrowDown } from '@element-plus/icons-vue'
 import axios from 'axios'
 import moment from 'moment'
 
@@ -1397,24 +1438,50 @@ const loadTaxInvoiceData = async (seqs: string, targetObject: any, getBillStat: 
     const defaultPurpose = billStat === '10' ? '영수' : '청구';
     const billDate = item.billDate || writeDate;
 
-    let dtlList = [];
-    for(const contract of contractList) {
-      dtlList.push({
-        itemName: contract.bdName,
-        supplyCost: contract.supplyPrice * item.period,
-        tax: contract.vat * item.period,
-      });
+    const period = util.getInt(item.period) || 1
+    const supplyCostTotal = util.getInt(item.supplyPrice)
+    const taxTotal = util.getInt(item.vat)
+    const totalAmount = supplyCostTotal + taxTotal
+
+    const taxDispType = (item as any).taxDispType
+    let dtlList: any[] = []
+    if (taxDispType === '01') {
+      dtlList = [{
+        purchaseDt: billDate,
+        itemName: (item as any).taxItemName,
+        qty: 1,
+        unitCost: '',
+        supplyCost: supplyCostTotal,
+        tax: taxTotal,
+        remark: (item as any).taxItemRemark,
+      }]
+    } else {
+      for (const contract of (Array.isArray(contractList) ? contractList : [])) {
+        const supplyCost = util.getInt(contract.supplyPrice) * period
+        const tax = util.getInt(contract.vat) * period
+        dtlList.push({
+          purchaseDt: billDate,
+          itemName: contract.bdName,
+          qty: 1,
+          unitCost: '',
+          supplyCost,
+          tax,
+          remark: contract.taxRemark,
+        })
+      }
     }
 
     targetObject.items.push({
       billSeq: item.billSeq,
+      taxDispType,
+      taxItemName: (item as any).taxItemName || '',
       taxType: util.isEmpty(item.taxType) ? defaultTaxType : item.taxType,
       chargeDirection: '정과금',
       writeDate: billDate,
       purposeType: util.isEmpty(item.purposeType) ? defaultPurpose : item.purposeType,
       custType: util.isEmpty(item.custType) ? '사업자' : item.custType,
       custBizNo: useBuildingRecipient ? building.bdBizNo : custCompany.bizNo,
-      custTaxRgeId: '',
+      custTaxRegId: (item as any).custTaxRegId || '',
       custCompName: useBuildingRecipient ? building.bdBizName : custCompany.compName,
       custMgtKey: '',
       custCeoName: useBuildingRecipient ? building.bdCeoName : custCompany.ceoName,
@@ -1428,13 +1495,14 @@ const loadTaxInvoiceData = async (seqs: string, targetObject: any, getBillStat: 
       purchaseDt: billDate,
       spec: '',
       qty: 1,
-      unitCost: item.supplyPrice + item.vat,
+      unitCost: totalAmount,
       remark: '',
       summary: item.summary,
-      supplyCostTotal: item.supplyPrice,
-      taxTotal: item.vat,
+      remark1: (item as any).remark1 || '',
+      supplyCostTotal,
+      taxTotal,
       bdName: item.bdName,
-      totalAmount: Number(item.supplyPrice) + Number(item.vat),
+      totalAmount,
       taxIssueDtlList: dtlList,
     });
   }
@@ -1471,7 +1539,12 @@ const popTax = async () => {
     // expandedRowKeys.value = (taxIssue.items as any[]).map((row: any) => row.billSeq);
     taxIssue.writeDateToToday = false;
     taxIssue._writeDateOriginals = {};
+    taxIssueSelection.value = []
+    expandedRowKeys.value = []
     taxIssue.visible = true;
+    setTimeout(() => {
+      taxIssueTableRef.value?.clearSelection()
+    }, 0)
   }
 }
 
@@ -1488,6 +1561,7 @@ const popTaxSingle = async () => {
 
   const success = await loadTaxInvoiceData(seqs, taxIssueSingle, getBillStat);
   if (success) {
+    taxIssueSingleDtlSelection.value = []
     taxIssueSingle.visible = true;
   }
 }
@@ -1590,7 +1664,7 @@ const taxIssue = reactive({
   smsSendFlag: '02',
   custType: '사업자',
   custBizNo: '',  //custBizNo
-  custTaxRgeId: '',
+  custTaxRegId: '',
   custCompName: '', //custCompName
   custMgtKey: '',
   custCeoName: '',  //custCeoName
@@ -1678,57 +1752,163 @@ const taxIssueSingle = reactive({
   ],
 })
 
+const taxIssueSingleDtlSelection = ref<number[]>([])
+const taxIssueSingleDtlList = computed(() => {
+  const row = (taxIssueSingle.items as any[])?.[0]
+  const list = row?.taxIssueDtlList
+  return Array.isArray(list) ? list : []
+})
+const taxIssueSingleDtlAllChecked = computed(() => {
+  const total = taxIssueSingleDtlList.value.length
+  return total > 0 && taxIssueSingleDtlSelection.value.length === total
+})
+const taxIssueSingleDtlIndeterminate = computed(() => {
+  const total = taxIssueSingleDtlList.value.length
+  const selected = taxIssueSingleDtlSelection.value.length
+  return selected > 0 && selected < total
+})
+
+const toggleTaxIssueSingleDtlAll = (checked: boolean) => {
+  if (!checked) {
+    taxIssueSingleDtlSelection.value = []
+    return
+  }
+  taxIssueSingleDtlSelection.value = taxIssueSingleDtlList.value.map((_, index) => index)
+}
+
+const toggleTaxIssueSingleDtl = (index: number, checked: boolean) => {
+  const set = new Set(taxIssueSingleDtlSelection.value)
+  if (checked) {
+    set.add(index)
+  } else {
+    set.delete(index)
+  }
+  taxIssueSingleDtlSelection.value = Array.from(set).sort((a, b) => a - b)
+}
+
+const clickTaxIssueSingleDtlAdd = () => {
+  const row = (taxIssueSingle.items as any[])?.[0]
+  if (!row) {
+    return
+  }
+  if (!Array.isArray(row.taxIssueDtlList)) {
+    row.taxIssueDtlList = []
+  }
+  const baseDate = row.purchaseDt ?? row.writeDate ?? moment().format('YYYYMMDD')
+  row.taxIssueDtlList.push({
+    purchaseDt: baseDate,
+    itemName: '',
+    spec: '',
+    qty: 1,
+    unitCost: '',
+    supplyCost: '',
+    tax: '',
+    remark: '',
+  })
+}
+
+const clickTaxIssueSingleDtlDelete = () => {
+  const row = (taxIssueSingle.items as any[])?.[0]
+  if (!row || !Array.isArray(row.taxIssueDtlList)) {
+    return
+  }
+  if (taxIssueSingleDtlSelection.value.length === 0) {
+    util.alert('삭제할 품목을 선택하세요.')
+    return
+  }
+  const delSet = new Set(taxIssueSingleDtlSelection.value)
+  row.taxIssueDtlList = row.taxIssueDtlList.filter((_: any, index: number) => !delSet.has(index))
+  taxIssueSingleDtlSelection.value = []
+}
+
 const syncTaxIssueRowDates = (row: any) => {
   row.purchaseDt = row.writeDate
 }
 
 const setTaxIssueWriteDateToday = () => {
-  if (taxIssue.writeDateToToday) return
-
-  const items = taxIssue.items as any[]
-  if (!Array.isArray(items) || items.length === 0) {
-    taxIssue._writeDateOriginals = {}
-    taxIssue.writeDateToToday = true
+  const selected = taxIssueSelection.value
+  if (!Array.isArray(selected) || selected.length === 0) {
+    util.alert('작성일을 변경할 매출을 선택하세요.')
     return
   }
 
-  const originals: Record<number, { writeDate: string; purchaseDt: string }> = {}
-  for (const row of items) {
-    originals[row.billSeq] = {
-      writeDate: row.writeDate,
-      purchaseDt: row.purchaseDt,
+  const originals = (taxIssue._writeDateOriginals || {}) as Record<number, { writeDate: string; purchaseDt: string }>
+  const today = moment().format('YYYYMMDD')
+  for (const row of selected) {
+    const billSeq = row?.billSeq
+    if (billSeq === null || billSeq === undefined) continue
+    if (!originals[billSeq]) {
+      originals[billSeq] = {
+        writeDate: row.writeDate,
+        purchaseDt: row.purchaseDt,
+      }
+    }
+    row.writeDate = today
+    row.purchaseDt = today
+    if (Array.isArray(row.taxIssueDtlList)) {
+      for (const dtl of row.taxIssueDtlList) {
+        dtl.purchaseDt = today
+      }
     }
   }
   taxIssue._writeDateOriginals = originals
-
-  const today = moment().format('YYYYMMDD')
-  for (const row of items) {
-    row.writeDate = today
-    row.purchaseDt = today
-  }
-  taxIssue.writeDateToToday = true
+  taxIssue.writeDateToToday = Object.keys(originals).length > 0
 }
 
 const restoreTaxIssueWriteDates = () => {
-  if (!taxIssue.writeDateToToday) return
-
-  const items = taxIssue.items as any[]
-  const originals = taxIssue._writeDateOriginals || {}
-  if (Array.isArray(items)) {
-    for (const row of items) {
-      const original = originals[row.billSeq]
-      if (!original) continue
-      row.writeDate = original.writeDate
-      row.purchaseDt = original.purchaseDt
-    }
+  const selected = taxIssueSelection.value
+  if (!Array.isArray(selected) || selected.length === 0) {
+    util.alert('청구일자로 복원할 매출을 선택하세요.')
+    return
   }
-  taxIssue._writeDateOriginals = {}
-  taxIssue.writeDateToToday = false
+
+  const originals = (taxIssue._writeDateOriginals || {}) as Record<number, { writeDate: string; purchaseDt: string }>
+  for (const row of selected) {
+    const billSeq = row?.billSeq
+    if (billSeq === null || billSeq === undefined) continue
+    const original = originals[billSeq]
+    if (!original) continue
+    row.writeDate = original.writeDate
+    row.purchaseDt = original.purchaseDt
+    if (Array.isArray(row.taxIssueDtlList)) {
+      for (const dtl of row.taxIssueDtlList) {
+        dtl.purchaseDt = original.purchaseDt
+      }
+    }
+    delete originals[billSeq]
+  }
+  taxIssue._writeDateOriginals = originals
+  taxIssue.writeDateToToday = Object.keys(originals).length > 0
+}
+
+const taxIssueTableRef = ref<InstanceType<typeof ElTable>>()
+const taxIssueSelection = ref<any[]>([])
+const changeTaxIssueSelection = (val: any) => {
+  taxIssueSelection.value = val
 }
 
 const bulidingRef = ref<InstanceType<typeof ElTable>>()
 const depositSelection = ref<any[]>([])
-// const expandedRowKeys = ref<number[]>([]);
+const expandedRowKeys = ref<any[]>([])
+
+const changeTaxIssueExpand = (_row: any, expandedRows: any[]) => {
+  expandedRowKeys.value = (Array.isArray(expandedRows) ? expandedRows : []).map((r: any) => r?.billSeq)
+}
+
+const isTaxIssueRowExpanded = (row: any) => {
+  return expandedRowKeys.value.includes(row?.billSeq)
+}
+
+const canShowTaxIssueItemName = (row: any) => {
+  if (row?.taxDispType === '02') {
+    return false
+  }
+  return !util.isEmpty(row?.taxItemName || row?.summary)
+}
+
+const toggleTaxIssueRowExpand = (row: any) => {
+  taxIssueTableRef.value?.toggleRowExpansion(row, !isTaxIssueRowExpanded(row))
+}
 
 const toggleDepositSelection = (rows: any) => {
   if (rows) {
@@ -1862,6 +2042,174 @@ async function clickSubmitDeposit() {
  */
 const normalizeBizNo = (value: any) => String(value ?? '').replace(/[^0-9]/g, '')
 
+const TAX_VARCHAR_MAX = {
+  bizNo: 20,
+  taxRegId: 4,
+  mgtKey: 200,
+  compName: 200,
+  ceoName: 200,
+  compAddr: 200,
+  bizType: 200,
+  bizItem: 200,
+  contactName: 200,
+  contactEmail: 200,
+  contactTel: 20,
+  contactHp: 20,
+
+  issueType: 20,
+  taxType: 20,
+  chargeDirection: 20,
+  writeDate: 8,
+  purposeType: 20,
+  smsSendFlag: 20,
+  custType: 20,
+  custBizNo: 20,
+  custTaxRegId: 4,
+  custCompName: 200,
+  custMgtKey: 24,
+  custCeoName: 200,
+  custAddr: 200,
+  custBizType: 200,
+  custBizItem: 200,
+  custContactName: 200,
+  custContactEmail: 200,
+  custContactTel: 20,
+  custContactHp: 20,
+  remark: 200,
+  supplyCostTotal: 20,
+  taxTotal: 20,
+  totalAmount: 20,
+  serialNum: 20,
+  cash: 20,
+  chkBill: 20,
+  note: 20,
+  credit: 20,
+  kwon: 20,
+  ho: 20,
+  purchaseDt: 8,
+  itemName: 200,
+  spec: 200,
+  unitCost: 20,
+  supplyCost: 20,
+  tax: 20,
+} as const
+
+type TaxLengthAction = 'block' | 'truncate'
+type TaxLengthError = { fieldLabel: string; max: number; actual: number }
+
+const applyLengthRule = (obj: any, key: string, max: number, action: TaxLengthAction, fieldLabel: string, errors: TaxLengthError[]) => {
+  if (!obj) return
+  const raw = obj[key]
+  if (raw === null || raw === undefined) return
+  const str = String(raw).trim()
+  if (str.length > max) {
+    if (action === 'truncate') {
+      obj[key] = str.slice(0, max)
+      return
+    }
+    errors.push({ fieldLabel, max, actual: str.length })
+    return
+  }
+  if (typeof raw === 'string') obj[key] = str
+}
+
+const normalizeDigits = (value: any) => String(value ?? '').replace(/[^0-9]/g, '')
+
+const normalizeTaxRegId = (value: any) => normalizeDigits(value).slice(0, TAX_VARCHAR_MAX.custTaxRegId)
+
+const enforceTaxIssuePayloadLimits = (param: any) => {
+  const errors: TaxLengthError[] = []
+  if (!param) return { ok: true as const }
+
+  if (param.bizNo !== undefined) param.bizNo = normalizeBizNo(param.bizNo)
+  if (param.taxRegID !== undefined) param.taxRegID = normalizeDigits(param.taxRegID).slice(0, TAX_VARCHAR_MAX.taxRegId)
+
+  applyLengthRule(param, 'bizNo', TAX_VARCHAR_MAX.bizNo, 'block', '공급자 사업자번호', errors)
+  applyLengthRule(param, 'compName', TAX_VARCHAR_MAX.compName, 'block', '공급자 상호', errors)
+  applyLengthRule(param, 'ceoName', TAX_VARCHAR_MAX.ceoName, 'block', '공급자 대표자', errors)
+  applyLengthRule(param, 'compAddr', TAX_VARCHAR_MAX.compAddr, 'block', '공급자 주소', errors)
+
+  applyLengthRule(param, 'bizType', TAX_VARCHAR_MAX.bizType, 'truncate', '공급자 업태', errors)
+  applyLengthRule(param, 'bizItem', TAX_VARCHAR_MAX.bizItem, 'truncate', '공급자 종목', errors)
+  applyLengthRule(param, 'taxMemName', TAX_VARCHAR_MAX.contactName, 'truncate', '공급자 담당자명', errors)
+  applyLengthRule(param, 'taxMemEmail', TAX_VARCHAR_MAX.contactEmail, 'truncate', '공급자 메일주소', errors)
+  applyLengthRule(param, 'taxMemTel', TAX_VARCHAR_MAX.contactTel, 'truncate', '공급자 연락처', errors)
+  applyLengthRule(param, 'taxMemHp', TAX_VARCHAR_MAX.contactHp, 'truncate', '공급자 휴대폰번호', errors)
+
+  const list = Array.isArray(param.taxIssueList) ? (param.taxIssueList as any[]) : []
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i]
+    const prefix = `#${i + 1}`
+
+    if (item?.custBizNo !== undefined) item.custBizNo = normalizeBizNo(item.custBizNo)
+    if (item?.custTaxRegId !== undefined) item.custTaxRegId = normalizeDigits(item.custTaxRegId).slice(0, TAX_VARCHAR_MAX.custTaxRegId)
+    if (item?.writeDate !== undefined) item.writeDate = normalizeDigits(item.writeDate)
+    if (item?.purchaseDt !== undefined) item.purchaseDt = normalizeDigits(item.purchaseDt)
+
+    applyLengthRule(item, 'issueType', TAX_VARCHAR_MAX.issueType, 'block', `${prefix} 발행형태`, errors)
+    applyLengthRule(item, 'taxType', TAX_VARCHAR_MAX.taxType, 'block', `${prefix} 과세형태`, errors)
+    applyLengthRule(item, 'chargeDirection', TAX_VARCHAR_MAX.chargeDirection, 'truncate', `${prefix} 과금방향`, errors)
+    applyLengthRule(item, 'writeDate', TAX_VARCHAR_MAX.writeDate, 'block', `${prefix} 작성일자`, errors)
+    applyLengthRule(item, 'purposeType', TAX_VARCHAR_MAX.purposeType, 'block', `${prefix} 영수/청구`, errors)
+    applyLengthRule(item, 'smsSendFlag', TAX_VARCHAR_MAX.smsSendFlag, 'truncate', `${prefix} 문자발송여부`, errors)
+
+    applyLengthRule(item, 'custType', TAX_VARCHAR_MAX.custType, 'block', `${prefix} 공급받는자 구분`, errors)
+    applyLengthRule(item, 'custBizNo', TAX_VARCHAR_MAX.custBizNo, 'block', `${prefix} 공급받는자 사업자번호`, errors)
+    applyLengthRule(item, 'custCompName', TAX_VARCHAR_MAX.custCompName, 'block', `${prefix} 공급받는자 상호`, errors)
+    applyLengthRule(item, 'custCeoName', TAX_VARCHAR_MAX.custCeoName, 'block', `${prefix} 공급받는자 대표자`, errors)
+    applyLengthRule(item, 'custAddr', TAX_VARCHAR_MAX.custAddr, 'block', `${prefix} 공급받는자 주소`, errors)
+
+    applyLengthRule(item, 'custBizType', TAX_VARCHAR_MAX.custBizType, 'truncate', `${prefix} 공급받는자 업태`, errors)
+    applyLengthRule(item, 'custBizItem', TAX_VARCHAR_MAX.custBizItem, 'truncate', `${prefix} 공급받는자 종목`, errors)
+    applyLengthRule(item, 'custContactName', TAX_VARCHAR_MAX.custContactName, 'truncate', `${prefix} 공급받는자 담당자명`, errors)
+    applyLengthRule(item, 'custContactEmail', TAX_VARCHAR_MAX.custContactEmail, 'truncate', `${prefix} 공급받는자 메일주소`, errors)
+    applyLengthRule(item, 'custContactTel', TAX_VARCHAR_MAX.custContactTel, 'truncate', `${prefix} 공급받는자 연락처`, errors)
+    applyLengthRule(item, 'custContactHp', TAX_VARCHAR_MAX.custContactHp, 'truncate', `${prefix} 공급받는자 휴대폰번호`, errors)
+
+    applyLengthRule(item, 'supplyCostTotal', TAX_VARCHAR_MAX.supplyCostTotal, 'block', `${prefix} 공급가액 합계`, errors)
+    applyLengthRule(item, 'taxTotal', TAX_VARCHAR_MAX.taxTotal, 'block', `${prefix} 세액 합계`, errors)
+    applyLengthRule(item, 'totalAmount', TAX_VARCHAR_MAX.totalAmount, 'block', `${prefix} 합계금액`, errors)
+
+    applyLengthRule(item, 'mgtKey', TAX_VARCHAR_MAX.mgtKey, 'block', `${prefix} 공급자 문서번호`, errors)
+    applyLengthRule(item, 'custMgtKey', TAX_VARCHAR_MAX.custMgtKey, 'block', `${prefix} 공급받는자 문서번호`, errors)
+    applyLengthRule(item, 'serialNum', TAX_VARCHAR_MAX.serialNum, 'block', `${prefix} 일련번호`, errors)
+
+    applyLengthRule(item, 'cash', TAX_VARCHAR_MAX.cash, 'truncate', `${prefix} 현금`, errors)
+    applyLengthRule(item, 'chkBill', TAX_VARCHAR_MAX.chkBill, 'truncate', `${prefix} 수표`, errors)
+    applyLengthRule(item, 'note', TAX_VARCHAR_MAX.note, 'truncate', `${prefix} 어음`, errors)
+    applyLengthRule(item, 'credit', TAX_VARCHAR_MAX.credit, 'truncate', `${prefix} 외상미수금`, errors)
+    applyLengthRule(item, 'kwon', TAX_VARCHAR_MAX.kwon, 'truncate', `${prefix} 책번호 권`, errors)
+    applyLengthRule(item, 'ho', TAX_VARCHAR_MAX.ho, 'truncate', `${prefix} 책번호 호`, errors)
+
+    applyLengthRule(item, 'remark1', TAX_VARCHAR_MAX.remark, 'truncate', `${prefix} 비고1`, errors)
+    applyLengthRule(item, 'remark2', TAX_VARCHAR_MAX.remark, 'truncate', `${prefix} 비고2`, errors)
+    applyLengthRule(item, 'remark3', TAX_VARCHAR_MAX.remark, 'truncate', `${prefix} 비고3`, errors)
+
+    const dtlList = Array.isArray(item?.taxIssueDtlList) ? (item.taxIssueDtlList as any[]) : []
+    for (let j = 0; j < dtlList.length; j++) {
+      const dtl = dtlList[j]
+      const dtlPrefix = `${prefix} 품목#${j + 1}`
+      if (dtl?.purchaseDt !== undefined) dtl.purchaseDt = normalizeDigits(dtl.purchaseDt)
+
+      applyLengthRule(dtl, 'purchaseDt', TAX_VARCHAR_MAX.purchaseDt, 'block', `${dtlPrefix} 일자`, errors)
+      applyLengthRule(dtl, 'itemName', TAX_VARCHAR_MAX.itemName, 'block', `${dtlPrefix} 품목명`, errors)
+      applyLengthRule(dtl, 'spec', TAX_VARCHAR_MAX.spec, 'truncate', `${dtlPrefix} 규격`, errors)
+      applyLengthRule(dtl, 'unitCost', TAX_VARCHAR_MAX.unitCost, 'block', `${dtlPrefix} 단가`, errors)
+      applyLengthRule(dtl, 'supplyCost', TAX_VARCHAR_MAX.supplyCost, 'block', `${dtlPrefix} 공급가액`, errors)
+      applyLengthRule(dtl, 'tax', TAX_VARCHAR_MAX.tax, 'block', `${dtlPrefix} 세액`, errors)
+      applyLengthRule(dtl, 'remark', TAX_VARCHAR_MAX.remark, 'truncate', `${dtlPrefix} 비고`, errors)
+    }
+  }
+
+  if (errors.length === 0) return { ok: true as const }
+
+  const message = [
+    '입력값이 길이 제한을 초과했습니다.',
+    ...errors.map(e => `- ${e.fieldLabel}: ${e.actual}/${e.max}`),
+  ].join('\n')
+  return { ok: false as const, message }
+}
+
 const isValidBizNo = (value: any) => {
   const bizNo = normalizeBizNo(value)
   if (!/^[0-9]{10}$/.test(bizNo)) return false
@@ -1933,6 +2281,13 @@ const validateTaxInvoiceRecipient = (item: any) => {
   if (util.isEmpty(item?.custAddr)) {
     util.alert('공급받는자 주소를 입력하세요.')
     return false
+  }
+  if (!util.isEmpty(item?.custTaxRegId)) {
+    item.custTaxRegId = normalizeTaxRegId(item.custTaxRegId)
+    if (!/^[0-9]{4}$/.test(String(item.custTaxRegId))) {
+      util.alert('공급받는자 종사업장 식별번호는 4자리 숫자만 입력하세요.')
+      return false
+    }
   }
   // if (util.isEmpty(item?.custBizType)) {
   //   util.alert('공급받는자 업태를 입력하세요.')
@@ -2009,13 +2364,18 @@ async function clickIssueTaxInvoice() {
   param.taxIssueList = (taxIssue.items as any[]).map((x: any) => ({ 
     ...x, 
     issueType: taxIssue.issueType,
-    taxIssueDtlList: [{
-      purchaseDt: x.purchaseDt ?? x.writeDate,
-      itemName: x.summary,
-      supplyCost: x.supplyCostTotal,
-      tax: x.taxTotal
-    }]
+    taxIssueDtlList: (Array.isArray(x.taxIssueDtlList) ? x.taxIssueDtlList : []).map((dtl: any) => ({
+      ...dtl,
+      purchaseDt: dtl?.purchaseDt ?? x.purchaseDt ?? x.writeDate,
+    })),
   }));
+
+  const limitCheck = enforceTaxIssuePayloadLimits(param)
+  if (!limitCheck.ok) {
+    util.alert(limitCheck.message)
+    return
+  }
+
   console.log(param);
 
   if(confirm("세금계산서를 발행하시겠습니까?")) {
@@ -2053,17 +2413,18 @@ async function clickIssueTaxInvoiceSingle() {
   param.taxIssueList = (taxIssueSingle.items as any[]).map((x: any) => ({ 
     ...x, 
     issueType: taxIssueSingle.issueType,
-    taxIssueDtlList: [{
-      purchaseDt: x.purchaseDt,
-      itemName: x.summary,
-      spec: x.spec,
-      qty: x.qty,
-      unitCost: x.unitCost,
-      supplyCost: x.supplyCostTotal,
-      tax: x.taxTotal,
-      remark: x.remark,
-    }]
+    taxIssueDtlList: (Array.isArray(x.taxIssueDtlList) ? x.taxIssueDtlList : []).map((dtl: any) => ({
+      ...dtl,
+      purchaseDt: dtl?.purchaseDt ?? x.purchaseDt ?? x.writeDate,
+    })),
   }));
+
+  const limitCheck = enforceTaxIssuePayloadLimits(param)
+  if (!limitCheck.ok) {
+    util.alert(limitCheck.message)
+    return
+  }
+
   console.log(param);
 
   if(confirm("세금계산서를 발행하시겠습니까?")) {
@@ -2166,3 +2527,28 @@ async function clickDeleteDepositMulti() {
 }
 
 </script>
+
+<style scoped>
+.tax-issue-dtl-wrap {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tax-issue-dtl-inner {
+  /* width: calc(100% - 600px); */
+  width: calc(1000px);
+  min-width: 600px;
+}
+
+.tax-issue-dtl-table {
+  width: 100%;
+}
+
+.tax-issue-item-expand {
+  transition: transform 0.15s ease;
+}
+
+.tax-issue-item-expand.is-expanded {
+  transform: rotate(180deg);
+}
+</style>
