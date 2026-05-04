@@ -133,17 +133,19 @@ const data = reactive({
   title: '',
 })
 
-const isMenuActive = routeName => routeName === route.name
+const isMenuActive = (routeName: string) => routeName === route.name
 
 onMounted(async () => {})
 
 const getMemType = () => store.getters['getUser']?.memType
+const getHeadFlag = () => store.getters['getUser']?.headFlag
+const getSalesFlag = () => store.getters['getUser']?.salesFlag
 
-const showCustomerTabSub = (name: string) => visibleInGroup(getMemType(), 'customer', name)
+const showCustomerTabSub = (name: string) => visibleInGroup(getMemType(), 'customer', name, getHeadFlag(), getSalesFlag())
 
-const showSalesTabSub = (name: string) => visibleInGroup(getMemType(), 'sales', name)
+const showSalesTabSub = (name: string) => visibleInGroup(getMemType(), 'sales', name, getHeadFlag(), getSalesFlag())
 
-const showSafetyTabSub = (name: string) => visibleInGroup(getMemType(), 'safety', name)
+const showSafetyTabSub = (name: string) => visibleInGroup(getMemType(), 'safety', name, getHeadFlag(), getSalesFlag())
 
-const showCompanyTabSub = (name: string) => visibleInGroup(getMemType(), 'company', name)
+const showCompanyTabSub = (name: string) => visibleInGroup(getMemType(), 'company', name, getHeadFlag(), getSalesFlag())
 </script>

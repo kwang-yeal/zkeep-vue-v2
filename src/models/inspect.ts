@@ -66,7 +66,7 @@ export default class Inspect {
     static async find(params: any) {
         const res = await request({
             method: 'GET',
-            url: `/api/v1/building/inspect/schedule/list?${util.objectToQueryString(params)}`,
+            url: `/api/v1/company/inspect/schedule/list?${util.objectToQueryString(params)}`,
         })
 
         return res

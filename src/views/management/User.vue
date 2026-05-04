@@ -539,7 +539,7 @@ const data = reactive({
     { id: '01', name: '일반' },
     { id: '02', name: '계약관리자' },
     { id: '03', name: '행정관리자' },
-    { id: '04', name: '책임자' },
+    { id: '04', name: '사업관리자' },
     { id: '09', name: '대표관리자' },
   ],
   grades: [
@@ -694,6 +694,30 @@ const listMember = async(memStat:string) => {
 async function getItems(reset:boolean) {
   console.log("getItems -> " + reset);
   
+  if (isFetchingItems.value) {
+    return
+  }
+
+  if (reset !== true) {
+    if (data.total > 0 && data.items.length >= data.total) {
+      return
+    }
+
+    const wrapEl = getTableWrapEl()
+    if (wrapEl) {
+      const { scrollTop, scrollHeight, clientHeight } = wrapEl
+      const atBottom = scrollHeight <= Math.ceil(scrollTop + clientHeight)
+      if (atBottom) {
+        if (lastInfiniteTriggerScrollTop.value === scrollTop) {
+          return
+        }
+        lastInfiniteTriggerScrollTop.value = scrollTop
+      }
+    }
+  } else {
+    lastInfiniteTriggerScrollTop.value = null
+  }
+
   if (reset == true) {
     data.page.pageNo = 1
     data.items = []
@@ -705,38 +729,43 @@ async function getItems(reset:boolean) {
     }
   }
 
+  isFetchingItems.value = true
   util.loading(true);
-  let res = await Userlist.memSummary(data.search);
-  if(util.checkResponse(res)) {
-    // console.log(res)
-    data.summary = res.summary;
-    console.log(data.summary)
-  }
-
-  data.search.page = data.page
-  res = await Userlist.list(data.search)
-  if(util.checkResponse(res)) {
-    data.page = res.page;
-    let items = res.memberList;
-    const page = res.page;
-    
-    data.page = page;
-
-    // data.total = data.page.totalCnt
-
-    if(reset === true || data.page.pageNo === 1) {
-      data.items = items;
-    } else {
-      data.items.push(...items)
+  try {
+    let res = await Userlist.memSummary(data.search);
+    if(util.checkResponse(res)) {
+      // console.log(res)
+      data.summary = res.summary;
+      console.log(data.summary)
     }
-    if(page.pageNo === 1 || page.totalCnt > 0) {
-      data.total = page.totalCnt;
-    }
-    
 
-    data.page.pageNo++
+    data.search.page = data.page
+    res = await Userlist.list(data.search)
+    if(util.checkResponse(res)) {
+      data.page = res.page;
+      let items = res.memberList;
+      const page = res.page;
+      
+      data.page = page;
+
+      // data.total = data.page.totalCnt
+
+      if(reset === true || data.page.pageNo === 1) {
+        data.items = items;
+      } else {
+        data.items.push(...items)
+      }
+      if(page.pageNo === 1 || page.totalCnt > 0) {
+        data.total = page.totalCnt;
+      }
+      
+
+      data.page.pageNo++
+    }
+  } finally {
+    util.loading(false);
+    isFetchingItems.value = false
   }
-  util.loading(false);
   
 }
 
@@ -793,7 +822,8 @@ const delMemCert = async(certSeq:number) => {
 //스크래핑 진행상황 모니터링용
 const MAX_LOG_LINES = 10; //로그 출력 줄 수
 //TODO 제미나이 말 들어야함. startSSEConnection 구현 필요
-let eventSource: EventSource;
+// let eventSource: EventSource;
+let eventSource: WebSocket | null = null;
 
 // 로그 메시지를 추가하는 함수
 
@@ -808,6 +838,7 @@ const addLogMessage = (message: string) => {
 const closeEventSource = () => {
   if (eventSource) {
     eventSource.close();
+    eventSource = null;
   }
   data.showScrapCancelBtn = true;
   util.loading(false);
@@ -817,27 +848,6 @@ const closeEventSource = () => {
  * 파워체크 연동 및 계정 등록
  */
 const startPowerCheck = async () => {
-  // eventSource = new EventSource(import.meta.env.VITE_API_URL + '/api/v1/scrap/status');
-  
-  // const res = await Company.listCompKepco();
-  // console.log(res);
-  // data.kepcoList = res.kepcoList;
-  // for(let kepco of data.kepcoList) {
-  //   kepco.buildingList = util.sortByMatchingKey(util.clone(data.buildingList), "bdName", kepco.bdName);
-  //   if(kepco.buildingList.length > 30) {
-  //     kepco.buildingList.length = 30;
-  //   }
-  //   kepco.selBdSeq = kepco.buildingList[0].bdSeq;
-  //   kepco.buildingList = [{ bdSeq: 0, bdName: '선택' }, ...kepco.buildingList];
-    
-    
-  // }
-  // console.log(data.kepcoList);
-  // showKepcoList();
-
-  // return;
-
-
   const userId = data.item.powerCheckId;
   const userPwd = data.item.powerCheckPwd;
   const memSeq = data.item.memSeq;
@@ -850,51 +860,68 @@ const startPowerCheck = async () => {
     return;
   }
   util.confirm("파워체크 연동을 하시겠습니까?", async function() {
-    // 이벤트 소스 생성 및 연결
-    eventSource = new EventSource(import.meta.env.VITE_API_URL + '/api/v1/scrap/status', { withCredentials: true });
-    console.log("## eventSource::");
-    console.log(eventSource);
+    // WebSocket 연결
+    let wsUrl = import.meta.env.VITE_API_URL || location.origin;
+    // http -> ws, https -> wss 변환
+    if (wsUrl.startsWith('http')) {
+      wsUrl = wsUrl.replace(/^http/, 'ws');
+    } else {
+      // 프로토콜이 없는 경우 (상대 경로 등)
+      wsUrl = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + wsUrl;
+    }
     
-    // 이벤트 모니터링
-    eventSource.addEventListener('status', (e) => {
-      console.log(e);
-      console.log("e.data::" + e.data);
-      console.log(JSON.parse(e.data));
-      const data = JSON.parse(e.data);
-      addLogMessage(data.msg);
-    });
+    // 끝에 슬래시 제거 후 /ws/scrap 추가
+    // 고유 세션 ID 생성 (WebSocket과 API 간 세션 매칭용)
+    const sid = 'ws_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    wsUrl = wsUrl.replace(/\/$/, '') + '/ws/scrap?sid=' + sid;
 
-    eventSource.addEventListener('err', (e) => {
-      closeEventSource();
-      console.log("에러로 EventSource 종료");
-      console.log(e.data);
-      const data = JSON.parse(e.data);
-      util.alert("오류가 발생하였습니다. " + data.msg);
+    console.log("Connecting to WebSocket:", wsUrl);
+    eventSource = new WebSocket(wsUrl);
+    
+    eventSource.onopen = async () => {
+      console.log("WebSocket Connected");
+      data.logMessages = [];
+      util.loading(true);
+      data.visibleStatus = true;
+      data.showScrapCancelBtn = false;
       
-    });
-    eventSource.addEventListener('done', (e) => {
-      closeEventSource();
-      console.log("EventSource 종료");
-      console.log(e.data);
-      const item = JSON.parse(e.data);
-      data.kepcoList = item.data;
-      console.log(data.kepcoList);
-      util.alert("연동이 완료되었습니다.");
-      showKepcoList();
-      //건물 매핑 화면
-      
-      
-    });
+      // 연결 성공 후 스크래핑 요청
+      // sid를 포함하여 요청
+      await model.scrapPowerCheckWebSocket({userId, userPwd, memSeq, sid});
+    };
+
+    eventSource.onmessage = (e: MessageEvent) => {
+      console.log("WebSocket Message:", e.data);
+      try {
+        const response = JSON.parse(e.data);
+        const type = response.type;
+        const result = response.data;
+
+        if (type === 'status') {
+          addLogMessage(result.msg);
+        } else if (type === 'err') {
+          closeEventSource();
+          util.alert("오류가 발생하였습니다. " + result.msg);
+        } else if (type === 'done') {
+          closeEventSource();
+          data.kepcoList = result.data;
+          util.alert("연동이 완료되었습니다.");
+          showKepcoList();
+        }
+      } catch (err) {
+        console.error("JSON Parse Error:", err);
+      }
+    };
 
     eventSource.onerror = (error) => {
-      console.error("EventSource 연결 오류:", error);
+      console.error("WebSocket Error:", error);
       closeEventSource();
+      util.alert("서버 연결 중 오류가 발생했습니다.");
     };
-    data.logMessages = [];
-    util.loading(true);
-    data.visibleStatus = true;
-    data.showScrapCancelBtn = false;
-    await model.scrapPowerCheck({userId, userPwd, memSeq});
+
+    eventSource.onclose = () => {
+      console.log("WebSocket Closed");
+    };
   });
 }
 
@@ -1109,6 +1136,12 @@ function clickCancel() {
 }
 
 const listRef = ref<InstanceType<typeof ElTable>>()
+const isFetchingItems = ref(false)
+const lastInfiniteTriggerScrollTop = ref<number | null>(null)
+const getTableWrapEl = (): HTMLElement | null => {
+  const el = (listRef.value as any)?.$el as HTMLElement | undefined
+  return (el?.querySelector?.('.el-scrollbar__wrap') as HTMLElement | null) ?? null
+}
 const listSelection = ref([])
 const toggleListSelection = rows => {
   if (rows) {

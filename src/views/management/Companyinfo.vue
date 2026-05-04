@@ -71,16 +71,16 @@
           <el-input v-model="data.item.taxMemHp" />
         </y-td>
       </y-tr>
-      <y-tr v-if="data.session.memId === 'myster'">
+      <y-tr>
         <y-th>팝빌 연동 <br/> (세금계산서 발행)</y-th>
         <y-td colspan="3">
-          <span v-if="util.isEmpty(data.item.popbillFlag)">
+          <span v-if="util.isEmpty(data.item.popbillFlag) || data.item.popbillFlag == '02'">
             <el-button size="small" type="primary" @click="checkPopbill">팝빌 연동 확인</el-button>
             &nbsp;<span style="color: red;">사업자번호 기반으로 팝빌 연동 여부를 확인합니다.</span>
           </span>
           <span v-if="data.item.popbillFlag == '01'" style="color: blue;">연동중</span>
-          <span v-if="data.item.popbillFlag == '02'">
-            <y-table style="width: 100%">
+          <div v-if="util.isEmpty(data.item.popbillFlag) || data.item.popbillFlag == '02'">
+            <!-- <y-table style="width: 100%">
               <y-tr>
                 <y-th style="width: 100px;background-color: white;">아이디</y-th>
                 <y-td>
@@ -91,10 +91,17 @@
                 <y-td><el-input v-model="data.popbillAcnt.userPwd" />
                 </y-td>
               </y-tr>
-            </y-table>
-            <span style="color: red;">팝빌 계정 생성용으로만 사용됩니다. 이미 계정이 있으면 입력하실 필요 없습니다.</span>
+            </y-table> -->
+            <!-- <span style="color: red;">팝빌 계정 생성용으로만 사용됩니다. 이미 계정이 있으면 입력하실 필요 없습니다.</span> -->
             <br/><el-button size="small" type="primary" @click="clickPopbill">팝빌 연동하기</el-button>
-          </span>
+            <ol>
+            <li>연동 절차: 로그인 후 [인증센터] → [공동인증서 등록] → 인증서 선택 및 비밀번호 입력 → 등록 완료 순서로 진행하면 됩니다. </li>
+            <li>연동회원 링크아이디(LinkID) 칸에 <span style="color: blue;font-weight: bold;">MYSTER</span> 를 입력해주세요.</li>
+            <li>반드시 전자세금용 공동인증서를 사용해야 하며, 범용·개인용 인증서는 등록되지 않습니다.</li>  
+            <li style="color: red;">공동인증서 등록 후 팝빌 연동 확인 버튼을 다시 클릭해주세요.</li>  
+            </ol>
+            
+          </div>
         </y-td>
       </y-tr>
   </y-table>
@@ -205,9 +212,15 @@
 
     <h2 class="tab-title">회계프로그램 정보</h2>
     <y-table style="width: 100%">
+      <colgroup>
+        <col width="15%"/>
+        <col width="35%"/>
+        <col width="15%"/>
+        <col width="35%"/>
+      </colgroup>
       <y-tr>
-        <y-th style="width: 120px">회계프로그램 종류</y-th>
-        <y-td>
+        <y-th>회계프로그램 종류</y-th>
+        <y-td colspan="3">
           <el-select v-model="data.item.erpType" placeholder="프로그램종류" style="width:200px;">
             <el-option
               v-for="item in data.erps"
@@ -219,21 +232,13 @@
         </y-td>
       </y-tr>
       <y-tr>
-        <y-th style="width: 120px">매출계정코드</y-th>
+        <y-th>매출계정코드</y-th>
         <y-td>
           <el-input v-model="data.item.billAccntCd" />
         </y-td>
-      </y-tr>
-      <y-tr>
-        <y-th style="width: 120px">상주대행 매출계정코드</y-th>
+        <y-th>상주대행 매출계정코드</y-th>
         <y-td>
           <el-input v-model="data.item.billAccntCd2" />
-        </y-td>
-      </y-tr>
-      <y-tr>
-        <y-th>적요명</y-th>
-        <y-td>
-          <el-input v-model="data.item.billRemark" maxlength="1000" />
         </y-td>
       </y-tr>
       <y-tr>
@@ -241,8 +246,6 @@
         <y-td>
           <el-input v-model="data.item.remarkCd" />
         </y-td>
-      </y-tr>
-      <y-tr>
         <y-th>부서코드</y-th>
         <y-td>
           <el-input v-model="data.item.deptCd" />
@@ -252,6 +255,18 @@
         <y-th>프로젝트코드</y-th>
         <y-td>
           <el-input v-model="data.item.prjCd" />
+        </y-td>
+        <y-th>적요명</y-th>
+        <y-td>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <el-checkbox
+              v-model="data.item.billRemarkYm"
+              true-label="01"
+              false-label="02"
+              label="매출년월 포함"
+            />
+            <el-input v-model="data.item.billRemark" maxlength="1000" />
+          </div>
         </y-td>
       </y-tr>
     </y-table>
@@ -566,7 +581,7 @@ const { width, height } = size();
 const store = useStore();
 const route = useRoute();
 
-const canWrite = computed(() => canShowWriteControls(store.getters['getUser']?.memType || '', String(route.name || '')))
+const canWrite = computed(() => canShowWriteControls(store.getters['getUser']?.memType || '', String(route.name || ''), store.getters['getUser']?.headFlag || '', store.getters['getUser']?.salesFlag || ''))
 
 const headers = {
   Authorization: "Bearer " + store.state.token,
@@ -588,6 +603,7 @@ const item = {
   taxMemTel: "",
   taxMemHp: "",
   cmsType: '',
+  billRemarkYm: "02",
   regDtm: "",
 };
 
@@ -660,6 +676,9 @@ async function getItems() {
   data.item = res.company;
   if(util.isEmpty(data.item.cmsType)) {
     data.item.cmsType = "";
+  }
+  if(util.isEmpty(data.item.billRemarkYm)) {
+    data.item.billRemarkYm = "02";
   }
   console.log(data.item);
   if(!util.isEmpty(res.popbillAcnt)) {
@@ -752,15 +771,23 @@ async function checkPopbill() {
   if(result.code == 1) {
     util.alert('팝빌 연동 상태입니다.');
     data.item.popbillFlag = "01";
+    
+    // 현 사용자 세션(Store)의 Company 객체 업데이트
+    const currentCompany = store.getters['getCompany'];
+    if (currentCompany) {
+      const newCompany = util.clone(currentCompany);
+      newCompany.popbillFlag = "01";
+      store.commit('setCompany', newCompany);
+    }
   } else {
     util.alert(result.msg);
-    if(result.code === 601) {
+    if(result.code === 602) {
       data.item.popbillFlag = "02";
     }
   }
 }
 async function clickPopbill() {
-
+  window.open("https://www.popbill.com/App/SignIn", "_blank");
 }
 
 async function clickSubmit() {
@@ -859,29 +886,53 @@ async function clickDataSubmit() {
   //let filenames = external.files.map(item => item.response.filename)
   // await Extra.external(external.type, filenames)
   
-  const res = await Extra.externalUpload(external);
-  const result = res.result;
-  util.loading(false);
-  if (util.isEmpty(res)) {
-    util.alert("오류가 발생했습니다. 관리자에게 문의하세요.");
-    return;
-  } else if (result.code != 1) {
-    util.alert(result.msg);
-    return;
-  } else {
-    let msg = "저장되었습니다."
-    if(res.successCnt) {
-      msg = `저장되었습니다. 성공 건수: ${res.successCnt}, 실패 건수: ${res.failCnt}`
-    } else if(res.insCnt) {
-      msg = `저장되었습니다. 신규 건수: ${res.insCnt}, 갱신 건수: ${res.updCnt}`
+  // 파일 무결성 검사
+  try {
+    const files = external.files as any;
+    if (files && files.length > 0 && files[0].raw) {
+      await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(true);
+        reader.onerror = () => reject(new Error('FileChanged'));
+        reader.readAsArrayBuffer(files[0].raw.slice(0, 1));
+      });
     }
-    util.alert(
-      msg
-    );
+  } catch (e: any) {
+    if (e.message === 'FileChanged') {
+      util.alert("파일 내용이 변경됐습니다. 다시 선택해주세요.");
+      return;
+    }
   }
 
-  external.visible = false;
-  external.files = [];
+  try {
+    const res: any = await Extra.externalUpload(external);
+    const result = res.result;
+    util.loading(false);
+    if (util.isEmpty(res)) {
+      util.alert("오류가 발생했습니다. 관리자에게 문의하세요.");
+      return;
+    } else if (result.code != 1) {
+      util.alert(result.msg);
+      return;
+    } else {
+      let msg = "저장되었습니다."
+      if(res.successCnt) {
+        msg = `저장되었습니다. 성공 건수: ${res.successCnt}, 실패 건수: ${res.failCnt}`
+      } else if(res.insCnt) {
+        msg = `저장되었습니다. 신규 건수: ${res.insCnt}, 갱신 건수: ${res.updCnt}`
+      }
+      util.alert(
+        msg
+      );
+    }
+
+    external.visible = false;
+    external.files = [];
+  } catch (e: any) {
+    util.loading(false);
+    console.error(e);
+    util.alert("오류가 발생했습니다. 관리자에게 문의하세요.");
+  }
 }
 
 //const uploadFile()

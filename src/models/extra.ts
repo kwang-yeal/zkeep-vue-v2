@@ -83,7 +83,8 @@ export default class Extra {
             method: 'POST',
             url,
             data: formData,
-        })
+            skipErrorAlert: true,
+        } as any)
         console.log(res)
         return res
     }

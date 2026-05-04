@@ -43,7 +43,7 @@
         </el-descriptions-item>
       </el-descriptions>
 
-      <el-table :data="data.users" border style="width: 1150px;" :height="height(235)" ref="listRef" @selection-change="changeList">
+      <el-table :data="data.users" border style="width: 1150px;" :height="height(235)" ref="userListRef" @selection-change="changeList">
       <!-- <el-table :data="item.memberList" border style="width: 1150px" :height="height(235)" ref="listRef"> -->
         <el-table-column type="selection" width="40" align="center"/>
         <el-table-column prop="memSeq" label="회원번호" align="left" min-width="80"/>
@@ -110,10 +110,9 @@
   <!-- 조직장 설정화면 -->
   <el-dialog v-model="data.visibleMaster" width="800px">
     <div style="display: flex; justify-content: space-between; gap: 5px; margin-bottom: 10px">
-      <el-input v-model="data.searchMaster.memName" placeholder="회원명" style="width: 300px" @keyup.enter.native="handleEnterKey" />
-      <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
+      <el-input v-model="data.searchMaster.memName" placeholder="회원명" style="width: 300px" @input="debouncedSearch" />
     </div>
-    <el-table  :data="data.masters" border :height="'300px'" ref="listRef" @row-click="changeMasterList" v-infinite="getMasters">
+    <el-table  :data="data.masters" border :height="'300px'" ref="masterListRef" @row-click="changeMasterList" v-infinite="getMasters">
       <el-table-column prop="memId" label="로그인아이디" align="left" />
       <el-table-column prop="memName" label="이름" align="left" width="80" />
       <el-table-column prop="deptName" label="조직명" align="left" width="100" />
@@ -558,7 +557,8 @@ const moveMember = async () => {
     util.alert('대상을 선택하세요.')
     return
   }
-  if (data.item.deptSeq === null || data.item.deptSeq === '') {
+  const deptSeq = data.item.deptSeq
+  if (util.isEmpty(deptSeq)) {
     util.alert('이동시킬 조직을 선택하세요.')
     return
   }
@@ -577,7 +577,7 @@ const moveMember = async () => {
     const param = {
       seqs: internalSeqs.join(','),
       tfMemSeqs: externalSeqs.join(','),
-      deptSeq: data.item.deptSeq,
+      deptSeq,
     }
     console.log(param)
     util.loading(true)
@@ -714,6 +714,32 @@ const setDeptList = (obj: any) => {
 
 
 async function getMasters(reset?: boolean) {
+  if (isFetchingMasters.value) {
+    return
+  }
+
+  if (reset !== true) {
+    if (data.masterTotal > 0 && data.masters.length >= data.masterTotal) {
+      return
+    }
+
+    const wrapEl = getMasterTableWrapEl()
+    if (wrapEl) {
+      const { scrollTop, scrollHeight, clientHeight } = wrapEl
+      const atBottom = scrollHeight <= Math.ceil(scrollTop + clientHeight)
+      if (atBottom) {
+        if (lastMasterInfiniteTriggerScrollTop.value === scrollTop) {
+          return
+        }
+        lastMasterInfiniteTriggerScrollTop.value = scrollTop
+      }
+    }
+  } else {
+    lastMasterInfiniteTriggerScrollTop.value = null
+  }
+
+  isFetchingMasters.value = true
+  try {
   if (reset == true) {
     data.masterpage = 1
     // data.masters = []
@@ -740,6 +766,9 @@ async function getMasters(reset?: boolean) {
     const page = res.page;
     data.masterTotal = page.totalCnt;
     data.masterpage++;
+  }
+  } finally {
+    isFetchingMasters.value = false
   }
 }
 /**
@@ -774,6 +803,7 @@ async function clickUpdate() {
 
 function clickMaster() {
   console.log("@clickMaster");
+  data.searchMaster.memName = ''
   getMasters(true)
   data.visibleMaster = true
 }
@@ -803,6 +833,18 @@ const handleEnterKey = async (event: any) => {
   }
 }
 
+const debounce = (fn: Function, delay: number) => {
+  let timeoutId: ReturnType<typeof setTimeout>
+  return (...args: any[]) => {
+    clearTimeout(timeoutId)
+    timeoutId = setTimeout(() => fn(...args), delay)
+  }
+}
+
+const debouncedSearch = debounce(() => {
+  clickSearch()
+}, 300)
+
 function clickSearch() {
   getMasters(true)
 }
@@ -817,15 +859,22 @@ function clickCancelMaster() {
   data.visibleMaster = false
 }
 
-const listRef = ref<InstanceType<typeof ElTable>>()
+const userListRef = ref<InstanceType<typeof ElTable>>()
+const masterListRef = ref<InstanceType<typeof ElTable>>()
+const isFetchingMasters = ref(false)
+const lastMasterInfiniteTriggerScrollTop = ref<number | null>(null)
+const getMasterTableWrapEl = (): HTMLElement | null => {
+  const el = (masterListRef.value as any)?.$el as HTMLElement | undefined
+  return (el?.querySelector?.('.el-scrollbar__wrap') as HTMLElement | null) ?? null
+}
 const listSelection = ref<any[]>([])
 const toggleListSelection = (rows?: any[]) => {
   if (rows) {
     rows.forEach((row: any) => {
-      listRef.value!.toggleRowSelection(row, undefined)
+      userListRef.value!.toggleRowSelection(row, undefined)
     })
   } else {
-    listRef.value!.clearSelection()
+    userListRef.value!.clearSelection()
   }
 }
 const changeList = (val: any[]) => {

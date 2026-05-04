@@ -36,7 +36,7 @@
     <div class="table-wrapper">
   <h3>검색결과 {{data.total}}건</h3>
   
-  <el-table :show-overflow-tooltip="true"  :data="data.items" border :height="height(337)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems" :infinite-scroll-delay="500">
+  <el-table :show-overflow-tooltip="true"  :data="data.items" border :height="height(337)" @row-click="clickUpdate" ref="mainListRef" @selection-change="changeList" v-infinite="getItems" :infinite-scroll-delay="500">
     <!-- <el-table-column type="selection" width="40" align="center" /> -->
     <el-table-column prop="bdSeq" label="설비번호" align="left" min-width="20" />
     <el-table-column prop="bdName" label="설비명" align="left" min-width="60"/>
@@ -97,7 +97,7 @@
       <el-input v-model="data.searchMember.memName" placeholder="회원명" style="width: 300px" @keyup.enter.native="clickSearch" />
       <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
     </div>
-    <el-table  :data="data.memberList" border :height="'300px'" ref="listRef" @row-click="changeInspectMember" v-infinite="listMember">
+    <el-table  :data="data.memberList" border :height="'300px'" ref="memberListRef" @row-click="changeInspectMember" v-infinite="listMember">
       <el-table-column prop="memId" label="로그인아이디" align="left" />
       <el-table-column prop="memName" label="이름" align="left" width="80" />
       <el-table-column prop="compName" label="소속" align="left" width="100" />
@@ -205,6 +205,32 @@ async function initData() {
 }
 
 async function getItems(reset:boolean) {
+  if (isFetchingItems.value) {
+    return
+  }
+
+  if (reset !== true) {
+    if (data.total > 0 && data.items.length >= data.total) {
+      return
+    }
+
+    const wrapEl = getMemberTableWrapEl()
+    if (wrapEl) {
+      const { scrollTop, scrollHeight, clientHeight } = wrapEl
+      const atBottom = scrollHeight <= Math.ceil(scrollTop + clientHeight)
+      if (atBottom) {
+        if (lastInfiniteTriggerScrollTop.value === scrollTop) {
+          return
+        }
+        lastInfiniteTriggerScrollTop.value = scrollTop
+      }
+    }
+  } else {
+    lastInfiniteTriggerScrollTop.value = null
+  }
+
+  isFetchingItems.value = true
+  try {
   if (reset == true) {
     data.page.pageNo = 1
     data.items = []
@@ -232,6 +258,9 @@ async function getItems(reset:boolean) {
       data.total = page.totalCnt;
     }
     data.page.pageNo++;
+  }
+  } finally {
+    isFetchingItems.value = false
   }
 }
 
@@ -326,15 +355,28 @@ function clickCancel() {
   data.visible = false
 }
 
-const listRef = ref<InstanceType<typeof ElTable>>()
+const mainListRef = ref<InstanceType<typeof ElTable>>()
+const memberListRef = ref<InstanceType<typeof ElTable>>()
+const isFetchingItems = ref(false)
+const lastInfiniteTriggerScrollTop = ref<number | null>(null)
+const isFetchingMembers = ref(false)
+const lastMemberInfiniteTriggerScrollTop = ref<number | null>(null)
+const getMainTableWrapEl = (): HTMLElement | null => {
+  const el = (mainListRef.value as any)?.$el as HTMLElement | undefined
+  return (el?.querySelector?.('.el-scrollbar__wrap') as HTMLElement | null) ?? null
+}
+const getMemberTableWrapEl = (): HTMLElement | null => {
+  const el = (memberListRef.value as any)?.$el as HTMLElement | undefined
+  return (el?.querySelector?.('.el-scrollbar__wrap') as HTMLElement | null) ?? null
+}
 const listSelection = ref([])
 const toggleListSelection = (rows) => {
   if (rows) {
     rows.forEach((row) => {
-      listRef.value!.toggleRowSelection(row, undefined)
+      mainListRef.value!.toggleRowSelection(row, undefined)
     })
   } else {
-    listRef.value!.clearSelection()
+    mainListRef.value!.clearSelection()
   }
 }
 const changeList = (val) => {
@@ -364,6 +406,28 @@ function clickDeleteMulti() {
 
 //점검자 회원 검색
 async function listMember(reset:boolean) {
+  if (isFetchingMembers.value) {
+    return
+  }
+
+  if (reset !== true) {
+    const wrapEl = getMainTableWrapEl()
+    if (wrapEl) {
+      const { scrollTop, scrollHeight, clientHeight } = wrapEl
+      const atBottom = scrollHeight <= Math.ceil(scrollTop + clientHeight)
+      if (atBottom) {
+        if (lastMemberInfiniteTriggerScrollTop.value === scrollTop) {
+          return
+        }
+        lastMemberInfiniteTriggerScrollTop.value = scrollTop
+      }
+    }
+  } else {
+    lastMemberInfiniteTriggerScrollTop.value = null
+  }
+
+  isFetchingMembers.value = true
+  try {
   console.log(data.searchMember);
   if (reset == true) {
     data.searchMember.page.pageNo = 1;
@@ -388,6 +452,9 @@ async function listMember(reset:boolean) {
     const page = res.page;
     // data.searchMember.totalCnt = page.totalCnt;
     data.searchMember.page.pageNo++;
+  }
+  } finally {
+    isFetchingMembers.value = false
   }
 }
 

@@ -84,13 +84,13 @@
       <el-button size="small" type="primary" @click="reqCmsWithdraw">출금요청</el-button>
     </div>
   </div>
-  [CMS 진행 순서]<br/>
+  <div style="font-weight: bold;">[CMS 진행 순서] 출금요청~수금완료 처리는 모두 금융결제원 영업일에 실행됩니다.</div>
   <ul>
-    <li>1. 매출실행 메뉴에서 cms 매출실행 (매출실행 상태)</li>
-    <li>2. 현 메뉴에서 출금요청 (출금요청대기 상태)</li>
-    <li>3. 매일밤 자정에 대기중인 건들 일괄 출금요청 처리 (출금요청중 상태)</li>
-    <li>4. 출금요청 다음날 고객 계좌에서 출금 (출금완료 상태)</li>
-    <li>5. 이체기일 후 오전에 본계좌로 입금 (수금완료 상태)</li>
+    <li>1. <span style="font-weight: bold;">매출실행</span>: 매출실행 메뉴에서 cms 매출실행을 한 상태</li>
+    <li>2. <span style="font-weight: bold;">출금요청대기</span>: 현 메뉴에서 출금요청을 한 상태</li>
+    <li>3. <span style="font-weight: bold;">출금요청중</span>: 매일밤 자정에 대기중인 건들 일괄 출금요청 처리</li>
+    <li>4. <span style="font-weight: bold;">출금완료</span>: 출금요청 다음날 고객 계좌에서 출금</li>
+    <li>5. <span style="font-weight: bold;">수금완료</span>: 출금요청일로부터 이체기일 후 오전에 본계좌로 입금</li>
   </ul>
   <br/>
   <div class="wrapper">
@@ -98,7 +98,8 @@
       <h3>검색결과 {{data.total}}건</h3>
   <!-- 메인 리스트 테이블 영역 -->
   <el-table :data="data.items" border :height="height(300)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems">
-    <el-table-column type="selection" width="40" align="center" />
+    <el-table-column type="selection" width="40" align="center" :selectable="selectableRow" />
+    <el-table-column prop="billSeq" width="80" align="right" label="매출번호" />
     <el-table-column prop="contract.compCntrNo" width="80" align="right" label="업체관리코드" />
     <el-table-column prop="billTargetName" label="청구단위" align="center" width="80" />
     <el-table-column label="청구대상 월" align="center" width="120">
@@ -120,7 +121,9 @@
         {{ scope.row.bdName }}
       </template>
     </el-table-column>
-    <el-table-column prop="billTypeName" label="청구방법" align="center" width="80" />
+    <el-table-column prop="cmsStatName" label="CMS상태" align="center" width="90" />
+    <el-table-column prop="wdReqDate" label="출금요청일" align="center" width="80" :formatter="util.tableDate" />
+    <el-table-column prop="wdDoneDate" label="출금일" align="center" width="80" :formatter="util.tableDate" />
     <el-table-column prop="billDate" label="납부기한" align="center" width="80" :formatter="util.tableDate" />
     <el-table-column label="공급가" align="right" width="80">
       <template #default="scope"> {{ util.money(scope.row.supplyPrice) }} 원 </template>
@@ -172,21 +175,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted } from 'vue'
-import router from '~/router'
-import { util, size, request } from '~/global'
-import { User, Customer, Building, Billinglist, Company, Billing } from '~/models'
+import { ref, reactive, onMounted } from 'vue'
+import { util, size } from '~/global'
+import { User, Billinglist, Billing } from '~/models'
 import Extra from '~/models/extra'
 import { useStore } from 'vuex'
-import { useRoute } from 'vue-router'
 import { ElTable } from 'element-plus'
-import axios from 'axios'
-import moment from 'moment'
 
 const { width, height } = size()
 
 const store = useStore()
-const route = useRoute()
 
 const headers = {
   Authorization: 'Bearer ' + store.state.token,
@@ -221,7 +219,7 @@ const data = reactive({
   },
   id: 0,
   mode: 'normal',
-  items: [],
+  items: [] as any[],
   total: 0,
   page: {
     pageNo: 1,
@@ -247,12 +245,13 @@ const data = reactive({
       salesMemName: '',
       compCntrNo: '',
     },
+    cmsStat: '',
     billStat: '',
-    seqs: null,
+    seqs: '',
     page: {},
   },
-  buildings: [],
-  allbuildings: [],
+  buildings: [] as any[],
+  allbuildings: [] as any[],
   billStats: [
     {id: '', name: ' 선 택 '},
     {id: '01', name: '미수'},
@@ -282,19 +281,17 @@ const data = reactive({
     {id: 'check_mem_name', name: '점검자명'},
   ],
   upload: `${import.meta.env.VITE_REPORT_URL}/api/upload/index`,
-  files: []
+  files: [] as any[]
 })
 
 const setting = reactive({
   giroMsg: '',
 })
 
-const handleEnterKey = async (event) => {
-  if(event.target) {
-    // console.log("## blue 후 검색");
-    event.target.blur();
-    await clickSearch();
-  }
+const handleEnterKey = async (event: KeyboardEvent) => {
+  const target = event.target as HTMLElement | null
+  target?.blur?.()
+  await clickSearch()
 }
 
 async function clickSearch() {
@@ -305,18 +302,43 @@ async function clickSearch() {
 async function initData() {
 }
 
-
 /**
  * 지로 청구 목록 불러오기
  */
-async function getItems(reset) {
+async function getItems(reset?: boolean) {
+  if (isFetchingItems.value) {
+    return
+  }
+
+  if (reset !== true) {
+    if (data.total > 0 && data.items.length >= data.total) {
+      return
+    }
+
+    const wrapEl = getTableWrapEl()
+    if (wrapEl) {
+      const { scrollTop, scrollHeight, clientHeight } = wrapEl
+      const atBottom = scrollHeight <= Math.ceil(scrollTop + clientHeight)
+      if (atBottom) {
+        if (lastInfiniteTriggerScrollTop.value === scrollTop) {
+          return
+        }
+        lastInfiniteTriggerScrollTop.value = scrollTop
+      }
+    }
+  } else {
+    lastInfiniteTriggerScrollTop.value = null
+  }
+
+  isFetchingItems.value = true
+  try {
   if (reset == true) {
     data.page.pageNo = 1
     data.items = []
   }
   // console.log("@@ getItems")
   data.search.page = data.page
-  const res = await model.find(data.search)
+  const res: any = await model.find(data.search)
   console.log(res)
   if(util.checkResponse(res)) {
     // console.log("성공")
@@ -324,14 +346,17 @@ async function getItems(reset) {
     // data.total = page.totalCnt
     data.page = page
     if(reset === true || page.pageNo === 1) {
-      data.items = res.billList;
+      data.items = Array.isArray(res.billList) ? res.billList : []
     } else {
-      data.items.push(...res.billList)
+      data.items.push(...(Array.isArray(res.billList) ? res.billList : []))
     }
     if(page.pageNo === 1 || page.totalCnt > 0) {
       data.total = page.totalCnt;
     }
     data.page.pageNo++;
+  }
+  } finally {
+    isFetchingItems.value = false
   }
 }
 
@@ -340,11 +365,11 @@ function clickInsert() {
   data.visible = true
 }
 
-function clickUpdate(item, index) {
-  console.log(item)
-  data.item = util.clone(item);
-  data.visibleSetting = true;
-  return
+function clickUpdate(item: any, index: number) {
+  // console.log(item)
+  // data.item = util.clone(item);
+  // data.visibleSetting = true;
+  // return
 }
 
 onMounted(async () => {
@@ -365,8 +390,19 @@ function clickCancel() {
 }
 
 const listRef = ref<InstanceType<typeof ElTable>>()
-const listSelection = ref([])
-const toggleListSelection = rows => {
+const isFetchingItems = ref(false)
+const lastInfiniteTriggerScrollTop = ref<number | null>(null)
+const getTableWrapEl = (): HTMLElement | null => {
+  const el = (listRef.value as any)?.$el as HTMLElement | undefined
+  return (el?.querySelector?.('.el-scrollbar__wrap') as HTMLElement | null) ?? null
+}
+const listSelection = ref<any[]>([])
+const selectableRow = (row: any) => {
+  const raw = String(row?.cmsStat ?? '')
+  const cmsStat = raw.length === 1 ? raw.padStart(2, '0') : raw
+  return cmsStat === '00'
+}
+const toggleListSelection = (rows?: any[]) => {
   if (rows) {
     rows.forEach(row => {
       listRef.value!.toggleRowSelection(row, undefined)
@@ -375,7 +411,7 @@ const toggleListSelection = rows => {
     listRef.value!.clearSelection()
   }
 }
-const changeList = val => {
+const changeList = (val: any[]) => {
   listSelection.value = val
 }
 
@@ -390,7 +426,7 @@ function clickDeleteMulti() {
         id: value.id,
       }
 
-      await Billing.remove(item)
+      await (Billing as any).remove(item)
     }
 
     //util.info('삭제되었습니다')
@@ -447,7 +483,7 @@ async function clickSubmit() {
   util.loading(false)
 }
 
-function clickStatusMulti(status) {
+function clickStatusMulti(status: number) {
   let title = ''
   if (status == 2) {
     title = '수금 처리하시겠습니까'
@@ -461,9 +497,9 @@ function clickStatusMulti(status) {
     for (let i = 0; i < listSelection.value.length; i++) {
       let value = listSelection.value[i]
 
-      let res = await Billing.get(value.id)
+      let res = await (Billing as any).get(value.id)
       res.item.status = status
-      await Extra.updateBilling(res.item)
+      await (Extra as any).updateBilling(res.item)
     }
 
     //util.info('삭제되었습니다')
@@ -475,7 +511,7 @@ function clickStatusMulti(status) {
 
 function reqCmsWithdraw() {
   let msg = "검색된 전체 건에 대해 출금요청을 합니다.";
-  let ids = listSelection.value.map(item => item.billSeq)
+  let ids = listSelection.value.map((item: any) => item.billSeq)
   
   console.log(data.search.seqs)
   if(!util.isEmpty(ids)) {
@@ -484,6 +520,7 @@ function reqCmsWithdraw() {
     msg = "선택된 항목들에 대해 출금요청을 합니다."
     data.search.seqs = ids.join(',');
   }
+  msg += "\n출금요청은 자정 이후에 일괄처리됩니다.";
   util.confirm(msg, async function () {
     
   util.loading(true)
@@ -491,6 +528,7 @@ function reqCmsWithdraw() {
   const res = await model.reqWithdraw({seqs: data.search.seqs});
   util.loading(false)
   if(util.checkResponse(res)) {
+    data.search.seqs = '';
     util.alert("출금요청이 예약되었습니다.");
     await getItems(true)
     data.visibleSetting = false
@@ -550,7 +588,7 @@ async function clickSubmitGiro() {
   util.loading(false)
 }
 
-const handleFileSuccess: UploadProps['onSuccess'] = (response, uploadFile) => {
+const handleFileSuccess = (response: any, uploadFile: any) => {
   //imageUrl.value = URL.createObjectURL(uploadFile.raw!)
 
   console.log(response)

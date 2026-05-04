@@ -177,6 +177,18 @@ export default class User {
             data: item
         });
     }
+
+    /**
+     * 파워체크 스크래핑 (WebSocket)
+     */
+    static async scrapPowerCheckWebSocket(item: any) {
+        await request({
+            method: 'POST',
+            url: '/api/v1/scrap/power-check/ws',
+            withCredentials: true,
+            data: item
+        });
+    }
     //id로 검색 (equal)
     static async find(memId:string) {
         const res = await request({
@@ -241,7 +253,19 @@ export default class User {
             params: params
         })
         
-        return res.total
+        return (res as any).total
+    }
+
+    /**
+     * 내 정보 조회
+     * @returns 
+     */
+    static async getMyInfo() {
+        const res = await request({
+            method: 'GET',
+            url: '/api/v1/member/my'
+        })
+        return res as any
     }
 
     /**

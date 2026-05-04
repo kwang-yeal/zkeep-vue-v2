@@ -18,6 +18,26 @@
     </el-descriptions-item>
     <el-descriptions-item>
       <template #label>
+        <div style="text-align: center">점검자명</div>
+      </template>
+      <el-select
+        v-model="data.search.checkMemSeq"
+        placeholder="점검자명"
+        size="small"
+        filterable
+        clearable
+        style="margin-left: 5px; width: 200px"
+      >
+        <el-option
+          v-for="item in data.checkMemberSelectList"
+          :key="item.memSeq"
+          :label="item.memName"
+          :value="item.memSeq"
+        />
+      </el-select>
+    </el-descriptions-item>
+    <el-descriptions-item>
+      <template #label>
         <div style="text-align: center">청구단위</div>
       </template>
       <el-select v-model="data.search.billTarget" placeholder="청구단위" size="small" style="margin-left: 5px; width: 100px">
@@ -28,8 +48,10 @@
       <template #label>
         <div style="text-align: center">청구방법</div>
       </template>
-      <el-checkbox v-model="data.allChecked" label="전체" @click="checkBillType"/> 
-      <el-checkbox v-model="data.searchBillTypes" v-for="item in data.billingtypes" @change="changeBillTypeCheck" :key="item.id" :label="item.name" :value="item.id" size="small" />
+      <el-checkbox v-model="data.allChecked" label="전체" @change="checkBillType"/> 
+      <el-checkbox-group v-model="data.searchBillTypes" @change="changeBillTypeCheck" style="display: inline-block; margin-left: 5px;">
+        <el-checkbox v-for="item in data.billingtypes" :key="item.id" :label="item.name" :value="item.id" size="small" />
+      </el-checkbox-group>
       
       <!-- <el-select v-model="data.search.billType" placeholder="청구방법" size="small" style="margin-left: 5px; width: 100px">
         <el-option v-for="item in data.billingtypes" :key="item.id" :label="item.name" :value="item.id" />
@@ -90,6 +112,7 @@
     <el-table-column prop="custCompany.compName" label="고객명" align="left" />
     <el-table-column prop="billTargetName" label="청구단위" align="center" width="80" />
     <el-table-column prop="billFlag" label="매출실행" align="center" width="80" />
+    <el-table-column prop="taxFlagName" label="계산서발행" align="center" width="80" />
     <el-table-column prop="vatFlagName" label="과세유형" align="center" width="80" />
     <el-table-column label="공급가" align="right" width="80">
       <template #default="scope"> {{ util.money(scope.row.supplyPrice) }} 원 </template>
@@ -294,20 +317,20 @@
     <y-table>
       <y-tr>
         <y-th>청구명</y-th>
-        <y-td>
+        <y-td colspan="3">
           <el-input type="hidden" v-model="data.item.bgSeq" />
           <el-input v-model="data.item.bgName" />
         </y-td>
       </y-tr>
       <y-tr>
         <y-th>계약금액</y-th>
-        <y-td>공급가 <el-input v-model.number="data.item.supplyPrice" style="width: 100px" @change="changeSupplyPrice" /> 원
+        <y-td colspan="3">공급가 <el-input v-model.number="data.item.supplyPrice" style="width: 100px" @change="changeSupplyPrice" /> 원
           &nbsp;&nbsp;&nbsp;부가세 <el-input v-model.number="data.item.vat" disabled style="width: 100px" /> 원
           &nbsp;&nbsp;&nbsp;총액 <el-input v-model.number="data.item.totalPrice" disabled style="width: 100px" /> 원</y-td>
       </y-tr>
       <y-tr>
         <y-th>청구형태</y-th>
-        <y-td>
+        <y-td colspan="3">
           <el-radio-group v-model="data.item.billType">
             <el-radio-button size="small" value="01">지로</el-radio-button>
             <el-radio-button size="small" value="02">계산서</el-radio-button>
@@ -319,7 +342,7 @@
       </y-tr>
       <y-tr>
         <y-th>과세유형</y-th>
-        <y-td>
+        <y-td colspan="3">
           <el-radio-group v-model="data.item.vatFlag" @click="vatFlagClicked" @change="vatFlagChanged">
             <el-radio-button size="small" value="01">과세</el-radio-button>
             <el-radio-button size="small" value="02">비과세</el-radio-button>
@@ -328,14 +351,48 @@
         </y-td>
       </y-tr>
       <y-tr>
-        <y-th> 청구일 </y-th>
-        <y-td> <el-input v-model="data.item.billDate" style="width: 50px" /> 일 </y-td>
+        <y-th>세금계산서 발행</y-th>
+        <y-td colspan="3">
+          <el-radio-group v-model="data.item.taxFlag">
+            <el-radio-button size="small" value="01">사용</el-radio-button>
+            <el-radio-button size="small" value="02">미사용</el-radio-button>
+          </el-radio-group>
+          &nbsp;&nbsp;&nbsp;<span>"미사용" 선택시 세금계산서가 발행 되지 않습니다.</span>
+        </y-td>
       </y-tr>
-
       <y-tr>
-        <y-th>
-          납부기한
-        </y-th>
+        <y-th>품목 표시 방법</y-th>
+        <y-td colspan="3">
+          <el-radio-group v-model="data.item.taxDispType">
+            <el-radio-button size="small" value="01">일괄</el-radio-button>
+            <el-radio-button size="small" value="02">품목표시</el-radio-button>
+          </el-radio-group>
+          &nbsp;&nbsp;&nbsp;<span>"품목표시" 선택시 세금계산서에 각 품목과 품목비고가 표시됩니다.</span>
+        </y-td>
+      </y-tr>
+      <y-tr v-if="data.item.taxDispType !== '02'">
+        <y-th>계산서 품목명</y-th>
+        <y-td>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <el-radio-group v-model="data.item.taxItemType">
+              <el-radio-button size="small" value="01">적요명</el-radio-button>
+              <el-radio-button size="small" value="02">직접입력</el-radio-button>
+            </el-radio-group>
+            <el-input
+              v-model="data.item.taxItemName"
+              :disabled="(data.item.taxItemType || '01') === '01'"
+            />
+          </div>
+        </y-td>
+        <y-th>품목 비고</y-th>
+        <y-td>
+          <el-input v-model="data.item.taxItemRemark" />
+        </y-td>
+      </y-tr>
+      <y-tr>
+        <y-th>청구일</y-th>
+        <y-td><el-input v-model="data.item.billDate" style="width: 50px" /> 일</y-td>
+        <y-th>납부기한</y-th>
         <y-td>
           <el-radio-group v-model="data.item.dueMonth">
             <el-radio-button size="small" value="01">당월</el-radio-button>
@@ -384,11 +441,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted, computed } from 'vue'
+import { ref, reactive, onMounted, onUnmounted, computed, watch } from 'vue'
 import router from '~/router'
 import { util, size } from '~/global'
 import { canShowWriteControls } from '~/access/menuRules'
-import { User, Customer, Building, Company, Customercompanylist, Billing, Department } from '~/models'
+import { User, Userlist, Customer, Building, Company, Customercompanylist, Billing, Department } from '~/models'
 import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 import { ElTable } from 'element-plus'
@@ -407,9 +464,9 @@ const headers = {
   Authorization: 'Bearer ' + store.state.token,
 }
 
-const model = Customer
+const model: any = Customer
 
-const item = {
+const item: any = {
   cntrSeq: 0,
   number: 0,
   kepcoNo: '',
@@ -442,6 +499,11 @@ const item = {
   dueMonth: '01',
   dueDate: null,
   delSeqList: null,
+  taxFlag: '01',
+  taxDispType: '01',
+  taxItemType: '01',
+  taxItemName: '',
+  taxItemRemark: '',
   custCompany: {
     compSeq: 0,
     compName: '',
@@ -508,7 +570,7 @@ const company = {
   compEmail: ''
 }
 
-const building = reactive({
+const building: any = reactive({
   visible: false,
   check: false,
   checkpost: false,
@@ -526,18 +588,18 @@ const building = reactive({
   rcvAddrDtl: '',
   rcvName: '',
   rcvTel: '',
-  items: [],
+  items: [] as any[],
 })
 
-const external = reactive({
+const external: any = reactive({
   type: 1,
   filename: '',
   originalfilename: '',
   upload: `${import.meta.env.VITE_REPORT_URL}/api/upload/index`,
-  files: [],
+  files: [] as any[],
 })
 
-const data = reactive({
+const data: any = reactive({
   allChecked: true,
   session: {
     level: 0,
@@ -547,10 +609,10 @@ const data = reactive({
     pageNo: 1,
     pageSize: 50,
   },
-  company: {},
+  company: {} as any,
   id: 0,
   mode: 'normal',
-  items: [],
+  items: [] as any[],
   total: 0,
   // page: 1,
   // pagesize: 50,
@@ -567,28 +629,29 @@ const data = reactive({
   searchBillTypes: ['01', '02', '03', '04', '05'],
   search: {
     name: '',
-    compCntrNo: null,
-    company: {},
+    compCntrNo: '',
+    company: {} as any,
     building: {
-      bdName: null,
+      bdName: '',
     },
     custCompany: {
-      compName: null,
-      compSeq: null,
+      compName: '',
+      compSeq: 0,
     },
     billType: '',
-    billTypes: null,
-    billTarget: null,
+    billTypes: '',
+    billTarget: '',
     billFlag: '',
-    vatFlag: null,
-    cntrType: null,
+    vatFlag: '',
+    cntrType: '',
     cntrStat: '01',
-    checkMemName: '',
+    checkMemSeq: '',
     salesMemName: '',
     type: 0,
     startdate: '',
     status: 1,
     enddate: '',
+    page: {} as any,
   },
   summary: {
     useCnt: 0,
@@ -596,21 +659,22 @@ const data = reactive({
     totalPrice: 0,
     totalWeight: 0,
   },
-  customerList: [],
+  customerList: [] as any[],
   // companys: [],
   // users: [],
-  contractList: [],
-  memberList: [],
-  buildingList: [],
+  contractList: [] as any[],
+  memberList: [] as any[],
+  checkMemberSelectList: [] as any[],
+  buildingList: [] as any[],
   business: {
     items: [],
     total: 0,
   },
-  departments: [],
+  departments: [] as any[],
   inspector: 0,
   dummyInspector: util.clone(user),
   member: util.clone(user),
-  inspectors: [],
+  inspectors: [] as any[],
   inspectorTotal: 0,
   inspectorpage: 1,
   inspectorpagesize: 20,
@@ -654,6 +718,42 @@ const data = reactive({
   inspectorchange: false,
 })
 
+const ensureTaxItemType = (target: any) => {
+  if (!target) {
+    return
+  }
+  if (util.isEmpty(target.taxItemType)) {
+    target.taxItemType = util.isEmpty(target.taxItemName) ? '01' : '02'
+  }
+}
+
+watch(
+  () => data.item,
+  (target) => {
+    ensureTaxItemType(target)
+  },
+  { immediate: true }
+)
+
+watch(
+  () => data.item?.taxItemType,
+  (type) => {
+    if ((type || '01') === '01' && data.item) {
+      data.item.taxItemName = ''
+    }
+  },
+  { immediate: true }
+)
+
+watch(
+  () => data.item?.taxItemName,
+  (name) => {
+    if ((data.item?.taxItemType || '01') === '01' && !util.isEmpty(name) && data.item) {
+      data.item.taxItemName = ''
+    }
+  }
+)
+
 const changeBillTypeCheck = () => {
   console.log(data.searchBillTypes);
   if(data.searchBillTypes.length === 5) {
@@ -673,7 +773,7 @@ const checkBillType = () => {
   }
 }
 
-const handleEnterKey = async (event) => {
+const handleEnterKey = async (event: any) => {
   if(event.target) {
     // console.log("## blue 후 검색");
     event.target.blur();
@@ -687,15 +787,53 @@ async function clickSearch(type: string) {
 
 
 async function initData() {
-  const res = await model.getMyCompany();
+  const res: any = await model.getMyCompany();
   if(util.checkResponse(res)) {
     data.company = res.company;
+  }
+
+  const memberRes: any = await Userlist.list({
+    memName: '',
+    memStat: '02',
+    page: {
+      pageNo: 1,
+      pageSize: -1,
+    },
+  })
+  if (util.checkResponse(memberRes)) {
+    data.checkMemberSelectList = memberRes.memberList ?? []
   }
 }
 
 //계약목록 가져오기
 async function getItems(reset: boolean) {
   console.log("getItems => " + reset);
+  if (isFetchingItems.value) {
+    return
+  }
+
+  if (reset !== true) {
+    if (data.total > 0 && data.items.length >= data.total) {
+      return
+    }
+
+    const wrapEl = getTableWrapEl()
+    if (wrapEl) {
+      const { scrollTop, scrollHeight, clientHeight } = wrapEl
+      const atBottom = scrollHeight <= Math.ceil(scrollTop + clientHeight)
+      if (atBottom) {
+        if (lastInfiniteTriggerScrollTop.value === scrollTop) {
+          return
+        }
+        lastInfiniteTriggerScrollTop.value = scrollTop
+      }
+    }
+  } else {
+    lastInfiniteTriggerScrollTop.value = null
+  }
+
+  isFetchingItems.value = true
+  try {
   if (reset == true) {
     data.page.pageNo = 1
     data.items = []
@@ -746,6 +884,9 @@ async function getItems(reset: boolean) {
     data.page.pageNo++;
     
   }
+  } finally {
+    isFetchingItems.value = false
+  }
   // const result = res.result;
   // if(result.code != 1) {
   //   util.alert(result.msg)
@@ -783,7 +924,7 @@ const clickExcel = () => {
 
 
 async function selectCustomer() {
-  const res = await Customercompanylist.selectCustomer({
+  const res: any = await Customercompanylist.selectCustomer({
     compSeq: data.item.custCompany.compSeq
   })
   console.log(res)
@@ -810,7 +951,7 @@ async function selectCustomer() {
     util.alert("사업자번호를 입력하세요.")
     return
   }
-  const res = await Customercompanylist.listCustomer({bizNo});
+  const res: any = await Customercompanylist.listCustomer({bizNo});
   console.log(res)
   const result = res.result
   if(util.checkResult(result)) {
@@ -828,14 +969,14 @@ const compSearch = (str: string, cb: any) => {
   cb(result)
 }
 const createFilter = (queryString: string) => {
-  return (comp) => {
+  return (comp: any) => {
     return (
       comp.compName.toLowerCase().indexOf(queryString.toLowerCase()) >= 0
     )
   }
 }
 
-const handleCustCompSelect = (company) => {
+const handleCustCompSelect = (company: any) => {
   // console.log("@@handleCustCompSelect::" + company)
   data.item.custCompany = company
   selectCustomer()
@@ -861,32 +1002,6 @@ function showCompanyForm() {
   // data.visible = false
 }
 
-/**
- * 영업자별 건물 계약 목록
- * @param salesMemSeq 
- */
-async function getBusiness(salesMemSeq: number) {
-  console.log("영업자 클릭 => " + salesMemSeq)
-  if(salesMemSeq > 0) {
-    const res = await model.getContractList({
-      salesMemSeq,
-      page: {
-        pageSize: -1,
-      }
-    })
-    // let res = await model.find({
-    //   company: data.search.company,
-    //   // building: data.search.building,
-    //   salesuser: salesuser,
-    //   orderby: 'cu_id desc',
-    // })
-    console.log(res)
-
-    data.business.total = res.page.totalCnt
-    data.business.items = res.contractList
-  }
-  
-}
 
 /**
  * 직원 검색 팝업
@@ -906,7 +1021,7 @@ const searchMember = async (reset: boolean) => {
     }
   }
 
-  const res = await Extra.usersearch({
+  const res: any = await (Extra as any).usersearch({
     memName: data.member.memName,
     page: data.member.page
   })
@@ -936,7 +1051,7 @@ const searchMember = async (reset: boolean) => {
  * @param item 계약데이터
  * @param index row정보
  */
-async function clickUpdate(item, index) {
+async function clickUpdate(item: any, index: any) {
 
   console.log(item)
   // console.log(index.no)
@@ -1035,16 +1150,22 @@ function clickCancelInspector() {
 }
 
 const listRef = ref<InstanceType<typeof ElTable>>()
-const listSelection = ref([])
-const contractRef = ref([]);
-const billTargetRef = ref([]);
+const isFetchingItems = ref(false)
+const lastInfiniteTriggerScrollTop = ref<number | null>(null)
+const getTableWrapEl = (): HTMLElement | null => {
+  const el = (listRef.value as any)?.$el as HTMLElement | undefined
+  return (el?.querySelector?.('.el-scrollbar__wrap') as HTMLElement | null) ?? null
+}
+const listSelection = ref<any[]>([])
+const contractRef = ref<any[]>([])
+const billTargetRef = ref<any[]>([])
 const setCurrent = (row?: User) => {
   listRef.value!.setCurrentRow(row)
 }
 
-const toggleListSelection = rows => {
+const toggleListSelection = (rows: any[] | undefined) => {
   if (rows) {
-    rows.forEach(row => {
+    rows.forEach((row: any) => {
       listRef.value!.toggleRowSelection(row, undefined)
     })
   } else {
@@ -1053,14 +1174,14 @@ const toggleListSelection = rows => {
 }
 
 //메인목록에서 체크박스 셀렉트시 이벤트 발생
-const changeList = val => {
+const changeList = (val: any[]) => {
   // console.log(val)
   listSelection.value = val
   // console.log(listRef.value)
 }
 
 //일괄청구 팝업에서 삭제 대상 계약건 선택시 발생
-const checkContract = val => {
+const checkContract = (val: any[]) => {
   console.log(val)
   contractRef.value = val
   // if(val.length >= bill.items.length-1) {
@@ -1069,7 +1190,7 @@ const checkContract = val => {
   // }
 }
 
-const checkBillTarget = val => {
+const checkBillTarget = (val: any[]) => {
   console.log(val)
   billTargetRef.value = val
   // if(val.length >= bill.items.length-1) {
@@ -1083,8 +1204,8 @@ async function removeContract() {
     util.alert("데이터를 선택하세요.");
     return;
   }
-  const newArr = bill.items.filter(d => !contractRef.value.includes(d));
-  data.item.delSeqList = bill.items.filter(d => contractRef.value.includes(d));
+  const newArr = bill.items.filter((d: any) => !contractRef.value.includes(d));
+  data.item.delSeqList = bill.items.filter((d: any) => contractRef.value.includes(d));
   console.log(newArr);
   console.log(data.item.delSeqList);
 
@@ -1105,7 +1226,7 @@ async function removeBillTarget() {
     util.alert("데이터를 선택하세요.");
     return;
   }
-  bill.items = bill.items.filter(d => !contractRef.value.includes(d));
+  bill.items = bill.items.filter((d: any) => !contractRef.value.includes(d));
   
 }
 
@@ -1250,7 +1371,7 @@ const handleFileSuccess: UploadProps['onSuccess'] = (response, uploadFile) => {
 }
 
 function getCompany(compSeq: number) {
-  let items = data.customerList.filter(item => item.compSeq == compSeq)
+  let items = data.customerList.filter((item: any) => item.compSeq == compSeq)
 
   if (items.length == 0) {
     return {
@@ -1263,8 +1384,8 @@ function getCompany(compSeq: number) {
   return items[0]
 }
 
-function getDepartment(id) {
-  let items = data.departments.filter(item => item.id == id)
+function getDepartment(id: any) {
+  let items = data.departments.filter((item: any) => item.id == id)
 
   if (items.length == 0) {
     return ''
@@ -1273,8 +1394,8 @@ function getDepartment(id) {
   return items[0].name
 }
 
-function getBuilding(id) {
-  let items = data.buildingList.filter(item => item.bdSeq == id)
+function getBuilding(id: any) {
+  let items = data.buildingList.filter((item: any) => item.bdSeq == id)
   console.log(`@@getBuildingList::`)
   console.log(items)
   if (items.length == 0) {
@@ -1289,9 +1410,9 @@ function getBuilding(id) {
   return items[0]
 }
 
-function getUser(id) {
+function getUser(id: any) {
   // let items = data.users.filter(item => item.id == id)
-  let items = data.memberList.filter(item => item.memSeq == id)
+  let items = data.memberList.filter((item: any) => item.memSeq == id)
 
   if (items.length == 0) {
     return {
@@ -1306,7 +1427,7 @@ function getUser(id) {
   return items[0]
 }
 
-function getLevel(id) {
+function getLevel(id: any) {
   if (id > 5) {
     return ''
   }
@@ -1314,7 +1435,7 @@ function getLevel(id) {
   return User.levels[id]
 }
 
-function clickFacility(item) {
+function clickFacility(item: any) {
   router.push(`/management/facility/${item.extra.building.id}`)
   //data.visibleFacility = true
 }
@@ -1323,9 +1444,9 @@ function clickFacility(item) {
  * 건물 목록
  * @param item compSeq
  */
-async function changeCompany(item) {
+async function changeCompany(item: any) {
   console.log("@@changeCompany -> building.find")
-  let res = await Building.find({
+  let res: any = await Building.find({
     custCompSeq: item,
     cntrStat: '02',
     page: {
@@ -1347,7 +1468,7 @@ async function changeCompany(item) {
   data.building = { bdBizNo: '' }
 }
 
-function changeBuilding(id) {
+function changeBuilding(id: any) {
   let building = getBuilding(id)
   if (building.bdBizNo == '') {
     let company = getCompany(building.custCompSeq)
@@ -1361,18 +1482,18 @@ function changeBuilding(id) {
 async function clickDataSubmit() {
   util.loading(true)
   let filename = external.files[0].response.filename
-  await Extra.customer(filename)
+  await (Extra as any).customer(filename)
   clickCancel()
   util.alert('저장되었습니다')
   util.loading(false)
 }
 
-const bill = reactive({
+const bill: any = reactive({
   visible: false,
   month: 1,
   startMonth: 0,
   billMonth: 0,
-  durationmonth: [],
+  durationmonth: [] as any[],
   months: [
     { id: 1, name: '1개월' },
     { id: 2, name: '2개월' },
@@ -1441,31 +1562,53 @@ async function showBillGroupForm() {
   console.log(listSelection.value);
   bill.items = util.clone(listSelection.value);
   data.item = util.clone(item);
+  console.log(data.item.building);
   let bgSeq = null;
   let bgCnt = 0;
   let bgName = '';
+  let apiBillGroup = null;
   //일괄청구 데이터들을 모두 건물(단건 계약)로 치환
   for(let i = 0; i < bill.items.length; i++) {
     const item = bill.items[i];
     const billTarget = item.billTarget;
+    console.log("billTarget::" + billTarget);
+    console.log(item);
     if(billTarget === "02") {
       if(bgCnt === 0) {
         console.log(item);
         bgSeq = item.cntrSeq;
-        data.item.billType = item.billType;
-        data.item.vatFlag = item.vatFlag;
-        data.item.billDate = item.billDate;
-        data.item.dueMonth = item.dueMonth;
-        data.item.dueDate = item.dueDate;
-        data.item.bgName = item.building.bdName;
-        data.item.building.rcvZipcode = item.building.rcvZipcode;
-        data.item.building.rcvAddr = item.building.rcvAddr;
-        data.item.building.rcvAddrDtl = item.building.rcvAddrDtl;
-        data.item.building.rcvName = item.building.rcvName;
       }
       //일괄이면 단일계약건들로 치환 후 배열에 삽입
       const res = await model.getBillGroup(item.cntrSeq);
       if(util.checkResponse(res)) {
+        if(bgCnt === 0 && res.billGroup != null) {
+          apiBillGroup = res.billGroup;
+          bgSeq = apiBillGroup.bgSeq ?? bgSeq;
+          data.item.bgSeq = apiBillGroup.bgSeq;
+          data.item.bgName = apiBillGroup.bgName;
+          data.item.supplyPrice = apiBillGroup.supplyPrice;
+          data.item.vat = apiBillGroup.vat;
+          data.item.totalPrice = util.getInt(apiBillGroup.supplyPrice) + util.getInt(apiBillGroup.vat);
+          data.item.billType = apiBillGroup.billType;
+          data.item.vatFlag = apiBillGroup.vatFlag;
+          data.item.taxFlag = apiBillGroup.taxFlag;
+          data.item.billDate = apiBillGroup.billDate;
+          data.item.dueMonth = apiBillGroup.dueMonth;
+          data.item.dueDate = apiBillGroup.dueDate;
+          data.item.taxDispType = apiBillGroup.taxDispType;
+          data.item.taxItemType = apiBillGroup.taxItemType ?? (util.isEmpty(apiBillGroup.taxItemName) ? '01' : '02')
+          data.item.taxItemName = ((data.item.taxItemType || '01') === '02') ? (apiBillGroup.taxItemName ?? '') : ''
+          data.item.taxItemRemark = apiBillGroup.taxItemRemark;
+
+          if (data.item.building == null) {
+            data.item.building = {};
+          }
+          data.item.building.rcvZipcode = apiBillGroup.rcvZipcode;
+          data.item.building.rcvAddr = apiBillGroup.rcvAddr;
+          data.item.building.rcvAddrDtl = apiBillGroup.rcvAddrDtl;
+          data.item.building.rcvName = apiBillGroup.rcvName;
+        }
+
         const cntrList = res.contractList;
         let addItems = [];
         
@@ -1507,6 +1650,10 @@ async function showBillGroupForm() {
         data.item.building.rcvAddr = item.building.rcvAddr;
         data.item.building.rcvAddrDtl = item.building.rcvAddrDtl;
         data.item.building.rcvName = item.building.rcvName;
+        data.item.taxFlag = '01'
+        data.item.taxDispType = '01'
+        data.item.taxItemType = '01'
+        data.item.taxItemName = ''
       }
 
 
@@ -1523,11 +1670,17 @@ async function showBillGroupForm() {
   // console.log(data.item);
 
   // data.item.bgName = bgName;
-  if(groupData != null) {
+  if(apiBillGroup != null) {
+  } else if(groupData != null) {
     console.log("groupData::");
     console.log(groupData);
-    data.item = groupData;
-    data.item.bgName = groupData.building.bdName;
+    const nextItem = util.clone(groupData);
+    nextItem.bgName = groupData?.building?.bdName ?? nextItem.bgName;
+    nextItem.taxDispType = nextItem.taxDispType ?? groupData?.building?.taxDispType;
+    nextItem.taxItemType = nextItem.taxItemType ?? groupData?.building?.taxItemType ?? (util.isEmpty(nextItem.taxItemName) ? '01' : '02')
+    nextItem.taxItemName = ((nextItem.taxItemType || '01') === '02') ? (nextItem.taxItemName ?? groupData?.building?.taxItemName) : ''
+    nextItem.taxItemRemark = nextItem.taxItemRemark ?? groupData?.building?.taxItemRemark;
+    data.item = nextItem;
     // data.item.supplyPrice = groupData.supplyPrice;
     // data.item.vat = groupData.vat;
     // data.item.vatFlag = groupData.vatFlag;
@@ -1570,12 +1723,24 @@ async function addBillGroup() {
   const rcvAddr = item.building.rcvAddr;
   const rcvAddrDtl = item.building.rcvAddrDtl;
   const rcvName = item.building.rcvName;
+  const taxFlag = item.taxFlag;
+  const taxDispType = item.taxDispType;
+  const taxItemName = item.taxItemName;
+  const taxItemRemark = item.taxItemRemark;
   if(util.isEmpty(bgName) || util.isEmpty(supplyPrice) || util.isEmpty(billType)
     || util.isEmpty(vatFlag) || util.isEmpty(billDate)) {
       util.alert("빈 값을 입력하세요.");
       return;
   }
   
+  if(util.isEmpty(taxFlag)) {
+    util.alert("세금계산서 발행 여부를 선택하세요.");
+    return;
+  }
+  if(taxDispType != '02' && (item.taxItemType || '01') === '02' && util.isEmpty(taxItemName)) {
+    util.alert("세금계산서 품목명을 입력하세요.");
+    return;
+  }
   if(billType == '01') {
     if(util.isEmpty(dueMonth) || util.isEmpty(dueDate)) {
       util.alert("납부기한을 입력하세요.");
@@ -1615,6 +1780,7 @@ async function addBillGroup() {
     supplyPrice,
     vat,
     vatFlag,
+    taxFlag,
     billType,
     billDate,
     dueMonth,
@@ -1625,6 +1791,10 @@ async function addBillGroup() {
     rcvAddr,
     rcvAddrDtl,
     rcvName,
+    taxDispType,
+    taxItemType: item.taxItemType,
+    taxItemName,
+    taxItemRemark,
     delSeqList,
   }
   console.log(param);
@@ -1874,7 +2044,8 @@ async function clickBillSubmit() {
     // console.log(bill)
     let isErr = false;
     let billList = []
-    // console.log(bill.items)
+    console.log("bill.items::");
+    console.log(bill.items)
     for(const item of bill.items) {
       const building = item.building;
       const custCompany = item.custCompany;
@@ -1921,28 +2092,38 @@ async function clickBillSubmit() {
       
       for(const mdata of months) {
         if(!util.isEmpty(cBillDate)) {
-          //청구일 -> 현재월의 날 아님. 청구시작월 + 청구일
-          cBillDate = Number(cBillDate) < 10 ? "0" + cBillDate : "" + cBillDate
+          let dayNum = Number(cBillDate)
+          if (isNaN(dayNum)) dayNum = 0
           if(bill.durationtype === 1) {
-            //기간별일 경우 청구월을 화면에서 세팅한 월로 산정함
-            // const billMonth = new Date().getFullYear() + (bill.billMonth < 10 ? "0" : "") + bill.billMonth;  //-> 현재년도가 아닌 청구년도값을 가져와야함
-            const billMonth = bill.year + (bill.billMonth < 10 ? "0" : "") + bill.billMonth
-            billDate = billMonth + cBillDate;
+            const year = bill.year
+            const monthNum = Number(bill.billMonth)
+            const lastDay = new Date(year, monthNum, 0).getDate()
+            if (dayNum > lastDay) dayNum = lastDay
+            const dayStr = String(dayNum).padStart(2, '0')
+            const billMonth = year + (monthNum < 10 ? "0" : "") + monthNum
+            billDate = billMonth + dayStr
           } else {
-            billDate = mdata.billSmonth + cBillDate
+            const y = Number(String(mdata.billSmonth).substring(0, 4))
+            const m = Number(String(mdata.billSmonth).substring(4, 6))
+            const lastDay = new Date(y, m, 0).getDate()
+            if (dayNum > lastDay) dayNum = lastDay
+            const dayStr = String(dayNum).padStart(2, '0')
+            billDate = mdata.billSmonth + dayStr
           }
-          
         }
         if(!util.isEmpty(cDueMonth) && !util.isEmpty(cDueDate)) {
-          //당월, 차월 -> 납부기한월 증가 기준
           const addMonth = cDueMonth == "01" ? 0 : 1
-          cDueDate = cDueDate < 10 ? "0" + cDueDate : "" + cDueDate
-          console.log("mdata.billEmonth::" + mdata.billEmonth);
-          //billEmonth기준으로 납부기한을 잡는다
-          dueDate = util.stringToDate(mdata.billEmonth)
-          dueDate.setMonth(dueDate.getMonth() + addMonth)
-          dueDate = dueDate.format("yyyyMM") + cDueDate
-          
+          let d = util.stringToDate(mdata.billEmonth)
+          d.setMonth(d.getMonth() + addMonth)
+          const y = d.getFullYear()
+          const m = d.getMonth() + 1
+          const lastDay = new Date(y, m, 0).getDate()
+          let dueDayNum = Number(cDueDate)
+          if (isNaN(dueDayNum)) dueDayNum = 0
+          if (dueDayNum > lastDay) dueDayNum = lastDay
+          const dueDayStr = String(dueDayNum).padStart(2, '0')
+          const yyyyMM = String(d.getFullYear()) + String(d.getMonth() + 1).padStart(2, '0')
+          dueDate = yyyyMM + dueDayStr
         }
         billList.push({
           "billSmonth" : mdata.billSmonth,
@@ -1969,8 +2150,8 @@ async function clickBillSubmit() {
         })
       }
     }
-    // console.log("@@ 바인딩 후::")
-    // console.log(billList)
+    console.log("@@ 바인딩 후::")
+    console.log(billList);
     // util.loading(false);
     // return
 
@@ -1989,7 +2170,7 @@ function clickDownloadExcelExample() {
   util.download(store, url, filename)
 }
 
-function getCompanyInfo(item) {
+function getCompanyInfo(item: any) {
   if (item.id == 0) {
     return ''
   }
@@ -2047,7 +2228,7 @@ const vatFlagChanged = () => {
 
   switch(data.item.vatFlag) {
     case "01":  //과세
-      data.item.vat = parseInt(data.item.supplyPrice / 10)
+      data.item.vat = Math.floor(data.item.supplyPrice / 10)
       data.item.totalPrice = data.item.supplyPrice + data.item.vat
       break;
     case "02":  //비과세
@@ -2057,7 +2238,7 @@ const vatFlagChanged = () => {
     case "03":  //소매매출
       //총액 기준으로 공급가+부가세 계산
       data.item.totalPrice = data.item.supplyPrice
-      data.item.vat = parseInt(data.item.totalPrice / 11)
+      data.item.vat = Math.floor(data.item.totalPrice / 11)
       data.item.supplyPrice = data.item.totalPrice - data.item.vat
       break;
   }
@@ -2075,7 +2256,7 @@ const changeSupplyPrice = () => {
     data.item.vat = 0
     data.item.vatPrice = supplyPrice
   } else {
-    data.item.vat = parseInt(supplyPrice / 10)
+    data.item.vat = Math.floor(supplyPrice / 10)
     data.item.totalPrice = supplyPrice + data.item.vat
   }
 }

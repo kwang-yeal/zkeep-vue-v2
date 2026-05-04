@@ -432,6 +432,32 @@ const checkCustBizNo = async () => {
 async function initData() {}
 
 async function getItems(reset) {
+  if (isFetchingItems.value) {
+    return
+  }
+
+  if (reset !== true) {
+    if (data.total > 0 && data.items.length >= data.total) {
+      return
+    }
+
+    const wrapEl = getTableWrapEl()
+    if (wrapEl) {
+      const { scrollTop, scrollHeight, clientHeight } = wrapEl
+      const atBottom = scrollHeight <= Math.ceil(scrollTop + clientHeight)
+      if (atBottom) {
+        if (lastInfiniteTriggerScrollTop.value === scrollTop) {
+          return
+        }
+        lastInfiniteTriggerScrollTop.value = scrollTop
+      }
+    }
+  } else {
+    lastInfiniteTriggerScrollTop.value = null
+  }
+
+  isFetchingItems.value = true
+  try {
   if (reset == true) {
     data.page.pageNo = 1
     data.items = []
@@ -483,6 +509,9 @@ async function getItems(reset) {
   
 
   data.page.pageNo++
+  } finally {
+    isFetchingItems.value = false
+  }
 }
 
 /**
@@ -609,6 +638,12 @@ function clickCancel() {
 }
 
 const listRef = ref<InstanceType<typeof ElTable>>()
+const isFetchingItems = ref(false)
+const lastInfiniteTriggerScrollTop = ref<number | null>(null)
+const getTableWrapEl = (): HTMLElement | null => {
+  const el = (listRef.value as any)?.$el as HTMLElement | undefined
+  return (el?.querySelector?.('.el-scrollbar__wrap') as HTMLElement | null) ?? null
+}
 const listSelection = ref([])
 const toggleListSelection = rows => {
   if (rows) {
