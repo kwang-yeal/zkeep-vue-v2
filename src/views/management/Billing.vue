@@ -1,144 +1,84 @@
 <template>
   <Title title="매출 관리" />
-  <div>
-  <el-descriptions class="margin-top" :column="3" border style="margin-bottom: 10px">
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">대상</div>
-      </template>
-      <el-input v-model="data.search.custCompName" placeholder="고객명" style="margin-left: 5px; width: 150px" @keyup.enter="handleEnterKey" />
-      <el-input v-model="data.search.building.bdName" placeholder="건물명" style="margin-left: 5px; width: 150px" @keyup.enter="handleEnterKey" />
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">업체관리코드</div>
-      </template>
-      <el-input v-model="data.search.contract.compCntrNo" placeholder="업체관리코드" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
-    </el-descriptions-item>
-    <!-- <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">계약형태</div>
-      </template>
-      <el-select v-model="data.search.contract.cntrType" placeholder="계약형태" size="small" style="margin-left: 5px; width: 200px">
-        <el-option v-for="item in data.cntrTypes" :key="item.id" :label="item.name" :value="item.id" />
-      </el-select>
-    </el-descriptions-item> -->
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">청구/수금방법</div>
-      </template>
-      <el-select v-model="data.search.billType" placeholder="청구방법" size="small" style="margin-left: 5px; width: 100px">
-        <el-option v-for="item in data.billingtypes" :key="item.id" :label="item.name" :value="item.id" />
-      </el-select>
-      <el-select v-model="data.search.payType" placeholder="수금방법" size="small" style="margin-left: 5px; width: 100px">
-        <el-option v-for="item in data.payTypes" :key="item.id" :label="item.name" :value="item.id" />
-      </el-select>
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">점검자명</div>
-      </template>
-      <el-input v-model="data.search.contract.checkMemName" placeholder="점검자명" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">영업자명</div>
-      </template>
-      <el-input v-model="data.search.contract.salesMemName" placeholder="영업자명" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">청구일</div>
-      </template>
-      <el-date-picker style="height: 24px; width: 150px" v-model="data.page.sdate1" format="YYYY.MM.DD" value-format="YYYYMMDD" />
-      ~  <el-date-picker style="margin: 0px 0px; height: 24px; width: 150px" v-model="data.page.edate1" format="YYYY.MM.DD" value-format="YYYYMMDD" />
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">납부기한</div>
-      </template>
-      <el-date-picker style="height: 24px; width: 150px" v-model="data.page.sdate2" format="YYYY.MM.DD" value-format="YYYYMMDD" />
-      ~ <el-date-picker style="height: 24px; width: 150px" v-model="data.page.edate2" format="YYYY.MM.DD" value-format="YYYYMMDD" />
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">수금일</div>
-      </template>
-      <el-date-picker style="height: 24px; width: 150px" v-model="data.page.sdate3" format="YYYY.MM.DD" value-format="YYYYMMDD" />
-      ~ <el-date-picker style="height: 24px; width: 150px" v-model="data.page.edate3" format="YYYY.MM.DD" value-format="YYYYMMDD" />
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">상태</div>
-      </template>
-      <div style="display: flex; justify-content: space-between">
-        <el-radio-group v-model="data.search.billStat">
-          <el-radio value="">전체</el-radio>
-          <el-radio value="10">수금</el-radio>
-          <el-radio value="01">미수</el-radio>
-          <el-radio value="02">부분수금</el-radio>
-        </el-radio-group>
-        <!-- <div style="flex: 1; display: flex; align-items: center; justify-content: right">
-          <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
-        </div> -->
-      </div>
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">정렬순서</div>
-      </template>
-      <div style="display: flex; justify-content: space-between">
-      <el-select v-model="data.page.orderBy" placeholder="매출번호" size="small" style="margin-left: 5px; width: 200px">
-        <el-option v-for="item in data.orderTypes" :key="item.id" :label="item.name" :value="item.id" />
-      </el-select>
-      <div style="flex: 1; display: flex; align-items: center;">
-          <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
-      </div>
-      </div>
-    </el-descriptions-item>
-  </el-descriptions>
-</div>
-
-  <!-- <div style="display: flex; justify-content: space-between; gap: 5px; margin-bottom: 10px"> -->
-    <div style="flex: 1; text-align: right; gap: 5">
-      <el-button v-if="canWrite" size="small" type="danger" @click="clickDeleteMulti" style="margin-right: 5px">매출삭제</el-button>
-      <!-- <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: 5px">삭제</el-button> -->
-      <el-button size="small" type="primary" @click="clickExcel('myster')" style="margin-right: 5px">엑셀다운</el-button>
-      <el-button size="small" type="primary" @click="clickExcel('ecount')" style="margin-right: 5px">이카운트</el-button>
-      <el-button   v-if="canWrite" size="small" type="primary" @click="popTax" style="margin-right: 5px">세금계산서</el-button>
-      <el-button v-if="canWrite" size="small" type="primary" @click="showOverpay" style="margin-right: 20px">과수금내역</el-button>
-      
+  <div class="filter-toolbar">
+    <el-input size="small" v-model="data.search.custCompName" placeholder="고객명" clearable style="width:110px" @keyup.enter="handleEnterKey" />
+    <el-input size="small" v-model="data.search.building.bdName" placeholder="건물명" clearable style="width:110px" @keyup.enter="handleEnterKey" />
+    <el-input size="small" v-model="data.search.contract.compCntrNo" placeholder="업체관리코드" clearable style="width:120px" @keyup.enter="handleEnterKey" />
+    <el-input size="small" v-model="data.search.contract.checkMemName" placeholder="점검자명" clearable style="width:90px" @keyup.enter="handleEnterKey" />
+    <el-input size="small" v-model="data.search.contract.salesMemName" placeholder="영업자명" clearable style="width:90px" @keyup.enter="handleEnterKey" />
+    <el-select size="small" v-model="data.search.billType" placeholder="청구방법" clearable style="width:90px">
+      <el-option v-for="item in data.billingtypes" :key="item.id" :label="item.name" :value="item.id" />
+    </el-select>
+    <el-select size="small" v-model="data.search.payType" placeholder="수금방법" clearable style="width:90px">
+      <el-option v-for="item in data.payTypes" :key="item.id" :label="item.name" :value="item.id" />
+    </el-select>
+    <el-select size="small" v-model="data.page.orderBy" placeholder="정렬순서" style="width:100px">
+      <el-option v-for="item in data.orderTypes" :key="item.id" :label="item.name" :value="item.id" />
+    </el-select>
+    <div class="flt-date">
+      <span style="font-size:11.5px;color:#6B7280">청구일</span>
+      <el-date-picker style="width:130px" v-model="data.page.sdate1" format="YYYY.MM.DD" value-format="YYYYMMDD" />
+      <span class="date-sep">~</span>
+      <el-date-picker style="width:130px" v-model="data.page.edate1" format="YYYY.MM.DD" value-format="YYYYMMDD" />
     </div>
-  <!-- </div> -->
-
-  <div style="width: 80%;margin-top: 10px; margin-bottom: 20px; display: flex; justify-content: space-evenly">
-    <div style="float: left; width: 280px; padding: 10px; border: 1px solid">
-      <p style="float: center; font-weight: 700; font-size: 16px">미수합계</p>
-      <!-- <p style="float: center; font-weight: 700; font-size: 25px">{{ data.status.currentuser }}</p> -->
-      <p style="float: right; font-weight: 700; font-size: 25px">{{ util.money(data.summary.unpayMny) }}원</p>
+    <div class="flt-date">
+      <span style="font-size:11.5px;color:#6B7280">납부기한</span>
+      <el-date-picker style="width:130px" v-model="data.page.sdate2" format="YYYY.MM.DD" value-format="YYYYMMDD" />
+      <span class="date-sep">~</span>
+      <el-date-picker style="width:130px" v-model="data.page.edate2" format="YYYY.MM.DD" value-format="YYYYMMDD" />
     </div>
-    <div style="float: left; width: 280px; padding: 10px; border: 1px solid">
-      <p style="float: center; font-weight: 700; font-size: 16px">부분수금합계</p>
-      <!-- <p style="float: center; font-weight: 700; font-size: 25px">{{ data.status.user }}</p> -->
-      <p style="float: right; font-weight: 700; font-size: 25px">{{ util.money(data.summary.partPayMny) }}원</p>
+    <div class="flt-date">
+      <span style="font-size:11.5px;color:#6B7280">수금일</span>
+      <el-date-picker style="width:130px" v-model="data.page.sdate3" format="YYYY.MM.DD" value-format="YYYYMMDD" />
+      <span class="date-sep">~</span>
+      <el-date-picker style="width:130px" v-model="data.page.edate3" format="YYYY.MM.DD" value-format="YYYYMMDD" />
     </div>
-    <div style="float: left; width: 280px; padding: 10px; border: 1px solid">
-      <p style="float: center; font-weight: 700; font-size: 16px">수금합계</p>
-      <!-- <p style="float: center; font-weight: 700; font-size: 25px">{{ util.money(data.status.money) }}</p> -->
-      <p style="float: right; font-weight: 700; font-size: 25px">{{ util.money(data.summary.payMny) }}원</p>
-    </div>
-    <div style="float: left; width: 280px; padding: 10px; border: 1px solid">
-      <p style="float: center; font-weight: 700; font-size: 16px">총액</p>
-      <!-- <p style="float: center; font-weight: 700; font-size: 25px">{{ data.status.score }}</p> -->
-      <p style="float: right; font-weight: 700; font-size: 25px">{{ util.money(data.summary.totalMny) }}원</p>
+    <el-radio-group v-model="data.search.billStat" size="small">
+      <el-radio value="">전체</el-radio>
+      <el-radio value="10">수금</el-radio>
+      <el-radio value="01">미수</el-radio>
+      <el-radio value="02">부분수금</el-radio>
+    </el-radio-group>
+    <div class="flt-actions">
+      <button class="btn-reset" @click="resetSearch">초기화</button>
+      <el-button size="small" type="primary" @click="clickSearch">검색</el-button>
+      <el-button v-if="canWrite" size="small" type="danger" @click="clickDeleteMulti">매출삭제</el-button>
+      <el-button size="small" type="primary" @click="clickExcel('myster')">엑셀다운</el-button>
+      <el-button size="small" type="primary" @click="clickExcel('ecount')">이카운트</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="popTax">세금계산서</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="showOverpay">과수금내역</el-button>
     </div>
   </div>
 
-  <!-- 메인 리스트 테이블 영역 -->
-  <div class="wrapper">
-    <div class="table-wrapper">
-  <h3>검색결과 {{data.total}}건</h3>
-  <el-table :data="data.items" border :height="height(300)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems">
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <span class="kpi-label">미수합계</span>
+      <span class="kpi-val">{{ util.money(data.summary.unpayMny) }}원</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">부분수금합계</span>
+      <span class="kpi-val">{{ util.money(data.summary.partPayMny) }}원</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">수금합계</span>
+      <span class="kpi-val">{{ util.money(data.summary.payMny) }}원</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">총액</span>
+      <span class="kpi-val">{{ util.money(data.summary.totalMny) }}원</span>
+    </div>
+  </div>
+
+  <div class="page-card">
+    <div class="page-card-bar">
+      <span class="page-result-count">매출 <strong>{{ data.total }}</strong>건</span>
+    </div>
+    <div class="wrapper">
+      <div class="table-wrapper">
+        <el-table :data="data.items" border :height="height(300)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems"
+          class="page-table"
+          :header-cell-style="{ background:'#F8FAFC', color:'#475569', fontWeight:'600', fontSize:'12px', height:'36px', borderColor:'#F1F5F9', padding:'0' }"
+          :cell-style="{ fontSize:'12.5px', color:'#374151', borderColor:'#F1F5F9', height:'36px', padding:'0 8px', boxSizing:'border-box' }">
     <el-table-column type="selection" width="40" align="center" :selectable="selectable" />
     <el-table-column prop="billSeq" align="right" label="매출번호" min-width="60" />
     <el-table-column prop="contract.compCntrNo" align="right" label="업체관리코드" min-width="60" />
@@ -218,8 +158,9 @@
     <!-- <el-table-column prop="taxMemName" label="담당자" align="left" width="80" />
     <el-table-column prop="taxMemTel" label="연락처" align="left" />
     <el-table-column prop="taxMemEmail" label="이메일" align="left" /> -->
-  </el-table>
-  </div>
+        </el-table>
+      </div>
+    </div>
   </div>
 
   <!-- 과수금 내역 시작 -->
@@ -1163,6 +1104,23 @@ const handleEnterKey = async (event: any) => {
     await clickSearch();
   }
 }
+function resetSearch() {
+  data.search.custCompName = null
+  data.search.building.bdName = null
+  data.search.contract.compCntrNo = null
+  data.search.contract.checkMemName = null
+  data.search.contract.salesMemName = null
+  data.search.billType = ''
+  data.search.payType = ''
+  data.search.billStat = ''
+  data.page.sdate1 = null
+  data.page.edate1 = null
+  data.page.sdate2 = null
+  data.page.edate2 = null
+  data.page.sdate3 = null
+  data.page.edate3 = null
+}
+
 async function clickSearch() {
   await getItems(true)
 }

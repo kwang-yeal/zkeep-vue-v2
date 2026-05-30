@@ -1,102 +1,42 @@
 <template>
   <Title title="매출 실행" />
 
-  <div>
-    <el-descriptions class="margin-top" :column="3" border style="margin-bottom: 10px">
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">대상</div>
-      </template>
-      <el-input v-model="data.search.custCompany.compName" placeholder="고객명" style="margin-left: 5px; width: 150px" @keyup.enter="handleEnterKey" />
-      <el-input v-model="data.search.building.bdName" placeholder="건물명" style="margin-left: 5px; width: 150px" @keyup.enter="handleEnterKey" />
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">업체관리코드</div>
-      </template>
-      <el-input v-model="data.search.compCntrNo" placeholder="업체관리코드" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">점검자명</div>
-      </template>
-      <el-select
-        v-model="data.search.checkMemSeq"
-        placeholder="점검자명"
-        size="small"
-        filterable
-        clearable
-        style="margin-left: 5px; width: 200px"
-      >
-        <el-option
-          v-for="item in data.checkMemberSelectList"
-          :key="item.memSeq"
-          :label="item.memName"
-          :value="item.memSeq"
-        />
-      </el-select>
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">청구단위</div>
-      </template>
-      <el-select v-model="data.search.billTarget" placeholder="청구단위" size="small" style="margin-left: 5px; width: 100px">
-        <el-option v-for="item in data.groupTypes" :key="item.id" :label="item.name" :value="item.id" />
-      </el-select>
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">청구방법</div>
-      </template>
-      <el-checkbox v-model="data.allChecked" label="전체" @change="checkBillType"/> 
-      <el-checkbox-group v-model="data.searchBillTypes" @change="changeBillTypeCheck" style="display: inline-block; margin-left: 5px;">
-        <el-checkbox v-for="item in data.billingtypes" :key="item.id" :label="item.name" :value="item.id" size="small" />
-      </el-checkbox-group>
-      
-      <!-- <el-select v-model="data.search.billType" placeholder="청구방법" size="small" style="margin-left: 5px; width: 100px">
-        <el-option v-for="item in data.billingtypes" :key="item.id" :label="item.name" :value="item.id" />
-      </el-select> -->
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">과세유형</div>
-      </template>
-      <el-select v-model="data.search.vatFlag" placeholder="과세유형" size="small" style="margin-left: 5px; width: 100px">
-        <el-option v-for="item in data.vatFlags" :key="item.id" :label="item.name" :value="item.id" />
-      </el-select>
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">월매출 실행여부</div>
-      </template>
-      <div style="display: flex; justify-content: space-between">
-        <el-radio-group v-model="data.search.billFlag">
-          <el-radio value="">전체</el-radio>
-          <el-radio value="01">실행</el-radio>
-          <el-radio value="02">미실행</el-radio>
-        </el-radio-group>
-        <div style="flex: 1; display: flex; align-items: center; justify-content: right">
-          <el-button size="small" class="filter-item" type="primary" @click="clickSearch('버튼')">검색</el-button>
-        </div>
-      </div>
-    </el-descriptions-item>
-    
-    </el-descriptions>
-
-    <div style="flex: 1; text-align: right; gap: 5">
-      <!-- <el-button size="small" type="warning" @click="clickExcel" style="margin-right: -5px">엑셀</el-button> -->
-      <el-button v-if="canWrite" size="small" type="warning" @click="showBillGroupForm" >일괄청구설정</el-button>
-      <el-button v-if="canWrite" size="small" type="warning" @click="clickBill" style="margin-right: 20px">매출 실행</el-button>
-      <!-- <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: -5px">삭제</el-button> -->
-      <!-- <el-button size="small" type="success" @click="clickInsert">등록</el-button> -->
-      <!-- <el-button size="small" type="success" @click="clickSingle">등록</el-button> -->
+  <div class="filter-toolbar">
+    <el-input size="small" v-model="data.search.custCompany.compName" placeholder="고객명" clearable style="width:110px" @keyup.enter="handleEnterKey" />
+    <el-input size="small" v-model="data.search.building.bdName" placeholder="건물명" clearable style="width:110px" @keyup.enter="handleEnterKey" />
+    <el-input size="small" v-model="data.search.compCntrNo" placeholder="업체관리코드" clearable style="width:120px" @keyup.enter="handleEnterKey" />
+    <el-select size="small" v-model="data.search.checkMemSeq" placeholder="점검자" filterable clearable style="width:100px">
+      <el-option v-for="item in data.checkMemberSelectList" :key="item.memSeq" :label="item.memName" :value="item.memSeq" />
+    </el-select>
+    <el-select size="small" v-model="data.search.billTarget" placeholder="청구단위" clearable style="width:90px">
+      <el-option v-for="item in data.groupTypes" :key="item.id" :label="item.name" :value="item.id" />
+    </el-select>
+    <el-select size="small" v-model="data.search.vatFlag" placeholder="과세유형" clearable style="width:90px">
+      <el-option v-for="item in data.vatFlags" :key="item.id" :label="item.name" :value="item.id" />
+    </el-select>
+    <el-radio-group v-model="data.search.billFlag" size="small">
+      <el-radio value="">전체</el-radio>
+      <el-radio value="01">실행</el-radio>
+      <el-radio value="02">미실행</el-radio>
+    </el-radio-group>
+    <div class="flt-actions">
+      <button class="btn-reset" @click="resetSearch">초기화</button>
+      <el-button size="small" type="primary" @click="clickSearch('버튼')">검색</el-button>
+      <el-button v-if="canWrite" size="small" type="warning" @click="showBillGroupForm">일괄청구설정</el-button>
+      <el-button v-if="canWrite" size="small" type="warning" @click="clickBill">매출 실행</el-button>
     </div>
   </div>
 
-  <div class="wrapper">
-    <div class="table-wrapper">
-  <h3>검색결과 {{data.total}}건</h3>
-  <el-table :data="data.items" border :height="height(337)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems">
+  <div class="page-card">
+    <div class="page-card-bar">
+      <span class="page-result-count">매출실행 <strong>{{ data.total }}</strong>건</span>
+    </div>
+    <div class="wrapper">
+      <div class="table-wrapper">
+        <el-table :data="data.items" border :height="height(337)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems"
+          class="page-table"
+          :header-cell-style="{ background:'#F8FAFC', color:'#475569', fontWeight:'600', fontSize:'12px', height:'36px', borderColor:'#F1F5F9', padding:'0' }"
+          :cell-style="{ fontSize:'12.5px', color:'#374151', borderColor:'#F1F5F9', height:'36px', padding:'0 8px', boxSizing:'border-box' }">
     <el-table-column type="selection" v-model="data.item.cntrSeq" width="40" align="center" />
     <!-- <el-table-column prop="compCntrNo" width="80" align="right" label="고객번호" /> -->
     <el-table-column label="업체관리코드" width="70" align="right">
@@ -137,9 +77,10 @@
         </span>
       </template>
     </el-table-column>
-  </el-table>
+        </el-table>
+      </div>
+    </div>
   </div>
-</div>
 
   <!-- 매출 실행 다이얼로그 -->
   <el-dialog v-model="bill.visible" width="1200px">
@@ -780,6 +721,16 @@ const handleEnterKey = async (event: any) => {
     await clickSearch("엔터");
   }
 }
+function resetSearch() {
+  data.search.custCompany.compName = null
+  data.search.building.bdName = null
+  data.search.compCntrNo = null
+  data.search.checkMemSeq = null
+  data.search.billTarget = null
+  data.search.vatFlag = ''
+  data.search.billFlag = ''
+}
+
 async function clickSearch(type: string) {
   console.log("clickSearch => " + type);
   await getItems(true)

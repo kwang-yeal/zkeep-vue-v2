@@ -10,220 +10,214 @@
             </div>
             <div class="profile-icon" @click="store.commit('setNav')"><img class="side-icon" alt="menu" src="../../assets/icon/menu.svg" /></div>
           </div>
-          <div class="profile-box">
-            <!-- <div class="group"><img :src="data.user.profile" /></div> -->
-            <div style="margin-top: 13px">
-              <span style="font-size: 14px; font-weight: 500">{{ data.session.memName }}</span>
-            </div>
-            <div style="margin-top: 5px">
-              <span style="font-size: 12px; font-weight: 500">{{ data.companyName }}</span>
-            </div>
-            <div style="margin-top: 5px">
-              <span style="font-size: 12px; font-weight: 400">{{ data.deptName }}</span>
-            </div>
-          </div>
-          
         </div>
-        <div style="text-align: center;">
-          <el-button style="text-align: center; background-color: #444; color: white; font-weight: bolder;" size="large" type="default" @click="goGuide">지킴e 이용가이드</el-button>
-        </div>
-        <br/>
-        
       </div>
-      
+
       <ul class="menu">
-        <li style="display: block; text-align: center;">
-          <!-- <a href="https://guide.zkeep.space" target="_blank"><button>지킴e 이용가이드</button></a> -->
-          
-        </li>
+        <!-- 대시보드 -->
         <li v-if="showDashboard()" :class="{ on: isMenuActive('ManagementDashboard') }">
           <router-link :to="{ name: 'ManagementDashboard' }">
-            <img v-if="!store.getters['getNav'] && !isMenuActive('ManagementDashboard')" class="side-icon" alt="approval" src="../../assets/icon/fill/fill_piechart.svg" />
-            <img v-if="store.getters['getNav'] || isMenuActive('ManagementDashboard')" class="side-icon" alt="piechart" src="../../assets/icon/piechart.svg" />
+            <img class="side-icon" alt="dashboard" src="../../assets/icon/piechart.svg" />
             <h3 class="check-tit hiden">대쉬보드</h3>
           </router-link>
         </li>
-        <li v-if="showCustomerGroup()" style="display: block" :class="{ on: isMenuActive('ManagementCustomercompany') || isMenuActive('ManagementCustomer') || isMenuActive('ManagementCustomerTotal')}">
-          <router-link :to="customerDefaultRoute()">
-            <div class="icon">
-              <img
-                v-if="!store.getters['getNav'] && !isMenuActive('ManagementCustomercompany') && !isMenuActive('ManagementCustomer') && !isMenuActive('ManagementCustomerTotal')"
-                class="side-icon"
-                alt="approval"
-                src="../../assets/icon/fill/fill_team.svg"
-              />
-              <img v-if="store.getters['getNav'] || isMenuActive('ManagementCustomercompany') || isMenuActive('ManagementCustomer') || isMenuActive('ManagementCustomerTotal')" class="side-icon" alt="team" src="../../assets/icon/team.svg" />
-            </div>
-            <h3 class="check-tit hiden">고객관리</h3>
-          </router-link>
-          <ul class="subtit-ul">
+
+        <!-- 고객 관리 -->
+        <li
+          v-if="showCustomerGroup()"
+          style="display: block"
+          :class="{ on: isMenuActive('ManagementCustomercompany') || isMenuActive('ManagementCustomer') || isMenuActive('ManagementCustomerTotal') }"
+        >
+          <div class="group-hd">
+            <span class="check-tit hiden">고객 관리</span>
+            <button class="group-toggle hiden" @click.stop="toggleGroup('customer')">{{ collapsedGroups.has('customer') ? '▸' : '▾' }}</button>
+          </div>
+          <ul class="subtit-ul" v-show="!collapsedGroups.has('customer')">
             <li class="subtit-mi" v-if="showCustomerSub('ManagementCustomerTotal')">
               <router-link :to="{ name: 'ManagementCustomerTotal' }">
+                <img class="sub-icon" src="../../assets/icon/inspect.svg" alt="" />
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementCustomerTotal') }">점검대상관리</span>
               </router-link>
             </li>
             <li class="subtit-mi" v-if="showCustomerSub('ManagementCustomer')">
               <router-link :to="{ name: 'ManagementCustomer' }">
+                <img class="sub-icon" src="../../assets/icon/document.svg" alt="" />
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementCustomer') }">계약관리</span>
               </router-link>
             </li>
             <li class="subtit-mi" v-if="showCustomerSub('ManagementCustomercompany')">
               <router-link :to="{ name: 'ManagementCustomercompany' }">
+                <img class="sub-icon" src="../../assets/icon/team.svg" alt="" />
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementCustomercompany') }">고객현황</span>
               </router-link>
             </li>
           </ul>
         </li>
-        <li style="display: block" :class="{ on: isMenuActive('ManagementBillTarget') || isMenuActive('ManagementBilling') || isMenuActive('ManagementGiro') || isMenuActive('ManagementCms') || isMenuActive('ManagementDeposit') || isMenuActive('ManagementTax') }">
-          <router-link :to="salesDefaultRoute()">
-            <img
-              v-if="!store.getters['getNav'] && !isMenuActive('ManagementBillTarget') && !isMenuActive('ManagementBilling') && !isMenuActive('ManagementGiro') || isMenuActive('ManagementCms')"
-              class="side-icon"
-              alt="approval"
-              src="../../assets/icon/fill/fill_document.svg"
-            />
-            <img
-              v-if="store.getters['getNav'] || isMenuActive('ManagementBillTarget') || isMenuActive('ManagementBilling') || isMenuActive('ManagementGiro') || isMenuActive('ManagementCms')"
-              class="side-icon"
-              alt="document"
-              src="../../assets/icon/document.svg"
-            />
-            <h3 class="check-tit hiden">매출관리</h3>
-          </router-link>
-          <ul class="subtit-ul">
+
+        <!-- 매출 관리 -->
+        <li
+          style="display: block"
+          :class="{ on: isMenuActive('ManagementBillTarget') || isMenuActive('ManagementBilling') || isMenuActive('ManagementGiro') || isMenuActive('ManagementCms') || isMenuActive('ManagementDeposit') || isMenuActive('ManagementTax') }"
+        >
+          <div class="group-hd">
+            <span class="check-tit hiden">매출 관리</span>
+            <button class="group-toggle hiden" @click.stop="toggleGroup('sales')">{{ collapsedGroups.has('sales') ? '▸' : '▾' }}</button>
+          </div>
+          <ul class="subtit-ul" v-show="!collapsedGroups.has('sales')">
             <li class="subtit-mi" v-if="showSalesSub('ManagementBillTarget')">
               <router-link :to="{ name: 'ManagementBillTarget' }">
+                <img class="sub-icon" src="../../assets/icon/piechart.svg" alt="" />
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementBillTarget') }">매출 실행</span>
               </router-link>
             </li>
             <li class="subtit-mi" v-if="showSalesSub('ManagementBilling')">
               <router-link :to="{ name: 'ManagementBilling' }">
+                <img class="sub-icon" src="../../assets/icon/document.svg" alt="" />
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementBilling') }">매출 현황</span>
               </router-link>
             </li>
             <li class="subtit-mi" v-if="showSalesSub('ManagementGiro')">
               <router-link :to="{ name: 'ManagementGiro' }">
+                <img class="sub-icon" src="../../assets/icon/approval.svg" alt="" />
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementGiro') }">지로 관리</span>
               </router-link>
             </li>
             <li class="subtit-mi">
               <router-link :to="{ name: 'ManagementCms' }">
+                <img class="sub-icon" src="../../assets/icon/approval.svg" alt="" />
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementCms') }">CMS 관리</span>
               </router-link>
             </li>
-            
           </ul>
         </li>
-        <li style="display: block" :class="{ on: isMenuActive('ManagementBuilding') || isMenuActive('ManagementInspect') || isMenuActive('ManagementInspectDefect')}"> 
-          <router-link :to="{ name: 'ManagementBuilding' }">
-            <img v-if="!store.getters['getNav'] && !isMenuActive('ManagementInspect') && !isMenuActive('ManagementInspectTreat') &&  !isMenuActive('ManagementBuilding')" style="width:20px;" class="side-icon" alt="approval" src="../../assets/icon/fill/fill_inspect.svg" />
-            <img v-if="store.getters['getNav'] || isMenuActive('ManagementInspect') || isMenuActive('ManagementInspectDefect') || isMenuActive('ManagementBuilding')" style="width:20px;" class="side-icon" alt="setting" src="../../assets/icon/inspect.svg" />
-            <h3 class="check-tit hiden">안전관리</h3>
-          </router-link>
-          <ul class="subtit-ul">
+
+        <!-- 안전 관리 -->
+        <li
+          style="display: block"
+          :class="{ on: isMenuActive('ManagementBuilding') || isMenuActive('ManagementInspect') || isMenuActive('ManagementInspectDefect') }"
+        >
+          <div class="group-hd">
+            <span class="check-tit hiden">안전 관리</span>
+            <button class="group-toggle hiden" @click.stop="toggleGroup('safety')">{{ collapsedGroups.has('safety') ? '▸' : '▾' }}</button>
+          </div>
+          <ul class="subtit-ul" v-show="!collapsedGroups.has('safety')">
             <li class="subtit-mi">
               <router-link :to="{ name: 'ManagementBuilding' }">
+                <img class="sub-icon" src="../../assets/icon/inspect.svg" alt="" />
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementBuilding') }">설비현황</span>
               </router-link>
             </li>
             <li class="subtit-mi">
               <router-link :to="{ name: 'ManagementInspect' }">
+                <img class="sub-icon" src="../../assets/icon/inspect.svg" alt="" />
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementInspect') }">점검관리</span>
               </router-link>
             </li>
             <li class="subtit-mi" v-if="showSafetySub('ManagementInspectDefect')">
               <router-link :to="{ name: 'ManagementInspectDefect' }">
+                <img class="sub-icon" src="../../assets/icon/lock.svg" alt="" />
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementInspectDefect') }">결함관리</span>
               </router-link>
             </li>
-            <!-- <li class="subtit-mi">
-              <router-link :to="{ name: 'ManagementSlowCharger' }">
-                <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementSlowCharger') }">완속충전기현황</span>
-              </router-link>
-            </li> -->
           </ul>
         </li>
+
+        <!-- 사업자 관리 -->
         <li
           style="display: block"
           :class="{ on: isMenuActive('ManagementCompanyinfo') || isMenuActive('ManagementCompanylicene') || isMenuActive('ManagementUser') || isMenuActive('ManagementDepartment') }"
         >
-          <router-link :to="companyDefaultRoute()">
-            <img
-              v-if="
-                !store.getters['getNav'] &&
-                !isMenuActive('ManagementCompanyinfo') &&
-                !isMenuActive('ManagementCompanylicene') &&
-                !isMenuActive('ManagementUser') &&
-                !isMenuActive('ManagementDepartment')
-              "
-              class="side-icon"
-              alt="approval"
-              src="../../assets/icon/fill/fill_approval.svg"
-            />
-            <img
-              v-if="
-                store.getters['getNav'] || isMenuActive('ManagementCompanyinfo') || isMenuActive('ManagementCompanylicene') || isMenuActive('ManagementUser') || isMenuActive('ManagementDepartment')
-              "
-              class="side-icon"
-              alt="approval"
-              src="../../assets/icon/approval.svg"
-            />
-            <h3 class="check-tit hiden">사업자 관리</h3>
-          </router-link>
-          <ul class="subtit-ul">
+          <div class="group-hd">
+            <span class="check-tit hiden">사업자 관리</span>
+            <button class="group-toggle hiden" @click.stop="toggleGroup('company')">{{ collapsedGroups.has('company') ? '▸' : '▾' }}</button>
+          </div>
+          <ul class="subtit-ul" v-show="!collapsedGroups.has('company')">
             <li class="subtit-mi" v-if="showCompanySub('ManagementCompanyinfo')">
               <router-link :to="{ name: 'ManagementCompanyinfo' }">
+                <img class="sub-icon" src="../../assets/icon/approval.svg" alt="" />
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementCompanyinfo') }">기본정보 관리</span>
               </router-link>
             </li>
             <li class="subtit-mi" v-if="showCompanySub('ManagementCompanylicene')">
               <router-link :to="{ name: 'ManagementCompanylicene' }">
+                <img class="sub-icon" src="../../assets/icon/document.svg" alt="" />
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementCompanylicene') }">보유면허 관리</span>
               </router-link>
             </li>
             <li class="subtit-mi" v-if="showCompanySub('ManagementUser')">
               <router-link :to="{ name: 'ManagementUser' }">
+                <img class="sub-icon" src="../../assets/icon/team.svg" alt="" />
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementUser') }">소속회원 관리</span>
               </router-link>
             </li>
             <li class="subtit-mi" v-if="showCompanySub('ManagementDepartment')">
               <router-link :to="{ name: 'ManagementDepartment' }">
+                <img class="sub-icon" src="../../assets/icon/team.svg" alt="" />
                 <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementDepartment') }">조직 관리</span>
               </router-link>
             </li>
           </ul>
         </li>
-      </ul>
-      <!-- <ul class="menu" style="border-top: 1px solid #e7e7e7; padding-top: 5px;">
-        <li style="display: block" :class="{ on: isMenuActive('ManagementSlowCharger') || isMenuActive('ManagementTfUser')}">
-          <router-link :to="{ name: 'ManagementSlowCharger' }">
-            <img v-if="!store.getters['getNav'] && !isMenuActive('ManagementSlowCharger') && !isMenuActive('ManagementTfUser')" style="width:20px;" class="side-icon" alt="approval" src="../../assets/icon/fill/fill_charger.png" />
-            <img v-if="store.getters['getNav'] || isMenuActive('ManagementSlowCharger') || isMenuActive('ManagementTfUser')" style="width:20px;" class="side-icon" alt="setting" src="../../assets/icon/charger.png" />
-            <h3 class="check-tit hiden">완속충전기</h3>
-          </router-link>
-          <ul class="subtit-ul">
+
+        <!-- 게시판 -->
+        <li
+          style="display: block"
+          :class="{ on: isMenuActive('ManagementNotice') || isMenuActive('ManagementBoardManage') || isMenuActive('ManagementInquiry') || isMenuActive('Equipment') || route.name === 'BoardPost' || route.name === 'BoardPostDetail' || route.name === 'BoardPostAdd' }"
+        >
+          <div class="group-hd">
+            <span class="check-tit hiden">게시판</span>
+            <button class="group-toggle hiden" @click.stop="toggleGroup('board')">{{ collapsedGroups.has('board') ? '▸' : '▾' }}</button>
+          </div>
+          <ul class="subtit-ul" v-show="!collapsedGroups.has('board')">
             <li class="subtit-mi">
-              <router-link :to="{ name: 'ManagementSlowCharger' }">
-                <span class="sub-check-tit hiden" style="font-size: 13px;" :class="{ subtit: isMenuActive('ManagementSlowCharger') }">완속충전기현황</span>
+              <router-link :to="{ name: 'ManagementNotice' }">
+                <img class="sub-icon" src="../../assets/icon/conversation.svg" alt="" />
+                <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementNotice') }">공지사항</span>
               </router-link>
             </li>
-            <li class="subtit-mi">
-              <router-link :to="{ name: 'ManagementTfUser' }">
-                <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementTfUser') }">점검자현황</span>
+            <li class="subtit-mi" v-if="showBoardSub('ManagementBoardManage')">
+              <router-link :to="{ name: 'ManagementBoardManage' }">
+                <img class="sub-icon" src="../../assets/icon/document.svg" alt="" />
+                <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementBoardManage') }">게시판 관리 <em v-if="!isPlanMax" class="max-badge">MAX</em></span>
               </router-link>
             </li>
-            
+            <li class="subtit-mi" v-if="showBoardSub('ManagementInquiry')">
+              <router-link :to="{ name: 'ManagementInquiry' }">
+                <img class="sub-icon" src="../../assets/icon/conversation.svg" alt="" />
+                <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('ManagementInquiry') }">문의관리</span>
+              </router-link>
+            </li>
+            <li class="subtit-mi" v-if="showBoardSub('Equipment')">
+              <router-link :to="{ name: 'Equipment' }">
+                <img class="sub-icon" src="../../assets/icon/setting.svg" alt="" />
+                <span class="sub-check-tit hiden" :class="{ subtit: isMenuActive('Equipment') }">장비관리 <em v-if="!isPlanMax" class="max-badge">MAX</em></span>
+              </router-link>
+            </li>
+            <li class="subtit-mi" v-for="board in compBoards" :key="board.boardSeq">
+              <router-link :to="{ name: 'BoardPost', params: { boardSeq: board.boardSeq } }">
+                <img class="sub-icon" src="../../assets/icon/document.svg" alt="" />
+                <span class="sub-check-tit hiden" :class="{ subtit: isBoardActive(board.boardSeq) }">{{ board.boardName }}</span>
+              </router-link>
+            </li>
           </ul>
         </li>
-      </ul> -->
+      </ul>
+
+      <div class="sidebar-footer hiden">
+        <button class="sidebar-help-btn" @click="goGuide">
+          <span class="help-circle">?</span>
+          <span class="help-label">지킴E 이용가이드</span>
+        </button>
+      </div>
     </nav>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import router from '~/router'
 import { Company, Department } from '~/models'
+import Board from '~/models/board'
 import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 import { visibleInGroup, defaultRouteForGroup, hasVisibleRoutes, canView } from '~/access/menuRules'
@@ -248,28 +242,19 @@ const data = reactive({
 })
 
 onMounted(async () => {
-  // store.commit('setLogout')
   data.session = store.getters['getUser']
   console.log(data.session);
-  // let res = await Company.get(store.getters['getUser'].company)
-  // console.log("@@ checkMenu.vue");
-  // console.log(store.getters['getUser']);
-  //let res = await Company.get(store.getters['getUser'].compSeq)
   let company = store.getters['getCompany']
   data.companyName = company.compName
   data.company = company
   console.log(company.compName);
 
-  //data.companyName = res.item.name
-  // let res2 = await Department.get(store.getters['getUser'].department)
-  // if (res2.item != null) {
-  //   data.departmentName = res2.item.name
-  // }
-  // data.company = store.getters['getCompany']
+  try {
+    const boardRes = await Board.listBoards()
+    compBoards.value = boardRes.list ?? []
+  } catch (e) {}
 })
 
-// const isWork = () => data.company.type == Company.type.work
-// const isBuilding = () => data.company.type == Company.type.building
 const compType = parseInt(data.company.compType)
 const isWork = () => compType === Company.type.work
 const isBuilding = () => compType === Company.type.building
@@ -280,6 +265,8 @@ const isMenuActive = (routeName: string) => routeName === route.name
 const goGuide = () => {
   window.open("https://guide.zkeep.space");
 }
+
+const isPlanMax = computed(() => store.getters['getCompany']?.planType === 'MAX')
 
 const getMemType = () => store.getters['getUser']?.memType
 const getHeadFlag = () => store.getters['getUser']?.headFlag
@@ -302,4 +289,37 @@ const showSalesSub = (name: string) => visibleInGroup(getMemType(), 'sales', nam
 const showSafetySub = (name: string) => visibleInGroup(getMemType(), 'safety', name, getHeadFlag(), getSalesFlag())
 
 const showCompanySub = (name: string) => visibleInGroup(getMemType(), 'company', name, getHeadFlag(), getSalesFlag())
+
+const showBoardSub = (name: string) => visibleInGroup(getMemType(), 'board', name, getHeadFlag(), getSalesFlag())
+
+const compBoards = ref<any[]>([])
+const isBoardActive = (boardSeq: number) =>
+  (route.name === 'BoardPost' || route.name === 'BoardPostDetail' || route.name === 'BoardPostAdd') &&
+  String(route.params.boardSeq) === String(boardSeq)
+
+const MENU_STORAGE_KEY = 'zkeep_menu_collapsed'
+const collapsedGroups = ref<Set<string>>(
+  new Set(JSON.parse(localStorage.getItem(MENU_STORAGE_KEY) || '[]'))
+)
+function toggleGroup(key: string) {
+  const s = new Set(collapsedGroups.value)
+  if (s.has(key)) s.delete(key)
+  else s.add(key)
+  collapsedGroups.value = s
+  localStorage.setItem(MENU_STORAGE_KEY, JSON.stringify([...s]))
+}
 </script>
+
+<style scoped>
+.max-badge {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  background: #1890ff;
+  color: #fff;
+  border-radius: 3px;
+  padding: 1px 4px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+</style>

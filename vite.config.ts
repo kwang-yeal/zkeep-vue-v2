@@ -9,6 +9,24 @@ const pathSrc = path.resolve(__dirname, 'src')
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  server: {
+    port: 4000,
+    host: '0.0.0.0',
+    proxy: {
+      '/api': {
+        // target: 'https://site.zkeep.space',  // 운영서버
+        target: 'http://zkeep.my-sharing.com',  // 테스트서버
+        changeOrigin: true,
+        secure: false,
+      },
+      '/webdata': {
+        // target: 'https://site.zkeep.space',  // 운영서버
+        target: 'http://zkeep.my-sharing.com',  // 테스트서버
+        changeOrigin: true,
+        secure: false,
+      },
+    },
+  },
   resolve: {
     alias: {
       '~/': `${pathSrc}/`

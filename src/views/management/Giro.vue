@@ -1,91 +1,51 @@
 <template>
   <Title title="지로 청구 및 관리" />
 
-  <el-descriptions class="margin-top" :column="3" border style="margin-bottom: 10px">
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">대상</div>
-      </template>
-
-      <el-input v-model="data.search.custCompName" placeholder="고객명" style="margin-left: 5px; width: 150px" @keyup.enter="handleEnterKey" />
-      <el-input v-model="data.search.building.bdName" placeholder="건물명" style="margin-left: 5px; width: 150px" @keyup.enter="handleEnterKey" />
-
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">업체관리코드</div>
-      </template>
-      <el-input v-model="data.search.contract.compCntrNo" placeholder="업체관리코드" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">점검자명</div>
-      </template>
-      <el-input v-model="data.search.contract.checkMemName" placeholder="점검자명" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">영업자명</div>
-      </template>
-      <el-input v-model="data.search.contract.salesMemName" placeholder="영업자명" style="margin-left: 5px; width: 200px" @keyup.enter="handleEnterKey" />
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">청구일</div>
-      </template>
-      <el-date-picker style="margin: 0px 10px 0px 0px; height: 24px; width: 150px" v-model="data.page.sdate1" format="YYYY.MM.DD" value-format="YYYYMMDD" />
-      <el-date-picker style="margin: 0px 0px; height: 24px; width: 150px" v-model="data.page.edate1" format="YYYY.MM.DD" value-format="YYYYMMDD" />
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">납부기한</div>
-      </template>
-      <el-date-picker style="margin: 0px 10px 0px 0px; height: 24px; width: 150px" v-model="data.page.sdate2" format="YYYY.MM.DD" value-format="YYYYMMDD" />
-      <el-date-picker style="margin: 0px 0px; height: 24px; width: 150px" v-model="data.page.edate2" format="YYYY.MM.DD" value-format="YYYYMMDD" />
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">상태</div>
-      </template>
-      
-        <el-radio-group v-model="data.search.billStat">
-          <el-radio value="">전체</el-radio>
-          <el-radio value="10">수금</el-radio>
-          <el-radio value="01">미수</el-radio>
-          <el-radio value="02">부분수금</el-radio>
-        </el-radio-group>
-      
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">정렬순서</div>
-      </template>
-      <div style="display: flex; justify-content: space-between">
-      <el-select v-model="data.page.orderBy" placeholder="최신순" size="small" style="margin-left: 5px; width: 200px">
-        <el-option v-for="item in data.orderTypes" :key="item.id" :label="item.name" :value="item.id" />
-      </el-select>
-      <div style="flex: 1; display: flex; align-items: center;">
-          <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
-      </div>
-      </div>
-    </el-descriptions-item>
-    
-  </el-descriptions>
-  <!-- 기능 버튼 영역 -->
-  <div style="display: flex; justify-content: space-between; gap: 5px; margin-bottom: 10px">
-    <div style="flex: 1; text-align: right; gap: 5">
-      <!-- <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: 20px">삭제</el-button> -->
-      <!-- <el-button size="small" type="primary" @click="clickSetting" style="margin-right: 20px">출력설정</el-button> -->
-      <el-button v-if="canWrite" size="small" type="primary" @click="clickGiroMultiInput" style="margin-right: -5px">e지로 업로드</el-button>
+  <div class="filter-toolbar">
+    <el-input size="small" v-model="data.search.custCompName" placeholder="고객명" clearable style="width:110px" @keyup.enter="handleEnterKey" />
+    <el-input size="small" v-model="data.search.building.bdName" placeholder="건물명" clearable style="width:110px" @keyup.enter="handleEnterKey" />
+    <el-input size="small" v-model="data.search.contract.compCntrNo" placeholder="업체관리코드" clearable style="width:120px" @keyup.enter="handleEnterKey" />
+    <el-input size="small" v-model="data.search.contract.checkMemName" placeholder="점검자명" clearable style="width:90px" @keyup.enter="handleEnterKey" />
+    <el-input size="small" v-model="data.search.contract.salesMemName" placeholder="영업자명" clearable style="width:90px" @keyup.enter="handleEnterKey" />
+    <el-select size="small" v-model="data.page.orderBy" placeholder="정렬순서" style="width:100px">
+      <el-option v-for="item in data.orderTypes" :key="item.id" :label="item.name" :value="item.id" />
+    </el-select>
+    <div class="flt-date">
+      <span style="font-size:11.5px;color:#6B7280">청구일</span>
+      <el-date-picker style="width:130px" v-model="data.page.sdate1" format="YYYY.MM.DD" value-format="YYYYMMDD" />
+      <span class="date-sep">~</span>
+      <el-date-picker style="width:130px" v-model="data.page.edate1" format="YYYY.MM.DD" value-format="YYYYMMDD" />
+    </div>
+    <div class="flt-date">
+      <span style="font-size:11.5px;color:#6B7280">납부기한</span>
+      <el-date-picker style="width:130px" v-model="data.page.sdate2" format="YYYY.MM.DD" value-format="YYYYMMDD" />
+      <span class="date-sep">~</span>
+      <el-date-picker style="width:130px" v-model="data.page.edate2" format="YYYY.MM.DD" value-format="YYYYMMDD" />
+    </div>
+    <el-radio-group v-model="data.search.billStat" size="small">
+      <el-radio value="">전체</el-radio>
+      <el-radio value="10">수금</el-radio>
+      <el-radio value="01">미수</el-radio>
+      <el-radio value="02">부분수금</el-radio>
+    </el-radio-group>
+    <div class="flt-actions">
+      <button class="btn-reset" @click="resetSearch">초기화</button>
+      <el-button size="small" type="primary" @click="clickSearch">검색</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="clickGiroMultiInput">e지로 업로드</el-button>
       <el-button v-if="canWrite" size="small" type="primary" @click="clickGiroMulti">지로발행</el-button>
     </div>
   </div>
 
-  <div class="wrapper">
-    <div class="table-wrapper">
-  <!-- 메인 리스트 테이블 영역 -->
-  <h3>검색결과 {{data.total}}건</h3>
-  <el-table :data="data.items" border :height="height(300)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems">
+  <div class="page-card">
+    <div class="page-card-bar">
+      <span class="page-result-count">지로청구 <strong>{{ data.total }}</strong>건</span>
+    </div>
+    <div class="wrapper">
+      <div class="table-wrapper">
+        <el-table :data="data.items" border :height="height(300)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems"
+          class="page-table"
+          :header-cell-style="{ background:'#F8FAFC', color:'#475569', fontWeight:'600', fontSize:'12px', height:'36px', borderColor:'#F1F5F9', padding:'0' }"
+          :cell-style="{ fontSize:'12.5px', color:'#374151', borderColor:'#F1F5F9', height:'36px', padding:'0 8px', boxSizing:'border-box' }">
     <el-table-column type="selection" width="40" align="center" />
     <el-table-column prop="contract.compCntrNo" width="80" align="right" label="고객번호" />
     <el-table-column prop="billTargetName" label="청구단위" align="center" width="80" />
@@ -130,8 +90,9 @@
     <el-table-column prop="contract.taxMemTel" label="연락처" align="left" />
     <el-table-column prop="contract.taxMemEmail" label="이메일" align="left" />
     <el-table-column prop="giroFlagName" label="지로" align="center" width="70" />
-  </el-table>
-  </div>
+        </el-table>
+      </div>
+    </div>
   </div>
 
   <el-dialog v-model="data.visibleSetting" width="800px">
@@ -282,6 +243,19 @@ const handleEnterKey = async (event: any) => {
     event.target.blur();
     await clickSearch();
   }
+}
+
+function resetSearch() {
+  data.search.custCompName = null
+  data.search.building.bdName = null
+  data.search.contract.compCntrNo = null
+  data.search.contract.checkMemName = null
+  data.search.contract.salesMemName = null
+  data.search.billStat = ''
+  data.page.sdate1 = null
+  data.page.edate1 = null
+  data.page.sdate2 = null
+  data.page.edate2 = null
 }
 
 async function clickSearch() {

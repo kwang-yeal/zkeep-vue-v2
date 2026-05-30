@@ -2,6 +2,10 @@ import { createRouter, createWebHistory } from 'vue-router'
 import store from '~/store'
 import { isRouteAllowed, fallbackRoute } from '~/access/menuRules'
 import FindId from '~/views/FindId.vue'
+import MypageSubscription from '~/views/mypage/Subscription.vue'
+import MypagePayments from '~/views/mypage/Payments.vue'
+import MypageTerms from '~/views/mypage/Terms.vue'
+import TermsAgree from '~/views/TermsAgree.vue'
 import ManagementBillTarget from '~/views/management/BillTarget.vue'  //매출 실행
 import ManagementBilling from '~/views/management/Billing.vue'  //매출 현황
 import ManagementBuilding from '~/views/management/Building.vue'  //설비현황
@@ -30,6 +34,17 @@ import ManagementUser from '~/views/management/User.vue'
 import ManagementTfUser from '~/views/management/TfUser.vue'
 import SignIn from '~/views/SignIn.vue'
 import SignUp from '~/views/SignUp.vue'
+import ManagementNotice from '~/views/management/Notice.vue'
+import ManagementNoticeDetail from '~/views/management/NoticeDetail.vue'
+import ManagementNoticeAdd from '~/views/management/NoticeAdd.vue'
+import ManagementBoardManage from '~/views/management/BoardManage.vue'
+import BoardPost from '~/views/management/BoardPost.vue'
+import BoardPostDetail from '~/views/management/BoardPostDetail.vue'
+import BoardPostAdd from '~/views/management/BoardPostAdd.vue'
+import ManagementInquiry from '~/views/management/Inquiry.vue'
+import ManagementEquipment from '~/views/management/Equipment.vue'
+import ManagementEquipmentDetail from '~/views/management/EquipmentDetail.vue'
+import ManagementEquipmentAdd from '~/views/management/EquipmentAdd.vue'
 // import CompanyFormDialog from '~/views/dialog/CompanyFormDialog.vue'
 
 
@@ -204,6 +219,29 @@ const routes = [
     component: ManagementTax,
   },
   {
+    path: '/mypage/subscription',
+    name: 'MypageSubscription',
+    meta: { authorization: ['admin'] },
+    component: MypageSubscription,
+  },
+  {
+    path: '/mypage/payments',
+    name: 'MypagePayments',
+    meta: { authorization: ['admin'] },
+    component: MypagePayments,
+  },
+  {
+    path: '/mypage/terms',
+    name: 'MypageTerms',
+    meta: { authorization: ['admin'] },
+    component: MypageTerms,
+  },
+  {
+    path: '/terms-agree',
+    name: 'TermsAgree',
+    component: TermsAgree,
+  },
+  {
     path: '/report/facility/:bdSeq',
     name: 'ManagementFacility',
     meta: { authorization: ['admin'] },
@@ -215,6 +253,72 @@ const routes = [
     meta: { authorization: ['admin'] },
     component: ManagementChargerFacility,
   },
+  {
+    path: '/management/notice',
+    name: 'ManagementNotice',
+    meta: { authorization: ['admin'] },
+    component: ManagementNotice,
+  },
+  {
+    path: '/management/notice/detail/:noticeType/:noticeSeq',
+    name: 'NoticeDetail',
+    meta: { authorization: ['admin'] },
+    component: ManagementNoticeDetail,
+  },
+  {
+    path: '/management/notice/add',
+    name: 'NoticeAdd',
+    meta: { authorization: ['admin'] },
+    component: ManagementNoticeAdd,
+  },
+  {
+    path: '/management/board-manage',
+    name: 'ManagementBoardManage',
+    meta: { authorization: ['admin'] },
+    component: ManagementBoardManage,
+  },
+  {
+    path: '/management/board/:boardSeq',
+    name: 'BoardPost',
+    meta: { authorization: ['admin'] },
+    component: BoardPost,
+  },
+  {
+    path: '/management/board/:boardSeq/post/:postSeq',
+    name: 'BoardPostDetail',
+    meta: { authorization: ['admin'] },
+    component: BoardPostDetail,
+  },
+  {
+    path: '/management/board/:boardSeq/add',
+    name: 'BoardPostAdd',
+    meta: { authorization: ['admin'] },
+    component: BoardPostAdd,
+  },
+  {
+    path: '/management/inquiry',
+    name: 'ManagementInquiry',
+    meta: { authorization: ['admin'] },
+    component: ManagementInquiry,
+  },
+  {
+    path: '/management/equipment',
+    name: 'Equipment',
+    meta: { authorization: ['admin'] },
+    component: ManagementEquipment,
+  },
+  {
+    path: '/management/equipment/:equipSeq',
+    name: 'EquipmentDetail',
+    meta: { authorization: ['admin'] },
+    component: ManagementEquipmentDetail,
+  },
+  {
+    path: '/management/equipment/add',
+    name: 'EquipmentAdd',
+    meta: { authorization: ['admin'] },
+    component: ManagementEquipmentAdd,
+  },
 
 ]
 
@@ -224,37 +328,44 @@ const router = createRouter({
 })
 
 router.beforeEach(function (to, from, next) {
-  // console.log("to::")
-  // console.log(to)
-  // console.log("to.meta::");
-  // console.log(to.meta)
+  const impersonationToken = to.query.impersonation_token as string
+
+  // BO 관리자의 점검자 앱 접속: impersonation_token이 있으면 기존 세션 초기화 후 SignIn으로
+  if (impersonationToken) {
+    store.commit('setLogout')
+    if (to.path === '/signin') {
+      next()
+    } else {
+      next({ path: '/signin', query: { impersonation_token: impersonationToken }, replace: true })
+    }
+    return
+  }
+
   const { authorization } = to.meta
 
+  const PUBLIC_PATHS = ['/signin', '/signup', '/findid', '/findpasswd', '/join', '/terms-agree']
+
   if (store.state.token == '') {
-    //토큰이 없어도 접속 가능
-    if (to.path === '/signin' || to.path == '/signup' || to.path == '/findid' || to.path == '/findpasswd' || to.path == '/join') {
+    if (PUBLIC_PATHS.includes(to.path)) {
       next()
     } else {
       next('/signin')
     }
+    return
+  }
 
+  // 약관 미동의 상태이면 /terms-agree로 강제 이동 (공개 경로 제외)
+  if (!store.state.termsAgreed && !PUBLIC_PATHS.includes(to.path)) {
+    next('/terms-agree')
     return
   }
 
   const level = store.getters['getLevel']
 
-  // console.log(level)
-  // console.log(authorization)
-
-  // if (authorization != undefined && !authorization.includes(level)) {
-  //   next('/not-found')
-
-  //   return
-  // }
-
   if (to.path === '/signin' || to.path == '/') {
     const user = store.getters['getUser']
     if (user == undefined) {
+      store.commit('setLogout')
       next('/signin')
     } else {
       next(`/management/dashboard`)
@@ -265,8 +376,6 @@ router.beforeEach(function (to, from, next) {
     const headFlag: string = user?.headFlag || ''
     const salesFlag: string = user?.salesFlag || ''
     const routeName: string = String(to.name || '')
-
-    
 
     if (memType && !isRouteAllowed(memType, routeName, headFlag, salesFlag)) {
       next(fallbackRoute(memType, routeName, headFlag, salesFlag))

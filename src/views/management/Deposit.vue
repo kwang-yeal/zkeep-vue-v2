@@ -1,52 +1,42 @@
 <template>
   <Title title="매출 관리" />
 
-  <el-descriptions class="margin-top" :column="3" border style="margin-bottom: 10px">
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">대상</div>
-      </template>
-
-      <el-select size="small" v-model.number="data.search.company" placeholder="사업자" style="width: 150px; margin-right: 5px" @change="changeCompany">
-        <el-option v-for="item in data.companys" :key="item.id" :label="item.name" :value="item.id" />
-      </el-select>
-
-      <el-select size="small" v-model.number="data.search.building" placeholder="건물" style="width: 150px">
-        <el-option v-for="item in data.buildings" :key="item.id" :label="item.name" :value="item.id" />
-      </el-select>
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">납부기한</div>
-      </template>
-      <el-date-picker style="margin: 0px 10px 0px 0px; height: 24px; width: 150px" v-model="data.search.startbilldate" format="YYYY.MM.DD" value-format="YYYY-MM-DD" />
-      <el-date-picker style="margin: 0px 0px; height: 24px; width: 150px" v-model="data.search.endbilldate" format="YYYY.MM.DD" value-format="YYYY-MM-DD" />
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">상태</div>
-      </template>
-      <div style="display: flex; justify-content: space-between">
-        <el-radio-group v-model="data.search.status">
-          <el-radio value="">전체</el-radio>
-          <el-radio value="01">미수</el-radio>
-          <el-radio value="02">부분미수</el-radio>          
-          <el-radio value="10">완납</el-radio>
-        </el-radio-group>
-        <div style="flex: 1; display: flex; align-items: center; justify-content: right">
-          <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
-        </div>
-      </div>
-    </el-descriptions-item>
-  </el-descriptions>
-
-  <div style="display: flex; justify-content: space-between; gap: 5px; margin-bottom: 10px">
-    <div style="flex: 1; text-align: right; gap: 5">
-      <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: 20px">삭제</el-button>          
+  <div class="filter-toolbar">
+    <el-select size="small" v-model.number="data.search.company" placeholder="사업자" clearable style="width:140px" @change="changeCompany">
+      <el-option v-for="item in data.companys" :key="item.id" :label="item.name" :value="item.id" />
+    </el-select>
+    <el-select size="small" v-model.number="data.search.building" placeholder="건물" clearable style="width:140px">
+      <el-option v-for="item in data.buildings" :key="item.id" :label="item.name" :value="item.id" />
+    </el-select>
+    <div class="flt-date">
+      <span style="font-size:11.5px;color:#6B7280">납부기한</span>
+      <el-date-picker style="width:130px" v-model="data.search.startbilldate" format="YYYY.MM.DD" value-format="YYYY-MM-DD" />
+      <span class="date-sep">~</span>
+      <el-date-picker style="width:130px" v-model="data.search.endbilldate" format="YYYY.MM.DD" value-format="YYYY-MM-DD" />
+    </div>
+    <el-radio-group v-model="data.search.status" size="small">
+      <el-radio value="">전체</el-radio>
+      <el-radio value="01">미수</el-radio>
+      <el-radio value="02">부분미수</el-radio>
+      <el-radio value="10">완납</el-radio>
+    </el-radio-group>
+    <div class="flt-actions">
+      <button class="btn-reset" @click="resetSearch">초기화</button>
+      <el-button size="small" type="primary" @click="clickSearch">검색</el-button>
+      <el-button size="small" type="danger" @click="clickDeleteMulti">삭제</el-button>
     </div>
   </div>
-  <!-- 메인 리스트 테이블 영역 -->
-  <el-table :data="data.items" border :height="height(300)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList">
+
+  <div class="page-card">
+    <div class="page-card-bar">
+      <span class="page-result-count">미수수금 <strong>{{ data.items?.length ?? 0 }}</strong>건</span>
+    </div>
+    <div class="wrapper">
+      <div class="table-wrapper">
+        <el-table :data="data.items" border :height="height(300)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList"
+          class="page-table"
+          :header-cell-style="{ background:'#F8FAFC', color:'#475569', fontWeight:'600', fontSize:'12px', height:'36px', borderColor:'#F1F5F9', padding:'0' }"
+          :cell-style="{ fontSize:'12.5px', color:'#374151', borderColor:'#F1F5F9', height:'36px', padding:'0 8px', boxSizing:'border-box' }">
     <el-table-column type="selection" width="40" align="center" />
     <el-table-column label="청구대상 월" align="center" width="120">
       <template #default="scope"> 
@@ -86,7 +76,10 @@
     <el-table-column prop="taxMemName" label="담당자" align="left" width="80" />
     <el-table-column prop="taxMemTel" label="연락처" align="left" />
     <el-table-column prop="taxMemEmail" label="이메일" align="left" />
-  </el-table>
+        </el-table>
+      </div>
+    </div>
+  </div>
 
   <!-- 수금 상세 -->
   <el-dialog v-model="deposit.visible" width="800px">
@@ -304,6 +297,14 @@ const data = reactive({
   ],
   index: -1
 })
+
+function resetSearch() {
+  data.search.company = null
+  data.search.building = null
+  data.search.startbilldate = null
+  data.search.endbilldate = null
+  data.search.status = ''
+}
 
 async function clickSearch() {
   await getItems(true)

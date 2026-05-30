@@ -96,7 +96,7 @@ request.interceptors.response.use(
       // const response = error.response;
       const status = error.response.status;
       if(status === 400) {
-        store.commit('clear');
+        store.commit('setLogout');
         router.push({ name: 'SignIn' });
       } else if(status === 500) {
         let msg = "서버 오류가 발생했습니다. \n관리자에게 문의하세요.";

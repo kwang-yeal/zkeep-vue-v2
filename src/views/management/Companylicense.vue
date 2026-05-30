@@ -1,27 +1,20 @@
 <template>
   <Title title="보유면허 관리" />
 
-  <div style="display:flex;justify-content: space-between;gap:5px;margin-bottom:10px;">
-    <!-- <el-select size="small" v-model.number="data.search.licensecategory" placeholder="면허 종류" style="width:150px;">
-      <el-option
-        v-for="item in data.licensecategorys"
-        :key="item.id"
-        :label="item.name"
-        :value="item.id"
-      />
-    </el-select>
-
-    <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button> -->
-
-    <div style="flex: 1; text-align: right; gap: 5">
-      <el-button v-if="canWrite" size="small" type="danger" @click="clickDeleteMulti" style="margin-right: -5px">삭제</el-button>
-      <el-button v-if="canWrite" size="small" type="success" @click="clickInsert">등록</el-button>
+  <div class="page-card">
+    <div class="page-card-bar">
+      <span class="page-result-count">면허 <strong>{{ data.items?.length ?? 0 }}</strong>건</span>
+      <div class="flt-actions" style="margin-left:auto">
+        <el-button v-if="canWrite" size="small" type="danger" @click="clickDeleteMulti">삭제</el-button>
+        <el-button v-if="canWrite" size="small" type="success" @click="clickInsert">등록</el-button>
+      </div>
     </div>
-  </div>
-
-  <div class="wrapper">
-    <div class="table-wrapper">
-  <el-table :data="data.items" border :height="height(235)" @row-click="clickUpdate"  ref="listRef" @selection-change="changeList">
+    <div class="wrapper">
+      <div class="table-wrapper">
+        <el-table :data="data.items" border :height="height(235)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList"
+          class="page-table"
+          :header-cell-style="{ background:'#F8FAFC', color:'#475569', fontWeight:'600', fontSize:'12px', height:'36px', borderColor:'#F1F5F9', padding:'0' }"
+          :cell-style="{ fontSize:'12.5px', color:'#374151', borderColor:'#F1F5F9', height:'36px', padding:'0 8px', boxSizing:'border-box' }">
     <el-table-column type="selection" width="40" align="center" />    
     <el-table-column prop="lcTypeName" label="면허 종류" align="left" />
     <el-table-column label="취득일" align="center" width="120">
@@ -36,8 +29,9 @@
         {{util.timestampToDate(scope.row.regDtm)}}
       </template>
     </el-table-column>
-  </el-table>
-  </div>
+        </el-table>
+      </div>
+    </div>
   </div>
 
   <el-dialog

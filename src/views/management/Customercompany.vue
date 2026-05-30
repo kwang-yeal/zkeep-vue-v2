@@ -2,49 +2,53 @@
 <template>
   <Title title="고객 현황" />
 
-  <div style="display: flex; justify-content: space-between; gap: 5px; margin-bottom: 10px">
-    <!-- <el-date-picker v-model="data.search.startdate" type="date" size="small" style="width: 120px" format="YYYY.MM.DD" value-format="YYYY-MM-DD" />
-    ~
-    <el-date-picker v-model="data.search.enddate" type="date" size="small" style="width: 120px" format="YYYY.MM.DD" value-format="YYYY-MM-DD" /> -->
-
-    <el-input v-model="data.search.compName" placeholder="업체명" style="margin-left: 5px; width: 300px" @keyup.enter="handleEnterKey" />
-    <el-input v-model="data.search.ceoName" placeholder="대표자명" style="margin-left: 5px; width: 300px" @keyup.enter="handleEnterKey" />
-    <el-input v-model="data.search.bizNo" placeholder="사업자번호" style="margin-left: 5px; width: 300px" @keyup.enter="handleEnterKey" />
-
-    <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
-
-    <div style="flex: 1; text-align: right; gap: 5">
-      <el-button v-if="canWrite" size="small" type="warning" @click="clickExcel" style="margin-right: -5px">엑셀</el-button>
-      <!-- <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: -5px">삭제</el-button> -->
-      <!-- <el-button size="small" type="success" @click="clickInsert">등록</el-button> -->
-      <el-button v-if="canWrite" size="small" type="success" @click="clickSingle">등록</el-button>
+  <div class="filter-toolbar">
+    <el-input size="small" v-model="data.search.compName" placeholder="업체명" clearable style="width:160px" @keyup.enter="handleEnterKey" />
+    <el-input size="small" v-model="data.search.ceoName" placeholder="대표자명" clearable style="width:130px" @keyup.enter="handleEnterKey" />
+    <el-input size="small" v-model="data.search.bizNo" placeholder="사업자번호" clearable style="width:140px" @keyup.enter="handleEnterKey" />
+    <div class="flt-actions">
+      <button class="btn-reset" @click="resetSearch">초기화</button>
+      <button class="btn-search" @click="clickSearch">검색</button>
+      <el-button v-if="canWrite" size="small" @click="clickExcel">엑셀</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="clickSingle">등록</el-button>
     </div>
   </div>
-  <!-- 고객 리스트 테이블 -->
-  <div class="wrapper">
-    <div class="table-wrapper">
-  <el-table :data="data.items" border :height="height(235)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems">
-    <el-table-column type="selection" width="40" align="center" />
-    <el-table-column prop="compName" label="고객명" align="left" min-width="100" />
-    <el-table-column prop="ceoName" label="대표자" align="left" min-width="80" />
-    <el-table-column prop="bizNo" label="사업자번호" align="left" width="120" />
-    <el-table-column label="주소" align="left">
-      <template #default="scope"> {{ scope.row.compAddr }} {{ scope.row.compAddrDtl }} </template>
-    </el-table-column>
-    <el-table-column label="보유건물수" align="right" width="80">
-      <template #default="scope">
-        {{ scope.row.buildingCnt }}
-      </template>
-    </el-table-column>
-    <!-- <el-table-column prop="date" label="등록일" align="center" width="150" :formatter="util.tableDatetime" /> -->
-    <!-- <el-table-column prop="regDtm" label="등록일" align="center" width="150" :formatter="util.timestampToDate" /> -->
-    <el-table-column prop="regDtm" label="등록일" align="center" width="150">
-      <template #default="scope">
-        {{ util.timestampToDate(scope.row.regDtm) }}
-      </template>
-    </el-table-column>
-  </el-table>
-  </div>
+
+  <div class="page-card">
+    <div class="page-card-bar">
+      <span class="page-result-count">고객 <strong>{{ data.total }}</strong>개사</span>
+    </div>
+    <div class="wrapper">
+      <div class="table-wrapper">
+        <el-table
+          size="small"
+          :data="data.items"
+          border
+          :height="height(300)"
+          @row-click="clickUpdate"
+          ref="listRef"
+          @selection-change="changeList"
+          v-infinite="getItems"
+          class="page-table"
+          :header-cell-style="{ background:'#F8FAFC', color:'#475569', fontWeight:'600', fontSize:'12px', height:'36px', borderColor:'#F1F5F9', padding:'0' }"
+          :cell-style="{ fontSize:'12.5px', color:'#374151', borderColor:'#F1F5F9', height:'36px', padding:'0 8px', boxSizing:'border-box' }"
+        >
+          <el-table-column type="selection" width="40" align="center" />
+          <el-table-column prop="compName" label="고객명" align="left" min-width="120" show-overflow-tooltip />
+          <el-table-column prop="ceoName" label="대표자" align="left" min-width="80" show-overflow-tooltip />
+          <el-table-column prop="bizNo" label="사업자번호" align="center" width="120" />
+          <el-table-column label="주소" align="left" min-width="200" show-overflow-tooltip>
+            <template #default="scope">{{ scope.row.compAddr }} {{ scope.row.compAddrDtl }}</template>
+          </el-table-column>
+          <el-table-column label="보유건물수" align="center" width="90">
+            <template #default="scope">{{ scope.row.buildingCnt }}</template>
+          </el-table-column>
+          <el-table-column label="등록일" align="center" width="110">
+            <template #default="scope">{{ util.timestampToDate(scope.row.regDtm) }}</template>
+          </el-table-column>
+        </el-table>
+      </div>
+    </div>
   </div>
 
   <!-- 고객 등록 1단계 다이얼로그 -->
@@ -406,6 +410,13 @@ const handleEnterKey = async (event) => {
  */
 async function clickSearch() {
   await getItems(true)
+}
+
+function resetSearch() {
+  data.search.compName = ''
+  data.search.ceoName = ''
+  data.search.bizNo = ''
+  clickSearch()
 }
 
 /**

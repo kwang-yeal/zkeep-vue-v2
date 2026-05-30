@@ -33,19 +33,52 @@
 <script setup lang="ts">
 import { reactive, onMounted } from 'vue'
 import { useStore } from 'vuex'
+import { useRoute } from 'vue-router'
 import { util } from '~/global'
-import { Login, Company, User } from '~/models'
+import { Login, Company, User, Customer, Terms } from '~/models'
 import router from '~/router'
 import { Lock, UserFilled } from '@element-plus/icons-vue'
 
 const store = useStore()
+const route = useRoute()
 
 const item = reactive({
   memId: '',
   memPwd: '',
 })
 
-onMounted(async () => {})
+onMounted(async () => {
+  const impersonationToken = route.query.impersonation_token as string
+  if (impersonationToken) {
+    store.commit('setToken', impersonationToken)
+    try {
+      const res = await User.getMyInfo()
+      if (res?.result?.code === 1 && res.member) {
+        store.commit('setLogin', { token: impersonationToken, user: res.member })
+        try {
+          const compRes = await Customer.getMyCompany()
+          if (compRes?.result?.code === 1) {
+            store.commit('setCompany', compRes.company)
+          }
+        } catch (e) {}
+        // 약관 동의 상태 확인 (impersonation도 동의 필요)
+        try {
+          const termsRes = await Terms.getAgreeStatus()
+          store.commit('setTermsAgreed', termsRes?.result?.code === 1 && termsRes.allAgreed === true)
+        } catch (e) {
+          store.commit('setTermsAgreed', false)
+        }
+        router.replace('/management/dashboard')
+      } else {
+        store.commit('setLogout')
+        util.alert('유효하지 않은 접속 정보입니다.')
+      }
+    } catch (e) {
+      store.commit('setLogout')
+      console.error(e)
+    }
+  }
+})
 
 const handleEnterKey = async (event) => {
   if(event.target) {
@@ -85,6 +118,18 @@ async function clickSignin() {
     let company = res.loginCompany;
     console.log(company);
     store.commit('setCompany', company)
+
+    // 필수 약관 동의 여부 확인
+    try {
+      const termsRes = await Terms.getAgreeStatus()
+      if (termsRes?.result?.code === 1 && termsRes.allAgreed) {
+        store.commit('setTermsAgreed', true)
+      } else {
+        store.commit('setTermsAgreed', false)
+      }
+    } catch (e) {
+      store.commit('setTermsAgreed', false)
+    }
 
     router.push('/')
   }

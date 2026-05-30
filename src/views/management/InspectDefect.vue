@@ -30,127 +30,46 @@
     </y-tr>
   </y-table> -->
 
-  <div>
-    <el-descriptions class="margin-top" :column="3" border style="margin-bottom: 10px">
-      <el-descriptions-item>
-        <template #label>
-          <div style="text-align: center">점검기간</div>
-        </template>
-        <div class="date-range-block">
-          <div class="date-range-row">
-            <el-radio-group v-model="data.dateRangeMode" @change="onDateRangeModeChange">
-              <el-radio-button label="all">전체</el-radio-button>
-              <el-radio-button label="7days">7일간</el-radio-button>
-              <el-radio-button label="month">이번달</el-radio-button>
-            </el-radio-group>
-          </div>
-          <div class="date-range-row">
-            <el-date-picker
-              v-model="data.dateRange"
-              type="daterange"
-              unlink-panels
-              range-separator="~"
-              start-placeholder="시작일"
-              end-placeholder="종료일"
-              format="YYYY-MM-DD"
-              value-format="YYYYMMDD"
-              style="width: 300px"
-            />
-          </div>
-        </div>
-      </el-descriptions-item>
-      <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">조치상태</div>
-      </template>
-      <div class="treat-line">
-        <div class="treat-row">
-          <el-checkbox v-model="data.allTreatStatChecked" label="전체" @change="checkTreatStat" />
-          <el-checkbox-group v-model="data.treatStatList" @change="changeTreatStatCheck" class="treat-group">
-            <el-checkbox
-              v-for="item in data.treatStats"
-              :key="item.id"
-              :value="item.id"
-              size="small"
-            >
-              {{ item.name }}
-            </el-checkbox>
-          </el-checkbox-group>
-        </div>
-      </div>
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">점검주기</div>
-      </template>
-      <div class="treat-line">
-        <div class="treat-row">
-          <el-checkbox v-model="data.allIntervalTypeChecked" label="전체" @change="checkIntervalType" />
-          <el-checkbox-group v-model="data.intervalTypeList" @change="changeIntervalTypeCheck" class="treat-group">
-            <el-checkbox
-              v-for="item in data.intervalTypes"
-              :key="item.id"
-              :value="item.id"
-              size="small"
-            >
-              {{ item.name }}
-            </el-checkbox>
-          </el-checkbox-group>
-        </div>
-      </div>
-    </el-descriptions-item>
-      <el-descriptions-item>
-        <template #label>
-          <div style="text-align: center">대상</div>
-        </template>
-        <el-input v-model="data.search.building.bdName" placeholder="건물명" style="margin-left: 5px; width: 150px"
-          @keyup.enter="clickSearch" />
-      </el-descriptions-item>
-      <el-descriptions-item>
-        <template #label>
-          <div style="text-align: center">점검자명</div>
-        </template>
-        <el-input v-model="data.search.insMember.memName" placeholder="점검자" style="margin-left: 5px; width: 150px"
-          @keyup.enter="clickSearch" />
-
-      </el-descriptions-item>
-      <el-descriptions-item>
-        <template #label>
-          <div style="text-align: center">조치자명</div>
-        </template>
-        <el-input v-model="data.search.treatMember.memName" placeholder="조치자" style="margin-left: 5px; width: 150px"
-          @keyup.enter="clickSearch" />
-
-      </el-descriptions-item>
-      <!-- <el-descriptions-item>
-        <template #label>
-          <div style="text-align: center">점검상태</div>
-        </template>
-        <el-select size="small" v-model="data.search.insStat" placeholder="상태" style="width: 100px">
-          <el-option v-for="item in data.statuss" :key="item.id" :label="item.name" :value="item.id" />
-        </el-select>
-        <div style="display: flex; align-items: center; justify-content: right">
-          <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
-        </div>
-
-      </el-descriptions-item> -->
-
-
-      <!-- <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button> -->
-       
-      
-    </el-descriptions>
-    <div class="search-actions">
-      <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
+  <div class="filter-toolbar">
+    <el-radio-group v-model="data.dateRangeMode" size="small" @change="onDateRangeModeChange">
+      <el-radio-button label="all">전체</el-radio-button>
+      <el-radio-button label="7days">7일간</el-radio-button>
+      <el-radio-button label="month">이번달</el-radio-button>
+    </el-radio-group>
+    <div class="flt-date">
+      <el-date-picker
+        v-model="data.dateRange"
+        type="daterange"
+        unlink-panels
+        range-separator="~"
+        start-placeholder="시작일"
+        end-placeholder="종료일"
+        format="YYYY-MM-DD"
+        value-format="YYYYMMDD"
+        style="width: 280px"
+      />
+    </div>
+    <el-input size="small" v-model="data.search.building.bdName" placeholder="건물명" clearable style="width:110px" @keyup.enter="clickSearch" />
+    <el-input size="small" v-model="data.search.insMember.memName" placeholder="점검자" clearable style="width:90px" @keyup.enter="clickSearch" />
+    <el-input size="small" v-model="data.search.treatMember.memName" placeholder="조치자" clearable style="width:90px" @keyup.enter="clickSearch" />
+    <div class="flt-actions">
+      <button class="btn-reset" @click="resetSearch">초기화</button>
+      <el-button size="small" type="primary" @click="clickSearch">검색</el-button>
     </div>
   </div>
 
   <!-- <KakaoMap :positions="[[33.450701, 126.570667]]" :positionName="data.positionName" v-if="data.positionName.length > 0" style="margin-bottom: 30px" /> -->
-  <div class="wrapper">
-    <div class="table-wrapper">
-      <h3>검색결과 {{ data.total }}건</h3>
-      <el-table :data="data.items" border :height="height(337)" @row-click="clickUpdate" ref="listRef"
-        @selection-change="changeList" v-infinite="getItems" :infinite-scroll-delay="500">
+  <div class="page-card">
+    <div class="page-card-bar">
+      <span class="page-result-count">결함 <strong>{{ data.total }}</strong>건</span>
+    </div>
+    <div class="wrapper">
+      <div class="table-wrapper">
+        <el-table :data="data.items" border :height="height(337)" @row-click="clickUpdate" ref="listRef"
+          @selection-change="changeList" v-infinite="getItems" :infinite-scroll-delay="500"
+          class="page-table"
+          :header-cell-style="{ background:'#F8FAFC', color:'#475569', fontWeight:'600', fontSize:'12px', height:'36px', borderColor:'#F1F5F9', padding:'0' }"
+          :cell-style="{ fontSize:'12.5px', color:'#374151', borderColor:'#F1F5F9', height:'36px', padding:'0 8px', boxSizing:'border-box' }">
         <el-table-column prop="treatSeq" label="관리번호" align="center" min-width="30" />
         <el-table-column prop="insSeq" label="점검번호" align="center" min-width="30" />
         <el-table-column prop="inspectResult.insName" label="점검지명" align="left" min-width="100" />
@@ -185,7 +104,8 @@
             {{ util.timestampToDate(scope.row.treatDtm) }}
           </template>
         </el-table-column>
-      </el-table>
+        </el-table>
+      </div>
     </div>
   </div>
 
@@ -311,6 +231,15 @@ const data = reactive({
 })
 
 const reportInsert = ref({})
+
+function resetSearch() {
+  data.search.building.bdName = null
+  data.search.insMember.memName = null
+  data.search.treatMember.memName = null
+  data.dateRange = null
+  data.dateRangeMode = 'all'
+  onDateRangeModeChange('all')
+}
 
 async function clickSearch() {
   await getItems(true)

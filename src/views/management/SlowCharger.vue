@@ -1,42 +1,27 @@
 <template>
   <Title title="완속충전기 현황" />
 
-  <div>
-    <el-descriptions class="margin-top" :column="3" border style="margin-bottom: 10px">
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">건물명</div>
-      </template>
-      <el-input v-model="data.search.bdName" placeholder="건물명" style="margin-left: 5px; width: 150px" @keyup.enter="clickSearch" />
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">점검상태</div>
-      </template>
-      <el-select v-model="data.search.checkStat" placeholder="점검상태" size="small" style="margin-left: 5px; width: 100px">
-        <el-option v-for="item in data.checkStats" :key="item.id" :label="item.name" :value="item.id" />
-      </el-select>
-    </el-descriptions-item>
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">점검자명</div>
-      </template>
-      <el-input v-model="data.search.inspectMember.memName" placeholder="점검자명" style="margin-left: 5px; width: 200px" @keyup.enter="clickSearch" />
-      &nbsp;&nbsp;<el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
-    </el-descriptions-item>
-    </el-descriptions>
-    
-
-    <div style="flex: 1; text-align: right; gap: 5">
-      <el-button size="small" type="primary" style="margin-right: -5px">일괄등록</el-button>
-      <!-- <el-button size="small" type="success" @click="clickSingle">등록</el-button> -->
+  <div class="filter-toolbar">
+    <el-input size="small" v-model="data.search.bdName" placeholder="건물명" clearable style="width:130px" @keyup.enter="clickSearch" />
+    <el-select size="small" v-model="data.search.checkStat" placeholder="점검상태" clearable style="width:100px">
+      <el-option v-for="item in data.checkStats" :key="item.id" :label="item.name" :value="item.id" />
+    </el-select>
+    <el-input size="small" v-model="data.search.inspectMember.memName" placeholder="점검자명" clearable style="width:120px" @keyup.enter="clickSearch" />
+    <div class="flt-actions">
+      <button class="btn-reset" @click="resetSearch">초기화</button>
+      <el-button size="small" type="primary" @click="clickSearch">검색</el-button>
     </div>
   </div>
-  <div class="wrapper">
-    <div class="table-wrapper">
-  <h3>검색결과 {{data.total}}건</h3>
-  
-  <el-table :show-overflow-tooltip="true"  :data="data.items" border :height="height(337)" @row-click="clickUpdate" ref="mainListRef" @selection-change="changeList" v-infinite="getItems" :infinite-scroll-delay="500">
+  <div class="page-card">
+    <div class="page-card-bar">
+      <span class="page-result-count">완속충전기 <strong>{{ data.total }}</strong>건</span>
+    </div>
+    <div class="wrapper">
+      <div class="table-wrapper">
+        <el-table :show-overflow-tooltip="true" :data="data.items" border :height="height(337)" @row-click="clickUpdate" ref="mainListRef" @selection-change="changeList" v-infinite="getItems" :infinite-scroll-delay="500"
+          class="page-table"
+          :header-cell-style="{ background:'#F8FAFC', color:'#475569', fontWeight:'600', fontSize:'12px', height:'36px', borderColor:'#F1F5F9', padding:'0' }"
+          :cell-style="{ fontSize:'12.5px', color:'#374151', borderColor:'#F1F5F9', height:'36px', padding:'0 8px', boxSizing:'border-box' }">
     <!-- <el-table-column type="selection" width="40" align="center" /> -->
     <el-table-column prop="bdSeq" label="설비번호" align="left" min-width="20" />
     <el-table-column prop="bdName" label="설비명" align="left" min-width="60"/>
@@ -59,9 +44,10 @@
         <el-button size="small" class="filter-item" type="primary" @click="clickFacility(scope.row.bdSeq)">설비현황</el-button>
       </template>
     </el-table-column>
-  </el-table>  
-</div>
-</div>
+        </el-table>
+      </div>
+    </div>
+  </div>
 <!-- 점검자 정보 -->
 <el-dialog v-model="data.visibleInspector" width="800px">
     <y-table style="margin: 10px 0px">
@@ -179,6 +165,12 @@ const data = reactive({
   {id: '10', name: '점검완료'},
   ],
 })
+
+function resetSearch() {
+  data.search.bdName = null
+  data.search.checkStat = ''
+  data.search.inspectMember.memName = null
+}
 
 async function clickSearch() {
   await getItems(true)

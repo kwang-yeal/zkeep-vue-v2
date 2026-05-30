@@ -87,5 +87,13 @@ export default class Inspect {
         return res
     }
 
+    static async deleteSchedule(insSeq: number) {
+        const res = await request({
+            method: 'POST',
+            url: '/api/v1/building/inspect/schedule/delete',
+            data: { insSeq },
+        })
+        return res
+    }
 
 }

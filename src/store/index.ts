@@ -7,6 +7,7 @@ export default createStore({
     user: null,
     company: null,
     nav: false,
+    termsAgreed: false,
   },
   mutations: {
     setToken(state, value) {
@@ -19,10 +20,14 @@ export default createStore({
     setCompany(state, company) {
       state.company = company
     },
+    setTermsAgreed(state, value: boolean) {
+      state.termsAgreed = value
+    },
     setLogout(state) {
       state.token = ''
       state.user = null
       state.company = null
+      state.termsAgreed = false
     },
     setNav(state) {
       state.nav = !state.nav

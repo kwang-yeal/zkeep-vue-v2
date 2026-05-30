@@ -1,86 +1,60 @@
 <template>
   <Title title="소속회원 관리" />
 
-  <div>
-    <el-descriptions class="margin-top" :column="3" border style="margin-bottom: 10px">
-      <el-descriptions-item>
-        <template #label>
-          <div style="text-align: center">회원상태</div>
-        </template>
-        <el-select v-model="data.search.memStat" size="small" placeholder="회원상태" style="width: 90px">
-          <el-option v-for="item in data.statuss" :key="item.id" :label="item.name" :value="item.id" />
-        </el-select>
-      </el-descriptions-item>
-      <el-descriptions-item>
-        <template #label>
-          <div style="text-align: center">소속</div>
-        </template>
-        <el-select v-model="data.search.compGubun" size="small" placeholder="소속" style="width: 90px">
-          <el-option v-for="item in data.compGubuns" :key="item.id" :label="item.name" :value="item.id" />
-        </el-select>
-      </el-descriptions-item>
-      <el-descriptions-item>
-        <template #label>
-          <div style="text-align: center">권한</div>
-        </template>
-        <el-select size="small" v-model="data.search.memType" placeholder="권한" style="width: 150px">
-          <el-option v-for="item in data.levels" :key="item.id" :label="item.name" :value="item.id" />
-        </el-select>
-      </el-descriptions-item>
-      <el-descriptions-item>
-        <template #label>
-          <div style="text-align: center">조직</div>
-        </template>
-        <el-select size="small" v-model="data.search.deptSeq" placeholder="부서/조직" style="width: 150px">
-          <el-option v-for="item in data.deptList" :key="item.deptSeq" :label="item.deptName" :value="item.deptSeq" />
-        </el-select>
-      </el-descriptions-item>
-      <el-descriptions-item>
-        <template #label>
-          <div style="text-align: center">회원명</div>
-        </template>
-        <el-input v-model="data.search.memName" placeholder="회원명" style="width: 300px" @keyup.enter="handleEnterKey" />
-        &nbsp;&nbsp;<el-button size="small" class="filter-item" type="primary" @click="clickSearch('버튼')">검색</el-button>
-      </el-descriptions-item>
-    </el-descriptions>
-  </div>
-
-  <div style="display: flex; justify-content: space-between; gap: 5px; margin-bottom: 10px">
-    
-    <div style="flex: 1; text-align: right; gap: 5">
-      <el-button v-if="data.search.memStat == '01'" size="small" type="primary" @click="showAcceptDialog" style="margin-right: -5px">가입승인</el-button>
-      <el-button v-if="data.search.memStat == '01'" size="small" type="danger" @click="rejectMember" style="margin-right: -5px">승인거절</el-button>
-      <el-button v-if="canWrite" size="small" type="primary" @click="data.visibleTf = true" style="margin-right: -5px">외부인력추가</el-button>
-      <el-button size="small" type="primary" @click="clickExcel" style="margin-right: -5px">엑셀</el-button>
-      <el-button v-if="canWrite" size="small" type="danger" @click="clickDeleteMulti" style="margin-right: -5px">삭제</el-button>
-      <!-- <el-button size="small" type="success" @click="clickInsertSelect">등록</el-button> -->
-      <!-- 일괄등록 기능으로 통일되도록 일단 숨김. 회원 등록화면 개선되면 다시 활성화 예정 <el-button size="small" type="success" @click="clickInsert">등록</el-button> -->
+  <div class="filter-toolbar">
+    <el-select size="small" v-model="data.search.memStat" placeholder="회원상태" clearable style="width:90px">
+      <el-option v-for="item in data.statuss" :key="item.id" :label="item.name" :value="item.id" />
+    </el-select>
+    <el-select size="small" v-model="data.search.compGubun" placeholder="소속" clearable style="width:90px">
+      <el-option v-for="item in data.compGubuns" :key="item.id" :label="item.name" :value="item.id" />
+    </el-select>
+    <el-select size="small" v-model="data.search.memType" placeholder="권한" clearable style="width:100px">
+      <el-option v-for="item in data.levels" :key="item.id" :label="item.name" :value="item.id" />
+    </el-select>
+    <el-select size="small" v-model="data.search.deptSeq" placeholder="부서/조직" clearable style="width:120px">
+      <el-option v-for="item in data.deptList" :key="item.deptSeq" :label="item.deptName" :value="item.deptSeq" />
+    </el-select>
+    <el-input size="small" v-model="data.search.memName" placeholder="회원명" clearable style="width:130px" @keyup.enter="handleEnterKey" />
+    <div class="flt-actions">
+      <button class="btn-reset" @click="resetSearch">초기화</button>
+      <el-button size="small" type="primary" @click="clickSearch('버튼')">검색</el-button>
+      <el-button v-if="data.search.memStat == '01'" size="small" type="primary" @click="showAcceptDialog">가입승인</el-button>
+      <el-button v-if="data.search.memStat == '01'" size="small" type="danger" @click="rejectMember">승인거절</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="data.visibleTf = true">외부인력추가</el-button>
+      <el-button size="small" type="primary" @click="clickExcel">엑셀</el-button>
+      <el-button v-if="canWrite" size="small" type="danger" @click="clickDeleteMulti">삭제</el-button>
     </div>
   </div>
 
-  <div style="margin-top: 10px; margin-bottom: 20px; display: flex; gap: 20px">
-    <div style="float: left; width: 230px; padding: 10px; border: 1px solid; text-align: center;" @mouseover="data.isHovered = true" @mouseleave="data.isHovered = false" :style="{cursor: data.isHovered ? 'pointer' : 'default'}" @click="listMember('')">
-      <p style="float: center; font-weight: 700; font-size: 16px">전체 회원수</p>
-      <p style="float: center; font-weight: 700; font-size: 25px">{{ data.summary.totalCnt -1 }}</p>
+  <div class="kpi-row">
+    <div class="kpi-card" style="cursor:pointer" @click="listMember('')">
+      <span class="kpi-label">전체 회원수</span>
+      <span class="kpi-val">{{ data.summary.totalCnt - 1 }}</span>
     </div>
-    <div style="float: left; width: 230px; padding: 10px; border: 1px solid; text-align: center;" @mouseover="data.isHovered = true" @mouseleave="data.isHovered = false" :style="{cursor: data.isHovered ? 'pointer' : 'default'}" @click="listMember('02')">
-      <p style="float: center; font-weight: 700; font-size: 16px;">사용 회원수</p>
-      <p style="float: center; font-weight: 700; font-size: 25px;">{{ data.summary.useCnt -1 }}</p>
+    <div class="kpi-card" style="cursor:pointer" @click="listMember('02')">
+      <span class="kpi-label">사용 회원수</span>
+      <span class="kpi-val">{{ data.summary.useCnt - 1 }}</span>
     </div>
-    <div style="float: left; width: 230px; padding: 10px; border: 1px solid; text-align: center;" @mouseover="data.isHovered = true" @mouseleave="data.isHovered = false" :style="{cursor: data.isHovered ? 'pointer' : 'default'}" @click="listMember('01')">
-      <p style="float: center; font-weight: 700; font-size: 16px">승인대기 수</p>
-      <p style="float: center; font-weight: 700; font-size: 25px">{{ data.summary.waitCnt }}</p>
+    <div class="kpi-card" style="cursor:pointer" @click="listMember('01')">
+      <span class="kpi-label">승인대기 수</span>
+      <span class="kpi-val">{{ data.summary.waitCnt }}</span>
     </div>
-    <div style="float: left; width: 230px; padding: 10px; border: 1px solid; text-align: center;">
-      <p style="float: center; font-weight: 700; font-size: 16px">기준점수</p>
-      <p style="float: center; font-weight: 700; font-size: 25px">{{ data.summary.curScore }} / {{ data.summary.score }}</p>
+    <div class="kpi-card">
+      <span class="kpi-label">기준점수</span>
+      <span class="kpi-val">{{ data.summary.curScore }} / {{ data.summary.score }}</span>
     </div>
   </div>
 
-  <div class="wrapper">
-    <div class="table-wrapper">
-      <h3>검색결과 {{data.total}}건</h3>
-  <el-table :data="data.items" border :height="height(337)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems">
+  <div class="page-card">
+    <div class="page-card-bar">
+      <span class="page-result-count">회원 <strong>{{ data.total }}</strong>명</span>
+    </div>
+    <div class="wrapper">
+      <div class="table-wrapper">
+        <el-table :data="data.items" border :height="height(337)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList" v-infinite="getItems"
+          class="page-table"
+          :header-cell-style="{ background:'#F8FAFC', color:'#475569', fontWeight:'600', fontSize:'12px', height:'36px', borderColor:'#F1F5F9', padding:'0' }"
+          :cell-style="{ fontSize:'12.5px', color:'#374151', borderColor:'#F1F5F9', height:'36px', padding:'0 8px', boxSizing:'border-box' }">
     <el-table-column type="selection" width="40" align="center" />
     <el-table-column prop="memSeq" label="회원번호" align="left" width="70" />
     <el-table-column prop="compGubun" label="소속" align="left" width="70" />
@@ -116,8 +90,9 @@
         <el-button v-if="scope.row.bdCnt > 0" size="small" type="primary" @click="clickView(scope.row)" style="margin-right: -5px">보기</el-button>
       </template>
     </el-table-column>
-  </el-table>
-  </div>
+        </el-table>
+      </div>
+    </div>
   </div>
 
   <!-- 가입승인 화면 -->
@@ -636,6 +611,14 @@ const addTfMember = async() => {
     getItems(true);
   }
   console.log(data.member)
+}
+
+function resetSearch() {
+  data.search.memStat = ''
+  data.search.compGubun = ''
+  data.search.memType = ''
+  data.search.deptSeq = null
+  data.search.memName = ''
 }
 
 async function clickSearch(num) {

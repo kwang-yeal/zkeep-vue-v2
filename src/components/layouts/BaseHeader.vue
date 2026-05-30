@@ -8,25 +8,52 @@
         </div>
       </div>
     </div>
-    <div class="header">
-      <div>
-        <el-dropdown>
-          <span style="font-size: 12px">
-            {{ store.getters['getUser'].name }}
-            <el-icon class="el-icon--right">
-              <arrow-down />
-            </el-icon>
-          </span>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item style="font-size: 12px" @click="openEditDialog">회원정보 수정</el-dropdown-item>
-              <el-dropdown-item style="font-size: 12px" divided @click="clickLogout">로그아웃</el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
+    <div class="header header-right-area">
+      <div class="header-icon-group">
+        <div class="notif-wrap" ref="notifWrapRef">
+          <button class="header-icon-btn" title="알림" @click="toggleNotif">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span v-if="unreadCount > 0" class="notif-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+          </button>
+          <div v-if="notifOpen" class="notif-dropdown">
+            <div class="notif-hd">
+              <span class="notif-hd-title">알림</span>
+              <button v-if="notifications.length > 0" class="notif-read-all" @click="markAllRead">모두 읽음</button>
+            </div>
+            <div v-if="notifications.length === 0" class="notif-empty">새로운 알림이 없습니다.</div>
+            <div v-for="n in notifications" :key="n.notifSeq"
+              :class="['notif-item', { unread: n.readYn === 'N' }]"
+              @click="readNotif(n)">
+              <div class="notif-title">{{ n.title }}</div>
+              <div class="notif-date">{{ formatNotifDate(n.regDtm) }}</div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div style="clear: both"></div>
+      <el-dropdown trigger="click" placement="bottom-end">
+        <div class="header-profile-trigger">
+          <div class="header-avatar">{{ avatarText }}</div>
+          <div class="header-user-info">
+            <span class="header-user-name">{{ store.getters['getUser']?.memName }}</span>
+            <span class="header-company-name">{{ companyName }}</span>
+          </div>
+          <el-icon class="el-icon--right" style="color:#888; margin-left:4px"><arrow-down /></el-icon>
+        </div>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item style="font-size:13px" @click="openEditDialog">회원정보 수정</el-dropdown-item>
+            <el-dropdown-item v-if="isAdminRole" style="font-size:13px" @click="goCompanyInfo">사업자 정보 관리</el-dropdown-item>
+            <el-dropdown-item v-if="isAdminRole" style="font-size:13px" @click="goSubscription">구독관리</el-dropdown-item>
+            <el-dropdown-item v-if="isAdminRole" style="font-size:13px" @click="goPayments">결제내역</el-dropdown-item>
+            <el-dropdown-item style="font-size:13px" @click="goTerms">약관 및 정책</el-dropdown-item>
+            <el-dropdown-item style="font-size:13px" divided @click="goGuide">지킴E 이용가이드</el-dropdown-item>
+            <el-dropdown-item style="font-size:13px;color:#f26e52" @click="clickLogout">로그아웃</el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
     </div>
   </div>
   <el-dialog v-model="data.visibleEdit" width="600px" title="회원 정보 수정">
@@ -77,7 +104,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed, watch, watchEffect } from 'vue'
+import { ref, reactive, onMounted, onUnmounted, computed, watch } from 'vue'
 import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 import router from '~/router'
@@ -88,6 +115,75 @@ const store = useStore()
 const route = useRoute()
 
 const isMemType10 = computed(() => store.getters['getUser']?.memType === '10')
+const isAdminRole = computed(() => ['09', '10'].includes(store.getters['getUser']?.memType ?? ''))
+
+const notifOpen = ref(false)
+const notifications = ref<any[]>([])
+const unreadCount = ref(0)
+const notifWrapRef = ref<HTMLElement | null>(null)
+
+const toggleNotif = async () => {
+  notifOpen.value = !notifOpen.value
+  if (notifOpen.value) await loadNotifications()
+}
+
+const onDocClick = (e: MouseEvent) => {
+  if (notifWrapRef.value && !notifWrapRef.value.contains(e.target as Node)) {
+    notifOpen.value = false
+  }
+}
+
+const loadNotifications = async () => {
+  try {
+    const res = await util.get('/api/v1/notification/list')
+    notifications.value = res.list ?? []
+  } catch (e) {}
+}
+
+const loadUnreadCount = async () => {
+  try {
+    const res = await util.get('/api/v1/notification/unread-count')
+    unreadCount.value = res.unreadCnt ?? 0
+  } catch (e) {}
+}
+
+const readNotif = async (n: any) => {
+  if (n.readYn === 'N') {
+    try {
+      await util.post('/api/v1/notification/read', { notifSeq: n.notifSeq })
+      n.readYn = 'Y'
+      unreadCount.value = Math.max(0, unreadCount.value - 1)
+    } catch (e) {}
+  }
+  notifOpen.value = false
+  if (n.refType === 'INNER_NOTICE' && n.refSeq) {
+    router.push({ name: 'NoticeDetail', params: { noticeType: 'inner', noticeSeq: n.refSeq } })
+  } else if (n.refType === 'BOARD_POST' && n.refSeq) {
+    try {
+      const res = await util.get(`/api/v1/comp/board/post/${n.refSeq}`)
+      const boardSeq = res.item?.boardSeq
+      if (boardSeq) {
+        router.push({ name: 'BoardPostDetail', params: { boardSeq, postSeq: n.refSeq } })
+      }
+    } catch (e) {}
+  }
+}
+
+const markAllRead = async () => {
+  await util.post('/api/v1/notification/read-all', {})
+  notifications.value.forEach(n => n.readYn = 'Y')
+  unreadCount.value = 0
+}
+
+const formatNotifDate = (d: any) => d ? new Date(d).toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''
+
+let notifTimer: ReturnType<typeof setInterval> | null = null
+
+const companyName = computed(() => store.getters['getCompany']?.compName ?? '')
+const avatarText = computed(() => {
+  const name = store.getters['getUser']?.memName ?? ''
+  return name.length > 0 ? name.charAt(0) : '?'
+})
 
 const repairInsert = ref({})
 const detailInsert = ref({})
@@ -188,13 +284,50 @@ watch(
       case 'ManagementDepartment':
         data.title = '사업자 정보 및 관리'
         break
+      case 'MypageSubscription':
+        data.title = '구독관리'
+        break
+      case 'MypagePayments':
+        data.title = '결제내역'
+        break
+      case 'MypageTerms':
+        data.title = '약관 및 정책'
+        break
+      case 'ManagementNotice':
+      case 'NoticeDetail':
+      case 'NoticeAdd':
+        data.title = '공지사항'
+        break
+      case 'ManagementBoardManage':
+      case 'BoardPost':
+      case 'BoardPostDetail':
+      case 'BoardPostAdd':
+        data.title = '게시판'
+        break
+      case 'ManagementInquiry':
+        data.title = '문의관리'
+        break
+      case 'Equipment':
+      case 'EquipmentDetail':
+      case 'EquipmentAdd':
+        data.title = '장비관리'
+        break
       default:
         ''
     }
   }
 )
 
-onMounted(async () => {})
+onMounted(async () => {
+  await loadUnreadCount()
+  notifTimer = setInterval(loadUnreadCount, 60000)
+  document.addEventListener('click', onDocClick)
+})
+
+onUnmounted(() => {
+  if (notifTimer) clearInterval(notifTimer)
+  document.removeEventListener('click', onDocClick)
+})
 
 async function clickLogout() {
   store.commit('setLogout')
@@ -210,6 +343,26 @@ function clickHome() {
   } else {
     router.push('/')
   }
+}
+
+function goCompanyInfo() {
+  router.push({ name: 'ManagementCompanyinfo' })
+}
+
+function goSubscription() {
+  router.push({ name: 'MypageSubscription' })
+}
+
+function goPayments() {
+  router.push({ name: 'MypagePayments' })
+}
+
+function goTerms() {
+  router.push({ name: 'MypageTerms' })
+}
+
+function goGuide() {
+  window.open('https://guide.zkeep.space')
 }
 
 // function clickBase(url) {
@@ -289,3 +442,19 @@ async function changePassword() {
   }
 }
 </script>
+
+<style scoped>
+.notif-wrap { position: relative; }
+.notif-badge { position: absolute; top: 2px; right: 2px; background: #ff4d4f; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 4px; border-radius: 8px; min-width: 16px; text-align: center; line-height: 1.4; }
+.notif-dropdown { position: absolute; top: calc(100% + 8px); right: 0; width: 300px; background: #fff; border: 1px solid #e8e8e8; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); z-index: 999; max-height: 400px; overflow-y: auto; }
+.notif-hd { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #f0f0f0; }
+.notif-hd-title { font-size: 14px; font-weight: 600; }
+.notif-read-all { background: none; border: none; font-size: 12px; color: #1890ff; cursor: pointer; }
+.notif-empty { padding: 24px; text-align: center; font-size: 13px; color: #999; }
+.notif-item { padding: 12px 16px; cursor: pointer; border-bottom: 1px solid #f5f5f5; transition: background 0.1s; }
+.notif-item:hover { background: #f5f5f5; }
+.notif-item.unread { background: #e6f7ff; }
+.notif-item.unread:hover { background: #bae7ff; }
+.notif-title { font-size: 13px; line-height: 1.4; margin-bottom: 4px; }
+.notif-date { font-size: 11px; color: #999; }
+</style>

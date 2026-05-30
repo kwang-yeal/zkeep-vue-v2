@@ -4,7 +4,7 @@
  * - 변경 포인트는 이 파일 하나입니다. 운영 중 규칙 변경 시 여기만 조정하면 라우터/탭/사이드 메뉴에 일관되게 반영됩니다.
  * 01: 일반, 02: 계약관리자, 03: 행정관리자, 04: 사업관리자, 09: 대표관리자, 10: 대표계정
  */
-export type MenuGroup = 'customer' | 'sales' | 'safety' | 'company'
+export type MenuGroup = 'customer' | 'sales' | 'safety' | 'company' | 'board' | 'adminOnly'
 
 /**
  * 그룹별 라우트 이름 목록
@@ -15,6 +15,8 @@ export const GROUP_ROUTES: Record<MenuGroup, string[]> = {
   sales: ['ManagementBillTarget', 'ManagementBilling', 'ManagementGiro', 'ManagementCms'],
   safety: ['ManagementBuilding', 'ManagementInspect', 'ManagementInspectDefect'],
   company: ['ManagementCompanyinfo', 'ManagementCompanylicene', 'ManagementUser', 'ManagementDepartment'],
+  board: ['ManagementNotice', 'ManagementBoardManage', 'ManagementInquiry', 'Equipment'],
+  adminOnly: ['MypageSubscription', 'MypagePayments'],
 }
 
 const ALL_ROUTE_NAMES: string[] = (() => {
@@ -34,6 +36,9 @@ VIEW_BY_MEMTYPE['01'] = [
   'ManagementCompanylicene',
   'ManagementDepartment',
   'ManagementBuilding',
+  'ManagementNotice',
+  'ManagementInquiry',
+  'Equipment',
 ]
 VIEW_BY_MEMTYPE['02'] = [
   'ManagementCustomerTotal',
@@ -49,6 +54,9 @@ VIEW_BY_MEMTYPE['02'] = [
   'ManagementUser',
   'ManagementDepartment',
   'ManagementCms',
+  'ManagementNotice',
+  'ManagementInquiry',
+  'Equipment',
 ]
 VIEW_BY_MEMTYPE['03'] = [
   'ManagementCustomerTotal',
@@ -62,6 +70,9 @@ VIEW_BY_MEMTYPE['03'] = [
   'ManagementBillTarget',
   'ManagementBilling',
   'ManagementInspectDefect',
+  'ManagementNotice',
+  'ManagementInquiry',
+  'Equipment',
 ]
 VIEW_BY_MEMTYPE['04'] = [
   'ManagementCustomerTotal',
@@ -74,6 +85,9 @@ VIEW_BY_MEMTYPE['04'] = [
   'ManagementDepartment',
   'ManagementBuilding',
   'ManagementInspect',
+  'ManagementNotice',
+  'ManagementInquiry',
+  'Equipment',
 ]
 
 const EDIT_BY_MEMTYPE: Record<string, string[]> = {}

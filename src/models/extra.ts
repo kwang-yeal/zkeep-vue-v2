@@ -244,9 +244,51 @@ export default class Extra {
             method: 'GET',
             url: "/api/v1/company/summary"
         })
-
         return res
     }
 
+    static async dashboardStats(params: { dateFrom?: string; dateTo?: string }) {
+        const res = await request({
+            method: 'GET',
+            url: `/api/v1/company/dashboard?${util.objectToQueryString(params)}`,
+            skipErrorAlert: true,
+        } as any)
+        return res
+    }
 
+    static async noticeList(params: { boardSeq: number; 'page.pageSize'?: number }) {
+        const res = await request({
+            method: 'GET',
+            url: `/api/v1/board/article/list?${util.objectToQueryString(params)}`,
+            skipErrorAlert: true,
+        } as any)
+        return res
+    }
+
+    static async inspectScheduleCalendar(params: { insDtm?: string }) {
+        const res = await request({
+            method: 'GET',
+            url: `/api/v1/company/inspect/schedule/list?${util.objectToQueryString(params)}`,
+            skipErrorAlert: true,
+        } as any)
+        return res
+    }
+
+    static async recentActivity() {
+        const res = await request({
+            method: 'GET',
+            url: '/api/v1/company/recent/activity',
+            skipErrorAlert: true,
+        } as any)
+        return res
+    }
+
+    static async memberList(params: any = {}) {
+        const res = await request({
+            method: 'GET',
+            url: `/api/v1/company/tf/member/list?${util.objectToQueryString(params)}`,
+            skipErrorAlert: true,
+        } as any)
+        return res
+    }
 }

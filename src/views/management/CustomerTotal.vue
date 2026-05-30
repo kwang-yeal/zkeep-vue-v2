@@ -1,94 +1,38 @@
 <template>
   <Title title="점검대상 관리" />
 
-  <div>
-    <el-descriptions class="margin-top" :column="3" border style="margin-bottom: 10px">
-      <el-descriptions-item>
-        <template #label>
-          <div style="text-align: center">대상</div>
-        </template>
-        <el-input v-model="data.search.custCompany.compName" placeholder="고객명" style="margin-left: 5px; width: 150px"
-          @keyup.enter="handleEnterKey" />
-        <el-input v-model="data.search.building.bdName" placeholder="건물명" style="margin-left: 5px; width: 150px"
-          @keyup.enter="handleEnterKey" />
-      </el-descriptions-item>
-      <el-descriptions-item>
-        <template #label>
-          <div style="text-align: center">업체관리코드</div>
-        </template>
-        <el-input v-model="data.search.compCntrNo" placeholder="업체관리코드" style="margin-left: 5px; width: 200px"
-          @keyup.enter="handleEnterKey" />
-      </el-descriptions-item>
-      <el-descriptions-item>
-        <template #label>
-          <div style="text-align: center">청구방법</div>
-        </template>
-        <el-select v-model="data.search.billType" placeholder="청구방법" size="small"
-          style="margin-left: 5px; width: 100px">
-          <el-option v-for="item in data.billingtypes" :key="item.id" :label="item.name" :value="item.id" />
-        </el-select>
-      </el-descriptions-item>
-      <el-descriptions-item>
-        <template #label>
-          <div style="text-align: center">점검자/영업자</div>
-        </template>
-        <el-input v-model="data.search.checkMemName" placeholder="점검자명" style="margin-left: 5px; width: 200px"
-          @keyup.enter="handleEnterKey" />
-        <el-input v-model="data.search.salesMemName" placeholder="영업자명" style="margin-left: 5px; width: 200px"
-          @keyup.enter="handleEnterKey" />
-
-      </el-descriptions-item>
-      <el-descriptions-item>
-        <template #label>
-          <div style="text-align: center">계약상태</div>
-        </template>
-        <el-select v-model="data.search.cntrStat" placeholder="계약상태" size="small" style="margin-left: 5px; width: 100px">
-          <el-option v-for="item in data.statuss" :key="item.id" :label="item.name" :value="item.id" />
-        </el-select>
-        <div style="align-items: center; float: right">
-          <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
-        </div>
-      </el-descriptions-item>
-      <el-descriptions-item>
-        <template #label>
-          <div style="text-align: center">과세유형</div>
-        </template>
-        <el-select v-model="data.search.vatFlag" placeholder="과세유형" size="small" style="margin-left: 5px; width: 100px">
-          <el-option v-for="item in data.vatFlags" :key="item.id" :label="item.name" :value="item.id" />
-        </el-select>
-      </el-descriptions-item>
-      <el-descriptions-item>
-        <template #label>
-          <div style="text-align: center">월매출 실행여부</div>
-        </template>
-        <div style="display: flex; justify-content: space-between">
-          <el-radio-group v-model="data.search.billFlag">
-            <el-radio value="">전체</el-radio>
-            <el-radio value="01">실행</el-radio>
-            <el-radio value="02">미실행</el-radio>
-          </el-radio-group>
-          <div style="flex: 1; display: flex; align-items: center; justify-content: right">
-            <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
-          </div>
-        </div>
-      </el-descriptions-item>
-    </el-descriptions>
-
-
-    <div style="flex: 1; text-align: right; gap: 5">
-      <el-button v-if="canWrite" size="small" type="warning" @click="clickExcel" style="margin-right: -5px">엑셀</el-button>
-      <!-- <el-button size="small" type="danger" @click="clickDeleteMulti" style="margin-right: -5px">삭제</el-button> -->
-      <el-button v-if="canWrite" size="small" type="success" @click="clickSingle">신규</el-button>
+  <div class="filter-toolbar">
+    <el-input size="small" v-model="data.search.custCompany.compName" placeholder="고객명" clearable style="width:120px" @keyup.enter="handleEnterKey" />
+    <el-input size="small" v-model="data.search.building.bdName" placeholder="건물명" clearable style="width:120px" @keyup.enter="handleEnterKey" />
+    <el-input size="small" v-model="data.search.compCntrNo" placeholder="업체코드" clearable style="width:120px" @keyup.enter="handleEnterKey" />
+    <el-input size="small" v-model="data.search.checkMemName" placeholder="점검자" clearable style="width:100px" @keyup.enter="handleEnterKey" />
+    <el-input size="small" v-model="data.search.salesMemName" placeholder="영업자" clearable style="width:100px" @keyup.enter="handleEnterKey" />
+    <el-select size="small" v-model="data.search.billType" placeholder="청구방법" clearable style="width:100px">
+      <el-option v-for="item in data.billingtypes" :key="item.id" :label="item.name" :value="item.id" />
+    </el-select>
+    <el-select size="small" v-model="data.search.cntrStat" placeholder="계약상태" clearable style="width:100px">
+      <el-option v-for="item in data.statuss" :key="item.id" :label="item.name" :value="item.id" />
+    </el-select>
+    <el-select size="small" v-model="data.search.vatFlag" placeholder="과세유형" clearable style="width:100px">
+      <el-option v-for="item in data.vatFlags" :key="item.id" :label="item.name" :value="item.id" />
+    </el-select>
+    <div class="flt-actions">
+      <button class="btn-reset" @click="resetSearch">초기화</button>
+      <button class="btn-search" @click="clickSearch">검색</button>
+      <el-button v-if="canWrite" size="small" @click="clickExcel">엑셀</el-button>
+      <el-button v-if="canWrite" size="small" type="primary" @click="clickSingle">신규</el-button>
     </div>
   </div>
 
 
-
   <div class="wrapper-left">
     <div class="table-wrapper left-pane" ref="leftPaneRef">
-      <h3>검색결과 {{ data.total }}건</h3>
+      <div class="page-card-bar"><span class="page-result-count">검색결과 <strong>{{ data.total }}</strong>건</span></div>
       <el-table :data="data.items" border :height="height(337)" @row-click="clickUpdate" ref="listRef" @sort-change="handleSortChange"
-        @selection-change="changeList" v-infinite="getItems" :infinite-scroll-delay="500">
+        @selection-change="changeList" v-infinite="getItems" :infinite-scroll-delay="500"
+        class="page-table"
+        :header-cell-style="{ background:'#F8FAFC', color:'#475569', fontWeight:'600', fontSize:'12px', height:'36px', borderColor:'#F1F5F9', padding:'0' }"
+        :cell-style="{ fontSize:'12.5px', color:'#374151', borderColor:'#F1F5F9', height:'36px', padding:'0 8px', boxSizing:'border-box' }">
         <el-table-column type="selection" v-model="data.item.cntrSeq" width="40" align="center" />
         <el-table-column prop="compCntrNo" min-width="80" align="right" label="업체관리코드" sortable="custom"/>
         <el-table-column prop="building.bdName" label="건물명" min-width="160" align="left" header-align="center" sortable="custom">
@@ -134,538 +78,433 @@
     <div class="resizer" @mousedown="initResize"></div>
     <div class="fixed-content-area right-pane" ref="rightPaneRef">
       <div v-if="data.detail">
-        <table style="width: 1600px; table-layout: fixed;">
-          <colgroup>
-            <col width="50%">
-            <col width="50%">
-          </colgroup>
-          <tbody>
-            <tr>
-              <td style="padding-right: 5px;">
-                <y-table cols>
-                  <y-tr>
-                    <y-th style="width: 120px">지킴이 계약번호</y-th>
-                    <y-td>
-                      <span v-if="data.item.cntrSeq > 0">{{ data.item.cntrSeq }}</span>
-                      <el-input type="hidden" v-model="data.item.cntrSeq" />
-                    </y-td>
-                    <y-th style="width: 120px">업체관리코드</y-th>
-                    <y-td>
-                      <el-input v-model="data.item.compCntrNo" style="width: 250px" @change="checkCompCntrNo" />
-                    </y-td>
-                  </y-tr>
-                </y-table>
-                <span style="color:blue;">건물정보 (점검대상)</span>
-                <!-- 건물 -->
-                <y-table>
-                  <colgroup>
-                    <col width="15%">
-                    <col width="35%">
-                    <col width="15%">
-                    <col width="35%">
-                  </colgroup>
-                  <y-tr>
-                    <y-th>건물명</y-th>
-                    <y-td colspan="3">
-                      <el-input type="hidden" v-model="data.item.building.bdSeq" />
-                      <el-input v-model="data.item.building.bdName" style="width: 250px" />
-                      <el-button v-if="data.item.cntrSeq === 0" size="small" type="primary"
-                        @click="showBuildingList">찾기</el-button>
-                      <el-button v-if="canWrite && data.item.cntrSeq === 0" size="small" type="primary"
-                        @click="reset('building')">신규</el-button>
-                    </y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th>계산서정보</y-th>
-                    <y-td colspan="3">
-                      <el-checkbox v-model="data.item.custBdSync" label="고객정보와 동일" @change="clickCustBdSyc" />
-                      <table class="center">
-                        <colgroup>
-                          <col width="12%">
-                          <col width="38%">
-                          <col width="12%">
-                          <col width="38%">
-                        </colgroup>
-                        <tbody>
-                          <tr>
-                            <th>건물사업자명</th>
-                            <td style="text-align: left;">
-                              <el-input v-model="data.item.building.bdBizName" style="width: 265px" />
-                            </td>
-                            <th>대표자명</th>
-                            <td><el-input v-model="data.item.building.bdCeoName"
-                                v-bind:disabled="data.item.custBdSync" />
-                            </td>
-                          </tr>
-                          <tr>
-                            <th>사업자번호</th>
-                            <td><el-input v-model="data.item.building.bdBizNo" v-bind:disabled="data.item.custBdSync" />
-                            </td>
-                            <th>종사업장</th>
-                            <td><el-input v-model="data.item.building.bdBizBranch" maxlength="4"
-                                @input="data.item.building.bdBizBranch = String(data.item.building.bdBizBranch || '').replace(/[^0-9]/g, '').slice(0, 4)" />
-                            </td>
-                          </tr>
-                          <tr>
-                            <th>업태</th>
-                            <td><el-input v-model="data.item.building.bdBizType"
-                                v-bind:disabled="data.item.custBdSync" />
-                            </td>
-                            <th>종목</th>
-                            <td><el-input v-model="data.item.building.bdBizItem"
-                                v-bind:disabled="data.item.custBdSync" />
-                            </td>
-                          </tr>
-                          <tr>
-                            <th>주소</th>
-                            <td><el-input v-model="data.item.building.bdBizAddr" v-bind:disabled="data.item.custBdSync" />
-                            </td>
-                            <th>상세주소</th>
-                            <td><el-input v-model="data.item.building.bdBizAddrDtl" v-bind:disabled="data.item.custBdSync" />
-                            </td>
-                          </tr>
-                          <tr>
-                            <th>계산서 품목명</th>
-                            <td>
-                              <div style="display: flex; flex-direction: column; gap: 6px">
-                                <el-radio-group v-model="data.item.building.taxItemType">
-                                  <el-radio-button size="small" value="01">적요명</el-radio-button>
-                                  <el-radio-button size="small" value="02">직접입력</el-radio-button>
-                                </el-radio-group>
-                                <el-input
-                                  v-model="data.item.building.taxItemName"
-                                  :disabled="(data.item.building.taxItemType || '01') === '01'"
-                                />
-                              </div>
-                            </td>
-                            <th>품목 비고</th>
-                            <td><el-input v-model="data.item.building.taxItemRemark" />
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th>건물주소</y-th>
-                    <y-td colspan="3">
-                      <table class="center">
-                        <colgroup>
-                          <col width="12%">
-                          <col width="38%">
-                          <col width="12%">
-                          <col width="38%">
-                        </colgroup>
-                        <tbody>
-                          <tr>
-                            <th>우편번호</th>
-                            <td style="text-align: left;"><el-input v-model="data.item.building.bdZipcode"
-                                style="width: 100px" /></td>
-                          </tr>
-                          <tr>
-                            <th>주소</th>
-                            <td><el-input v-model="data.item.building.bdAddr" /></td>
-                            <th>상세주소</th>
-                            <td><el-input v-model="data.item.building.bdAddrDtl" /></td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th>건물관리자</y-th>
-                    <y-td colspan="3">
-                      <table class="center">
-                        <colgroup>
-                          <col width="12%">
-                          <col width="38%">
-                          <col width="12%">
-                          <col width="38%">
-                        </colgroup>
-                        <tbody>
-                          <tr>
-                            <th>관리자명</th>
-                            <td><el-input v-model="data.item.building.bdManager" /></td>
-                          </tr>
-                          <tr>
-                            <th>연락처</th>
-                            <td><el-input v-model="data.item.building.bdManagerTel" /></td>
-                            <th>이메일</th>
-                            <td><el-input v-model="data.item.building.bdManagerEmail" /></td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th>계약/회계담당자</y-th>
-                    <y-td colspan="3">
-                      <el-checkbox v-model="data.item.taxMemSync" label="건물관리자와 동일" @change="clickTaxMemSync" />
-                      <table class="center">
-                        <colgroup>
-                          <col width="12%">
-                          <col width="38%">
-                          <col width="12%">
-                          <col width="38%">
-                        </colgroup>
-                        <tbody>
-                          <tr>
-                            <th>계약담당자명</th>
-                            <td>
-                              <el-input v-bind:disabled="data.item.taxMemSync" v-model="data.item.taxMemName" />
-                            </td>
-                          </tr>
-                          <tr>
-                            <th>연락처</th>
-                            <td><el-input v-model="data.item.taxMemTel" v-bind:disabled="data.item.taxMemSync" /></td>
-                            <th>이메일</th>
-                            <td><el-input v-model="data.item.taxMemEmail" v-bind:disabled="data.item.taxMemSync" /></td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th>관리형태</y-th>
-                    <y-td colspan="3">
-                      <el-radio-group v-model="data.item.cntrType">
-                        <el-radio-button size="small" value="01">안전관리</el-radio-button>
-                        <el-radio-button size="small" value="02">상주대행</el-radio-button>
-                        <el-radio-button size="small" value="10">유지보수</el-radio-button>
-                        <el-radio-button size="small" value="11">안전관리 + 유지보수</el-radio-button>
-                        <el-radio-button size="small" value="12">상주대행 + 유지보수</el-radio-button>
-                      </el-radio-group>
-                    </y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th>점검 담당자</y-th>
-                    <y-td>
-                      <el-input type="hidden" v-model="data.item.checkMember.memSeq" />
-                      <el-input v-model="data.item.checkMember.memName" style="width:100px" readonly />
-                      <el-button size="small" @click="showMemSearch('check', true)">점검자변경</el-button>
-                      <el-button size="small" v-if="canWrite && data.item.checkMember" type="danger" @click="reset('check')">삭제</el-button>
-                    </y-td>
-                    <y-th>2nd 담당자</y-th>
-                    <y-td>
-                      <el-input type="hidden" v-if="data.item.subMember" v-model="data.item.subMember.memSeq" />
-                      <el-input v-if="data.item.subMember" v-model="data.item.subMember.memName" style="width:100px"
-                        readonly />
-                      <el-button size="small" @click="showMemSearch('sub', true)">2nd변경</el-button>
-                      <el-button size="small" v-if="canWrite && data.item.subMember" type="danger" @click="reset('sub')">삭제</el-button>
-                    </y-td>
-                  </y-tr>
-                  
-                  <!-- <y-tr>
-            <y-th>건물용도</y-th>
-            <y-td><el-input v-model="data.item.building.bdPurpose" /></y-td>
-            <y-th>관할기관명</y-th>
-            <y-td><el-input v-model="data.item.building.adminOrgan" /></y-td>
-          </y-tr>
-          <y-tr v-if="data.item.cntrType != '10'">
-            <y-th>한전고객번호</y-th>
-            <y-td><el-input v-model="data.item.building.kepcoNo" /></y-td>
-            <y-th>안전공사고객번호</y-th>
-            <y-td><el-input v-model="data.item.building.kescoNo" /></y-td>
-          </y-tr>
-          <y-tr>
-            <y-th>설비정보</y-th>
-            <y-td colspan="3">
-              <table class="center">
-                <y-tr>
-                  <y-th>계약용량</y-th>
-                  <y-th colspan="2">전압형태</y-th>
-                  <y-th>월점검횟수</y-th>
-                  <y-th>계약기준점수</y-th>
-                  <y-th>측정기준점수</y-th>
-                </y-tr>
-                <y-tr>
-                  <y-td>
-                    <el-input v-model="data.item.building.totPower" />
-                  </y-td>
-                  <y-td colspan="2">
-                    <el-radio-group v-model="data.item.building.voltType">
-                      <el-radio-button size="small" value="01">저압</el-radio-button>
-                      <el-radio-button size="small" value="02">특고압</el-radio-button>
-                    </el-radio-group>
-                  </y-td>
-                  <y-td><el-input v-model="data.item.building.monthCheckCnt" /></y-td>
-                  <y-td><el-input v-model="data.item.building.weight" style="width: 100px" /></y-td>
-                  <y-td><el-input v-model="data.item.building.realWeight" style="width: 100px" /></y-td>
-                </y-tr>
+        <div class="detail-hd">
+          <div class="detail-meta">
+            <span v-if="data.item.cntrSeq > 0" class="detail-seq-no">계약번호: {{ data.item.cntrSeq }}</span>
+            <el-input type="hidden" v-model="data.item.cntrSeq" />
+            <span class="cfilter-label">업체관리코드</span>
+            <el-input v-model="data.item.compCntrNo" style="width:200px" @change="checkCompCntrNo" />
+          </div>
+          <div class="detail-hd-actions">
+            <el-button size="small" @click="clickCancel">닫기</el-button>
+            <el-button v-if="canWrite" size="small" type="primary" @click="clickSave">저장</el-button>
+          </div>
+        </div>
+        <el-tabs v-model="detailTab" class="detail-tabs">
+          <el-tab-pane label="건물/기본" name="building">
+            <span style="color:blue;">건물정보 (점검대상)</span>
+            <y-table>
+              <colgroup>
+                <col width="15%"><col width="35%"><col width="15%"><col width="35%">
+              </colgroup>
+              <y-tr>
+                <y-th>건물명</y-th>
+                <y-td colspan="3">
+                  <el-input type="hidden" v-model="data.item.building.bdSeq" />
+                  <el-input v-model="data.item.building.bdName" style="width: 250px" />
+                  <el-button v-if="data.item.cntrSeq === 0" size="small" type="primary" @click="showBuildingList">찾기</el-button>
+                  <el-button v-if="canWrite && data.item.cntrSeq === 0" size="small" type="primary" @click="reset('building')">신규</el-button>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>건물주소</y-th>
+                <y-td colspan="3">
+                  <table class="center">
+                    <colgroup><col width="12%"><col width="38%"><col width="12%"><col width="38%"></colgroup>
+                    <tbody>
+                      <tr>
+                        <th>우편번호</th>
+                        <td style="text-align: left;"><el-input v-model="data.item.building.bdZipcode" style="width: 100px" /></td>
+                      </tr>
+                      <tr>
+                        <th>주소</th>
+                        <td><el-input v-model="data.item.building.bdAddr" /></td>
+                        <th>상세주소</th>
+                        <td><el-input v-model="data.item.building.bdAddrDtl" /></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>건물관리자</y-th>
+                <y-td colspan="3">
+                  <table class="center">
+                    <colgroup><col width="12%"><col width="38%"><col width="12%"><col width="38%"></colgroup>
+                    <tbody>
+                      <tr>
+                        <th>관리자명</th>
+                        <td><el-input v-model="data.item.building.bdManager" /></td>
+                      </tr>
+                      <tr>
+                        <th>연락처</th>
+                        <td><el-input v-model="data.item.building.bdManagerTel" /></td>
+                        <th>이메일</th>
+                        <td><el-input v-model="data.item.building.bdManagerEmail" /></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>계약/회계담당자</y-th>
+                <y-td colspan="3">
+                  <el-checkbox v-model="data.item.taxMemSync" label="건물관리자와 동일" @change="clickTaxMemSync" />
+                  <table class="center">
+                    <colgroup><col width="12%"><col width="38%"><col width="12%"><col width="38%"></colgroup>
+                    <tbody>
+                      <tr>
+                        <th>계약담당자명</th>
+                        <td><el-input v-bind:disabled="data.item.taxMemSync" v-model="data.item.taxMemName" /></td>
+                      </tr>
+                      <tr>
+                        <th>연락처</th>
+                        <td><el-input v-model="data.item.taxMemTel" v-bind:disabled="data.item.taxMemSync" /></td>
+                        <th>이메일</th>
+                        <td><el-input v-model="data.item.taxMemEmail" v-bind:disabled="data.item.taxMemSync" /></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>관리형태</y-th>
+                <y-td colspan="3">
+                  <el-radio-group v-model="data.item.cntrType">
+                    <el-radio-button size="small" value="01">안전관리</el-radio-button>
+                    <el-radio-button size="small" value="02">상주대행</el-radio-button>
+                    <el-radio-button size="small" value="10">유지보수</el-radio-button>
+                    <el-radio-button size="small" value="11">안전관리 + 유지보수</el-radio-button>
+                    <el-radio-button size="small" value="12">상주대행 + 유지보수</el-radio-button>
+                  </el-radio-group>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>점검 담당자</y-th>
+                <y-td>
+                  <el-input type="hidden" v-if="data.item.checkMember" v-model="data.item.checkMember.memSeq" />
+                  <el-input v-if="data.item.checkMember" v-model="data.item.checkMember.memName" style="width:100px" readonly />
+                  <el-button size="small" @click="showMemSearch('check', true)">점검자변경</el-button>
+                  <el-button v-if="canWrite" size="small" type="danger" @click="reset('check')">삭제</el-button>
+                </y-td>
+                <y-th>2nd 담당자</y-th>
+                <y-td>
+                  <el-input type="hidden" v-if="data.item.subMember" v-model="data.item.subMember.memSeq" />
+                  <el-input v-if="data.item.subMember" v-model="data.item.subMember.memName" style="width:100px" readonly />
+                  <el-button size="small" @click="showMemSearch('sub', true)">2nd변경</el-button>
+                  <el-button v-if="canWrite" size="small" type="danger" @click="reset('sub')">삭제</el-button>
+                </y-td>
+              </y-tr>
+            </y-table>
+          </el-tab-pane>
 
-                <y-tr rowspan="2">
-                  <y-th colspan="2">수전</y-th>
-                  <y-th colspan="2">발전</y-th>
-                  <y-th colspan="2">태양광</y-th>
-                </y-tr>
-                <y-tr>
-                  <y-th>용량</y-th>
-                  <y-th>전압</y-th>
-                  <y-th>용량</y-th>
-                  <y-th>전압</y-th>
-                  <y-th>용량</y-th>
-                  <y-th>전압</y-th>
-                </y-tr>
-                <tr>
-                  <y-td style="white-space: nowrap;"><el-input v-model="data.item.building.rcvPower" style="width: 80px" />kW</y-td>
-                  <y-td style="white-space: nowrap;"><el-input v-model="data.item.building.rcvVolt" style="width: 80px" />V</y-td>
-                  <y-td style="white-space: nowrap;"><el-input v-model="data.item.building.genPower" style="width: 80px" />kW</y-td>
-                  <y-td style="white-space: nowrap;"><el-input v-model="data.item.building.genVolt" style="width: 80px" />V</y-td>
-                  <y-td style="white-space: nowrap;"><el-input v-model="data.item.building.solPower" style="width: 80px" />kW</y-td>
-                  <y-td style="white-space: nowrap;"><el-input v-model="data.item.building.solVolt" style="width: 80px" />V</y-td>
-                </tr>
-                
-              </table>
-            </y-td>
-          </y-tr> -->
-                </y-table>
-              </td>
-              <td style="vertical-align: bottom;">
-                <div style="height:45px; vertical-align: top; text-align: right; padding-right: 30px;">
-                  <!-- <el-button size="default" @click="clickCancel">닫기</el-button> -->
-                  <el-button v-if="canWrite" size="default" type="primary" @click="clickSave">저장</el-button>
-                </div>
+          <el-tab-pane label="고객정보" name="customer">
+            <y-table cols>
+              <y-tr>
+                <y-th>고객명</y-th>
+                <y-td colspan="3">
+                  <el-input type="hidden" v-model="data.item.custCompany.compSeq" />
+                  <el-input v-model="data.item.custCompany.compName" style="width: 250px" />
+                  <el-button size="small" type="primary" @click="showCustomerList">찾기</el-button>
+                  <el-button v-if="canWrite" size="small" type="primary" @click="reset('custCompany')">신규</el-button>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>사업자번호</y-th>
+                <y-td><el-input v-model="data.item.custCompany.bizNo" /></y-td>
+                <y-th>대표자명</y-th>
+                <y-td><el-input v-model="data.item.custCompany.ceoName" /></y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>업태</y-th>
+                <y-td><el-input v-model="data.item.custCompany.bizType" /></y-td>
+                <y-th>종목</y-th>
+                <y-td><el-input v-model="data.item.custCompany.bizItem" /></y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>전화번호</y-th>
+                <y-td><el-input v-model="data.item.custCompany.compTel" /></y-td>
+                <y-th>팩스번호</y-th>
+                <y-td><el-input v-model="data.item.custCompany.compFax" /></y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>이메일</y-th>
+                <y-td><el-input v-model="data.item.custCompany.compEmail" /></y-td>
+                <y-th>우편번호</y-th>
+                <y-td><el-input v-model="data.item.custCompany.compZipcode" /></y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>주소</y-th>
+                <y-td><el-input v-model="data.item.custCompany.compAddr" /></y-td>
+                <y-th>상세주소</y-th>
+                <y-td><el-input v-model="data.item.custCompany.compAddrDtl" /></y-td>
+              </y-tr>
+            </y-table>
+          </el-tab-pane>
 
-                <span style="color:blue;">고객정보</span>
-                <!-- 고객 -->
-                <y-table cols>
-                  <y-tr>
-                    <y-th>고객명</y-th>
-                    <y-td colspan="3">
-                      <el-input type="hidden" v-model="data.item.custCompany.compSeq" />
-                      <el-input v-model="data.item.custCompany.compName" style="width: 250px" />
-                      <el-button size="small" type="primary" @click="showCustomerList">찾기</el-button>
-                      <el-button v-if="canWrite" size="small" type="primary" @click="reset('custCompany')">신규</el-button>
-                    </y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th>사업자번호</y-th>
-                    <y-td><el-input v-model="data.item.custCompany.bizNo" /></y-td>
-                    <y-th>대표자명</y-th>
-                    <y-td><el-input v-model="data.item.custCompany.ceoName" /></y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th>업태</y-th>
-                    <y-td><el-input v-model="data.item.custCompany.bizType" /></y-td>
-                    <y-th>종목</y-th>
-                    <y-td><el-input v-model="data.item.custCompany.bizItem" /></y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th>전화번호</y-th>
-                    <y-td><el-input v-model="data.item.custCompany.compTel" /></y-td>
-                    <y-th>팩스번호</y-th>
-                    <y-td><el-input v-model="data.item.custCompany.compFax" /></y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th>이메일</y-th>
-                    <y-td><el-input v-model="data.item.custCompany.compEmail" /></y-td>
-                    <y-th>우편번호</y-th>
-                    <y-td><el-input v-model="data.item.custCompany.compZipcode" /></y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th>주소</y-th>
-                    <y-td><el-input v-model="data.item.custCompany.compAddr" /></y-td>
-                    <y-th>상세주소</y-th>
-                    <y-td><el-input v-model="data.item.custCompany.compAddrDtl" /></y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th>수신처 정보</y-th>
-                    <y-td colspan="3">
-                      <el-checkbox v-model="data.item.rcvSync" label="건물주소와 동일" @change="clickRcvSyc" />
-                      <table class="center">
-                        <colgroup>
-                          <col width="12%">
-                          <col width="38%">
-                          <col width="12%">
-                          <col width="38%">
-                        </colgroup>
-                        <tbody>
-                          <tr>
-                            <th>우편번호</th>
-                            <td style="text-align: left;"><el-input v-model="data.item.building.rcvZipcode"
-                                v-bind:disabled="data.item.rcvSync" style="width: 100px" /></td>
-                          </tr>
-                          <tr>
-                            <th>주소</th>
-                            <td><el-input v-model="data.item.building.rcvAddr" v-bind:disabled="data.item.rcvSync" />
-                            </td>
-                            <th>상세주소</th>
-                            <td><el-input v-model="data.item.building.rcvAddrDtl" v-bind:disabled="data.item.rcvSync" />
-                            </td>
-                          </tr>
-                          <tr>
-                            <th>수신자명</th>
-                            <td><el-input v-model="data.item.building.rcvName" /></td>
-                            <th>연락처</th>
-                            <td><el-input v-model="data.item.building.rcvTel" /></td>
-                          </tr>
-                          <tr>
-                            <th>이메일</th>
-                            <td><el-input v-model="data.item.building.rcvEmail" /></td>
-                            <th>팩스번호</th>
-                            <td><el-input v-model="data.item.building.rcvFax" /></td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </y-td>
-                  </y-tr>
-                </y-table>
-              </td>
-            </tr>
-            <tr>
-              <td style="vertical-align: top; padding-top: 10px;">
-                <span style="color:blue;">계약정보</span>
-                <y-table>
-                  <y-tr>
-                    <y-th>계악기간</y-th>
-                    <y-td colspan="3">
-                      <el-date-picker style="margin: 0px 0px; height: 24px; width: 150px" v-model="data.item.cntrSdate"
-                        format="YYYY.MM.DD" value-format="YYYYMMDD" /> ~
-                      <el-date-picker style="margin: 0px 0px; height: 24px; width: 150px" v-model="data.item.cntrEdate"
-                        format="YYYY.MM.DD" value-format="YYYYMMDD" />
-                    </y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th>청구형태</y-th>
-                    <y-td colspan="3">
-                      <el-radio-group v-model="data.item.billType">
-                        <el-radio-button size="small" value="01">지로</el-radio-button>
-                        <el-radio-button size="small" value="02">계산서</el-radio-button>
-                        <el-radio-button size="small" value="03">카드</el-radio-button>
-                        <el-radio-button size="small" value="04">CMS</el-radio-button>
-                        <el-radio-button size="small" value="05">현금</el-radio-button>
-                      </el-radio-group>
-                    </y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th>과세유형</y-th>
-                    <y-td>
-                      <el-radio-group v-model="data.item.vatFlag" @click="vatFlagClicked" @change="vatFlagChanged">
-                        <el-radio-button size="small" value="01">과세</el-radio-button>
-                        <el-radio-button size="small" value="02">비과세</el-radio-button>
-                        <el-radio-button size="small" value="03">소매매출</el-radio-button>
-                      </el-radio-group>
-                    </y-td>
-                    <y-th>계산서발행</y-th>
-                    <y-td>
-                      <el-radio-group v-model="data.item.taxFlag">
-                        <el-radio-button size="small" value="01">발행</el-radio-button>
-                        <el-radio-button size="small" value="02">미발행</el-radio-button>
-                      </el-radio-group>
-                    </y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th>계약금액</y-th>
-                    <y-td colspan="3">
-                      <div><el-checkbox v-model="data.item.amountDirectInput" label="직접입력" @change="amountDirectInputChanged" /></div>
-                      공급가 <el-input v-model.number="data.item.supplyPrice" style="width: 100px"
-                        @change="changeSupplyPrice" /> 원
-                      부가세 <el-input v-model.number="data.item.vat" :disabled="!data.item.amountDirectInput" style="width: 100px" /> 원
-                      총액 <el-input v-model.number="data.item.totalPrice" :disabled="!data.item.amountDirectInput" style="width: 100px" /> 원
-                    </y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th> 청구(작성)일 </y-th>
-                    <y-td> 매월 <el-input v-model="data.item.billDate" style="width: 50px" /> 일 </y-td>
-                    <y-th>
-                      납부기한
-                    </y-th>
-                    <y-td>
-                      <el-radio-group v-model="data.item.dueMonth">
-                        <el-radio-button size="small" value="01">당월</el-radio-button>
-                        <el-radio-button size="small" value="02">차월</el-radio-button>
-                      </el-radio-group>
-                      &nbsp;&nbsp;&nbsp;&nbsp;
-                      <el-select v-model="data.item.dueDate" size="small" style="width: 60px">
-                        <el-option v-for="item in data.dueDates" :key="item.id" :label="item.name" :value="item.id" />
-                      </el-select>일
-                    </y-td>
-                  </y-tr>
-                  <!-- <y-tr>
-      <y-th>정기점검일</y-th>
-      <y-td>
-        <el-date-picker v-model="data.item.lastdate" type="date" size="small" style="width: 120px" format="YYYY.MM.DD" value-format="YYYY-MM-DD" />
-      </y-td>
-    </y-tr> -->
-                  <y-tr>
-                    <y-th>계약상태</y-th>
-                    <y-td colspan="3">
-                      <el-radio-group v-model="data.item.cntrStat">
-                        <el-radio-button size="small" value="01">진행</el-radio-button>
-                        <el-radio-button size="small" value="02">종료</el-radio-button>
-                      </el-radio-group>
-                    </y-td>
-                  </y-tr>
-
-                  <y-tr>
-                    <y-th>영업 담당자</y-th>
-                    <y-td colspan="3">
-                      <el-input type="hidden" v-model="data.item.salesMemSeq" />
-                      <el-input v-model="data.item.salesMemName" style="width:250px" readonly />
-                      <el-button size="small" @click="showMemSearch('sales', true)">영업자변경</el-button>
-                      <el-button v-if="canWrite" size="small" type="danger" @click="reset('sales')">삭제</el-button>
-                    </y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th>세금계산서 비고</y-th>
-                    <y-td colspan="3">
-                      <el-input v-model="data.item.taxRemark" />
-                    </y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-th>계약 특이사항</y-th>
-                    <y-td colspan="3">
-                      <el-input v-model="data.item.remark" :rows="5" type="textarea" />
-                    </y-td>
-                  </y-tr>
-                </y-table>
-              </td>
-              <td style="vertical-align: top; padding-top: 10px;">
-                <!-- 첨부파일 목록 -->
-                <span style="color:blue;">계약 관련 파일 목록</span>
-                <y-table>
-                  <y-tr>
-                    <y-td>
-                      <div v-if="!util.isEmpty(data.item.cntrSeq)" class="upload-container">
-                        <el-upload :headers="headers" :multiple="true" :show-file-list="true" :auto-upload="false"
-                          v-model:file-list="data.item.files">
-                          <el-button size="small" type="success">파일 선택</el-button>
+          <el-tab-pane label="계약정보" name="contract">
+            <y-table>
+              <y-tr>
+                <y-th>계악기간</y-th>
+                <y-td colspan="3">
+                  <el-date-picker style="margin: 0px 0px; height: 24px; width: 150px" v-model="data.item.cntrSdate"
+                    format="YYYY.MM.DD" value-format="YYYYMMDD" /> ~
+                  <el-date-picker style="margin: 0px 0px; height: 24px; width: 150px" v-model="data.item.cntrEdate"
+                    format="YYYY.MM.DD" value-format="YYYYMMDD" />
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>청구형태</y-th>
+                <y-td colspan="3">
+                  <el-radio-group v-model="data.item.billType">
+                    <el-radio-button size="small" value="01">지로</el-radio-button>
+                    <el-radio-button size="small" value="02">계산서</el-radio-button>
+                    <el-radio-button size="small" value="03">카드</el-radio-button>
+                    <el-radio-button size="small" value="04">CMS</el-radio-button>
+                    <el-radio-button size="small" value="05">현금</el-radio-button>
+                  </el-radio-group>
+                </y-td>
+              </y-tr>
+              <y-tr v-if="data.item.billType === '04'">
+                <y-th>CMS 설정</y-th>
+                <y-td colspan="3">
+                  <y-table>
+                    <colgroup><col width="15%"><col width="35%"><col width="15%"><col width="35%"></colgroup>
+                    <y-tr>
+                      <y-th>CMS 상태</y-th>
+                      <y-td colspan="3">
+                        <el-radio-group v-model="data.item.custCompany.cmsStat">
+                          <el-radio-button size="small" value="01">신규</el-radio-button>
+                          <el-radio-button size="small" value="02">유지</el-radio-button>
+                          <el-radio-button size="small" value="03">해지</el-radio-button>
+                        </el-radio-group>
+                      </y-td>
+                    </y-tr>
+                    <y-tr>
+                      <y-th>출금은행</y-th>
+                      <y-td>
+                        <el-select v-model="data.item.custCompany.cmsBank" placeholder="은행 선택">
+                          <el-option v-for="bank in data.bankList" :key="bank.codeValue" :label="bank.codeName" :value="bank.codeValue" />
+                        </el-select>
+                      </y-td>
+                      <y-th>출금계좌</y-th>
+                      <y-td>
+                        <el-input v-model="data.item.custCompany.cmsAccnt" placeholder="숫자만 입력"
+                          @input="data.item.custCompany.cmsAccnt = data.item.custCompany.cmsAccnt.replace(/[^0-9]/g, '')" />
+                      </y-td>
+                    </y-tr>
+                    <y-tr>
+                      <y-th>이용동의문서</y-th>
+                      <y-td colspan="3">CMS 상태가 신규일 경우 동의자료 업로드 필수 (jpg, gif, png 파일만 업로드 가능합니다.)
+                        <el-upload ref="cmsUploadRef" class="upload" :multiple="false" :headers="headers"
+                          :show-file-list="true" :auto-upload="false" accept=".gif, .jpg, .jpeg, .png"
+                          v-model:file-list="data.item.cmsFile">
+                          <template #trigger>
+                            <el-button type="primary">파일 선택</el-button>
+                          </template>
                         </el-upload>
-                        <el-button size="small" type="primary" @click="clickFileUpload">업로드</el-button>
-                      </div>
-                    </y-td>
-                  </y-tr>
-                  <y-tr>
-                    <y-td>
-                      <el-table :data="data.item.fileList" border :height="340" ref="delRef"
-                        @selection-change="delRefChange">
-                        <el-table-column type="selection" width="40" align="center" />
-                        <el-table-column label="등록일" align="center" width="140">
-                          <template #default="scope">
-                            {{ util.timestampToDate(scope.row.regDtm) }}
-                          </template>
-                        </el-table-column>
-                        <el-table-column label="파일명" prop="orgName" />
-                        <el-table-column label="다운로드" width="100">
-                          <template #default="scope">
-                            <el-button size="small" type="primary" @click="download(scope.row.fileSeq)">다운로드</el-button>
-                          </template>
-                        </el-table-column>
-                      </el-table>
-                      <el-button v-if="canWrite" style="float:right;" size="small" type="danger"
-                        @click="deleteCompFile">선택삭제</el-button>
-                    </y-td>
-                  </y-tr>
-                </y-table>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <!-- <el-button v-if="canWrite" style="float: right;" size="small" type="primary" @click="clickSave">저장</el-button> -->
-        <!-- <template #footer>
-          <el-button size="small" @click="clickCancel">닫기</el-button>
-          <el-button size="small" type="primary" @click="clickSave">저장</el-button>
-        </template> -->
+                        <img v-if="data.item.custCompany.cmsFileName" :src="data.item.custCompany.cmsFileName" width='100'/>
+                      </y-td>
+                    </y-tr>
+                  </y-table>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>과세유형</y-th>
+                <y-td>
+                  <el-radio-group v-model="data.item.vatFlag" @click="vatFlagClicked" @change="vatFlagChanged">
+                    <el-radio-button size="small" value="01">과세</el-radio-button>
+                    <el-radio-button size="small" value="02">비과세</el-radio-button>
+                    <el-radio-button size="small" value="03">소매매출</el-radio-button>
+                  </el-radio-group>
+                </y-td>
+                <y-th>계산서발행</y-th>
+                <y-td>
+                  <el-radio-group v-model="data.item.taxFlag">
+                    <el-radio-button size="small" value="01">발행</el-radio-button>
+                    <el-radio-button size="small" value="02">미발행</el-radio-button>
+                  </el-radio-group>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>계약금액</y-th>
+                <y-td colspan="3">
+                  <div><el-checkbox v-model="data.item.amountDirectInput" label="직접입력" @change="amountDirectInputChanged" /></div>
+                  공급가 <el-input v-model.number="data.item.supplyPrice" style="width: 100px" @change="changeSupplyPrice" /> 원
+                  부가세 <el-input v-model.number="data.item.vat" :disabled="!data.item.amountDirectInput" style="width: 100px" /> 원
+                  총액 <el-input v-model.number="data.item.totalPrice" :disabled="!data.item.amountDirectInput" style="width: 100px" /> 원
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>청구(작성)일</y-th>
+                <y-td>매월 <el-input v-model="data.item.billDate" style="width: 50px" /> 일</y-td>
+                <y-th>납부기한</y-th>
+                <y-td>
+                  <el-radio-group v-model="data.item.dueMonth">
+                    <el-radio-button size="small" value="01">당월</el-radio-button>
+                    <el-radio-button size="small" value="02">차월</el-radio-button>
+                  </el-radio-group>
+                  &nbsp;&nbsp;
+                  <el-select v-model="data.item.dueDate" size="small" style="width: 60px">
+                    <el-option v-for="item in data.dueDates" :key="item.id" :label="item.name" :value="item.id" />
+                  </el-select>일
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>계약상태</y-th>
+                <y-td colspan="3">
+                  <el-radio-group v-model="data.item.cntrStat">
+                    <el-radio-button size="small" value="01">진행</el-radio-button>
+                    <el-radio-button size="small" value="02">종료</el-radio-button>
+                  </el-radio-group>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>영업 담당자</y-th>
+                <y-td colspan="3">
+                  <el-input type="hidden" v-model="data.item.salesMemSeq" />
+                  <el-input v-model="data.item.salesMemName" style="width:250px" readonly />
+                  <el-button size="small" @click="showMemSearch('sales', true)">영업자변경</el-button>
+                  <el-button v-if="canWrite" size="small" type="danger" @click="reset('sales')">삭제</el-button>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>세금계산서 비고</y-th>
+                <y-td colspan="3"><el-input v-model="data.item.taxRemark" /></y-td>
+              </y-tr>
+              <y-tr>
+                <y-th>계약 특이사항</y-th>
+                <y-td colspan="3"><el-input v-model="data.item.remark" :rows="5" type="textarea" /></y-td>
+              </y-tr>
+            </y-table>
+          </el-tab-pane>
+
+          <el-tab-pane label="계산서/수신처" name="tax">
+            <span style="color:blue;">계산서 정보</span>
+            <y-table>
+              <y-tr>
+                <y-th>계산서정보</y-th>
+                <y-td colspan="3">
+                  <el-checkbox v-model="data.item.custBdSync" label="고객정보와 동일" @change="clickCustBdSyc" />
+                  <table class="center">
+                    <colgroup><col width="12%"><col width="38%"><col width="12%"><col width="38%"></colgroup>
+                    <tbody>
+                      <tr>
+                        <th>건물사업자명</th>
+                        <td style="text-align: left;"><el-input v-model="data.item.building.bdBizName" style="width: 265px" /></td>
+                        <th>대표자명</th>
+                        <td><el-input v-model="data.item.building.bdCeoName" v-bind:disabled="data.item.custBdSync" /></td>
+                      </tr>
+                      <tr>
+                        <th>사업자번호</th>
+                        <td><el-input v-model="data.item.building.bdBizNo" v-bind:disabled="data.item.custBdSync" /></td>
+                        <th>종사업장</th>
+                        <td><el-input v-model="data.item.building.bdBizBranch" maxlength="4"
+                            @input="data.item.building.bdBizBranch = String(data.item.building.bdBizBranch || '').replace(/[^0-9]/g, '').slice(0, 4)" /></td>
+                      </tr>
+                      <tr>
+                        <th>업태</th>
+                        <td><el-input v-model="data.item.building.bdBizType" v-bind:disabled="data.item.custBdSync" /></td>
+                        <th>종목</th>
+                        <td><el-input v-model="data.item.building.bdBizItem" v-bind:disabled="data.item.custBdSync" /></td>
+                      </tr>
+                      <tr>
+                        <th>주소</th>
+                        <td><el-input v-model="data.item.building.bdBizAddr" v-bind:disabled="data.item.custBdSync" /></td>
+                        <th>상세주소</th>
+                        <td><el-input v-model="data.item.building.bdBizAddrDtl" v-bind:disabled="data.item.custBdSync" /></td>
+                      </tr>
+                      <tr>
+                        <th>계산서 품목명</th>
+                        <td>
+                          <div style="display: flex; flex-direction: column; gap: 6px">
+                            <el-radio-group v-model="data.item.building.taxItemType">
+                              <el-radio-button size="small" value="01">적요명</el-radio-button>
+                              <el-radio-button size="small" value="02">직접입력</el-radio-button>
+                            </el-radio-group>
+                            <el-input v-model="data.item.building.taxItemName"
+                              :disabled="(data.item.building.taxItemType || '01') === '01'" />
+                          </div>
+                        </td>
+                        <th>품목 비고</th>
+                        <td><el-input v-model="data.item.building.taxItemRemark" /></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </y-td>
+              </y-tr>
+            </y-table>
+            <span style="color:blue;">수신처 정보</span>
+            <y-table>
+              <y-tr>
+                <y-th>수신처 정보</y-th>
+                <y-td colspan="3">
+                  <el-checkbox v-model="data.item.rcvSync" label="건물주소와 동일" @change="clickRcvSyc" />
+                  <table class="center">
+                    <colgroup><col width="12%"><col width="38%"><col width="12%"><col width="38%"></colgroup>
+                    <tbody>
+                      <tr>
+                        <th>우편번호</th>
+                        <td style="text-align: left;"><el-input v-model="data.item.building.rcvZipcode" v-bind:disabled="data.item.rcvSync" style="width: 100px" /></td>
+                      </tr>
+                      <tr>
+                        <th>주소</th>
+                        <td><el-input v-model="data.item.building.rcvAddr" v-bind:disabled="data.item.rcvSync" /></td>
+                        <th>상세주소</th>
+                        <td><el-input v-model="data.item.building.rcvAddrDtl" v-bind:disabled="data.item.rcvSync" /></td>
+                      </tr>
+                      <tr>
+                        <th>수신자명</th>
+                        <td><el-input v-model="data.item.building.rcvName" /></td>
+                        <th>연락처</th>
+                        <td><el-input v-model="data.item.building.rcvTel" /></td>
+                      </tr>
+                      <tr>
+                        <th>이메일</th>
+                        <td><el-input v-model="data.item.building.rcvEmail" /></td>
+                        <th>팩스번호</th>
+                        <td><el-input v-model="data.item.building.rcvFax" /></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </y-td>
+              </y-tr>
+            </y-table>
+          </el-tab-pane>
+
+          <el-tab-pane label="첨부파일" name="files">
+            <y-table>
+              <y-tr>
+                <y-td>
+                  <div v-if="!util.isEmpty(data.item.cntrSeq)" class="upload-container">
+                    <el-upload :headers="headers" :multiple="true" :show-file-list="true" :auto-upload="false"
+                      v-model:file-list="data.item.files">
+                      <el-button size="small" type="success">파일 선택</el-button>
+                    </el-upload>
+                    <el-button size="small" type="primary" @click="clickFileUpload">업로드</el-button>
+                  </div>
+                </y-td>
+              </y-tr>
+              <y-tr>
+                <y-td>
+                  <el-table :data="data.item.fileList" border :height="340" ref="delRef" @selection-change="delRefChange">
+                    <el-table-column type="selection" width="40" align="center" />
+                    <el-table-column label="등록일" align="center" width="140">
+                      <template #default="scope">{{ util.timestampToDate(scope.row.regDtm) }}</template>
+                    </el-table-column>
+                    <el-table-column label="파일명" prop="orgName" />
+                    <el-table-column label="다운로드" width="100">
+                      <template #default="scope">
+                        <el-button size="small" type="primary" @click="download(scope.row.fileSeq)">다운로드</el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                  <el-button v-if="canWrite" style="float:right;" size="small" type="danger" @click="deleteCompFile">선택삭제</el-button>
+                </y-td>
+              </y-tr>
+            </y-table>
+          </el-tab-pane>
+        </el-tabs>
       </div>
     </div>
   </div>
@@ -1193,6 +1032,8 @@ const external = reactive({
   files: [],
 })
 
+const detailTab = ref('building')
+
 const data = reactive({
   session: {
     level: 0,
@@ -1397,8 +1238,20 @@ const handleEnterKey = async (event) => {
 }
 
 async function clickSearch() {
-  // console.log("clickSearch")
   await getItems(true)
+}
+
+function resetSearch() {
+  data.search.custCompany = { compName: '' }
+  data.search.building = { bdName: '' }
+  data.search.compCntrNo = ''
+  data.search.checkMemName = ''
+  data.search.salesMemName = ''
+  data.search.billType = ''
+  data.search.cntrStat = ''
+  data.search.vatFlag = ''
+  data.search.billFlag = ''
+  clickSearch()
 }
 
 function clickInspectorSearch() {
@@ -1888,6 +1741,7 @@ async function clickSingle() {
   data.item = util.clone(item)
 
   // data.buildings = [{ bdSeq: 0, bdName: ' ' }]
+  detailTab.value = 'building'
   data.detail = true
   // data.detail = true;
   // data.visible= false
@@ -1984,6 +1838,7 @@ async function clickUpdate(item: any, index: any) {
   console.log(res)
 
   // data.single = true
+  detailTab.value = 'building'
   data.detail = true
 }
 
@@ -3174,6 +3029,15 @@ table.center td,
 table.center th {
   text-align: center;
 }
+.cust-filter-bar { padding: 8px 0 6px; display: flex; flex-direction: column; gap: 6px; }
+.cfilter-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cfilter-label { font-size: 12px; color: #666; white-space: nowrap; }
+.cfilter-actions { margin-left: auto; display: flex; gap: 6px; }
+.detail-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #e8e8e8; }
+.detail-meta { display: flex; align-items: center; gap: 10px; }
+.detail-seq-no { font-size: 13px; color: #888; }
+.detail-hd-actions { display: flex; gap: 6px; }
+.detail-tabs { margin-top: 4px; }
 .selected-row {
   background-color: #4d69a8 !important;
   /* 또는 더 부드러운 빨간색 */

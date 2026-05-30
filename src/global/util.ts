@@ -395,6 +395,14 @@ export default class util {
     return res;
   }
 
+  static async get(url: string, params?: Record<string, any>) {
+    return request({ method: 'GET', url, params }) as any
+  }
+
+  static async post(url: string, data?: Record<string, any>) {
+    return request({ method: 'POST', url, data }) as any
+  }
+
   static autoBizNoHyphen = (val: string) => {
     //console.log(event.target.value)
     return(val.replace(/[^0-9]/g, '').replace(/^(\d{0,3})(\d{0,2})(\d{0,5})$/g, "$1-$2-$3").replace(/(\-{1,2})$/g, ""));

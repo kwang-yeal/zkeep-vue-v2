@@ -1,24 +1,29 @@
 <template>
   <Title title="세금계산서 발행 조회" />
 
-  <el-descriptions class="margin-top" :column="3" border style="margin-bottom: 10px">
-    <el-descriptions-item>
-      <template #label>
-        <div style="text-align: center">기간</div>
-      </template>
-      <div style="display:flex;justify-content:space-between;">
-        <div>
-          <el-date-picker style="margin: 0px 10px 0px 0px; height: 24px; width: 150px" v-model="data.search.startbilldate" />
-          <el-date-picker style="margin: 0px 0px; height: 24px; width: 150px" v-model="data.search.endbilldate" />
-        </div>
-        <el-button size="small" class="filter-item" type="primary" @click="clickSearch">검색</el-button>
+  <div class="filter-toolbar">
+    <div class="flt-date">
+      <span style="font-size:11.5px;color:#6B7280">기간</span>
+      <el-date-picker style="width:140px" v-model="data.search.startbilldate" />
+      <span class="date-sep">~</span>
+      <el-date-picker style="width:140px" v-model="data.search.endbilldate" />
+    </div>
+    <div class="flt-actions">
+      <button class="btn-reset" @click="resetSearch">초기화</button>
+      <el-button size="small" type="primary" @click="clickSearch">검색</el-button>
+    </div>
+  </div>
 
-      </div>
-    </el-descriptions-item>
-    
-  </el-descriptions>
-
-  <el-table :data="data.items" border :height="height(255)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList">
+  <div class="page-card">
+    <div class="page-card-bar">
+      <span class="page-result-count">세금계산서 <strong>{{ data.items?.length ?? 0 }}</strong>건</span>
+    </div>
+    <div class="wrapper">
+      <div class="table-wrapper">
+        <el-table :data="data.items" border :height="height(255)" @row-click="clickUpdate" ref="listRef" @selection-change="changeList"
+          class="page-table"
+          :header-cell-style="{ background:'#F8FAFC', color:'#475569', fontWeight:'600', fontSize:'12px', height:'36px', borderColor:'#F1F5F9', padding:'0' }"
+          :cell-style="{ fontSize:'12.5px', color:'#374151', borderColor:'#F1F5F9', height:'36px', padding:'0 8px', boxSizing:'border-box' }">
     <el-table-column prop="month" label="발행일자" align="center"  />
     <el-table-column prop="month" label="공급자" align="center"  />
     <el-table-column prop="month" label="품목" align="center"  />
@@ -28,7 +33,10 @@
     <el-table-column prop="month" label="발행금액" align="center"  />
     <el-table-column prop="month" label="상태" align="center"  />
     
-  </el-table>
+        </el-table>
+      </div>
+    </div>
+  </div>
 
   <el-dialog v-model="data.visibleSetting" width="800px">
     <y-table>
@@ -116,6 +124,11 @@ const { width, height } = size()
 
 const store = useStore()
 const route = useRoute()
+
+function resetSearch() {
+  data.search.startbilldate = null
+  data.search.endbilldate = null
+}
 
 const model = Billinglist
 

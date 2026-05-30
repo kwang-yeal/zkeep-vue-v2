@@ -1,9 +1,9 @@
 <template>
   <div class="wrapper">
     <!--<ManagementMenu v-if="data.menu == 'management' || data.menu == 'building'" />-->
-    <CheckMenu v-if="data.menu == 'management' || data.menu == 'building'" />
-    <div style="flex: 1">
-      <BaseHeader v-if="data.menu != 'report' && store.state.token != null && store.state.token != ''" />
+    <CheckMenu v-if="data.menu == 'management' || data.menu == 'building' || data.menu == 'mypage'" />
+    <div style="flex: 1; min-width: 0">
+      <BaseHeader v-if="data.menu != 'report' && data.menu != 'terms-agree' && store.state.token != null && store.state.token != ''" />
       <BaseTab v-if="!isMenuActive('ManagementDashboard')" />
       <div style="padding: 10px 10px">
         <router-view />
@@ -32,9 +32,9 @@ onMounted(async () => {
       const res = await User.getMyInfo()
       if (util.checkResponse(res)) {
         // 기존 토큰은 유지하고 사용자 정보만 업데이트
-        store.commit('setLogin', { 
-          token: store.state.token, 
-          user: res.member 
+        store.commit('setLogin', {
+          token: store.state.token,
+          user: res.member
         })
       }
     } catch (e) {
@@ -57,6 +57,10 @@ watchEffect(() => {
     data.menu = s[1]
   } else if (s[1] == 'building') {
     data.menu = s[1]
+  } else if (s[1] == 'mypage') {
+    data.menu = s[1]
+  } else if (s[1] == 'terms-agree') {
+    data.menu = 'terms-agree'
   } else {
     data.menu = s[2]
   }

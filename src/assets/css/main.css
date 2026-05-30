@@ -202,7 +202,7 @@ layout
 ===================================================================================================*/
 .wrapper {
   width: 100%;
-  min-width: 1024px;
+  min-width: 0;
   display: flex;
 }
 
@@ -252,54 +252,23 @@ hr {
 checkMenu
 ===================================================================================================*/
 body {
-  /* overflow-x: hidden; */
-  overflow-x: auto;
+  overflow-x: hidden;
   background-color: #ffffff;
   min-height: 100vh;
-  /* display: flex; */
   position: relative;
 }
-.menu ul {
-  position: relative;
-}
-.menu li {
-  display: flex;
-  align-items: center;
-  position: relative;
-}
-.menu li.on {
-  width: 184px;
-  background-color: #f26e52;
-  border-radius: 0px 20px 20px 0px;
-  left: 0;
-  top: 0;
-}
-.menu a {
-  display: flex;
-  align-items: center;
-  height: 60px;
-}
-.menu a .check-tit {
-  transition: opacity 0.3s 0.2s color 0.3s;
-}
-.menu a .sub-check-tit {
-  transition: opacity 0.3s 0.2s color 0.3s;
-}
-.menu a.active i:first-child {
-  opacity: 0;
-}
-.menu a.active i:last-child {
-  opacity: 1;
-}
+
+/* ── nav container ── */
 nav {
   display: flex;
   flex-direction: column;
   position: sticky;
-  width: 200px;
+  width: 204px;
   height: 100%;
-  border-right: 1px solid #e7e7e7;
-  background-color: #fff;
-  transition: width 0.5s ease-in-out;
+  border-right: 1px solid #E8E9EB;
+  background-color: #F7F8FA;
+  transition: width 0.4s ease;
+  flex-shrink: 0;
 }
 nav::before {
   content: '';
@@ -309,40 +278,250 @@ nav::before {
   top: 0;
   left: 100%;
 }
+
+/* 모든 nav 링크에서 ::before phantom 공백 제거 */
 nav a::before {
-  content: '';
-  padding-left: 31px;
+  content: none;
+  padding-left: 0;
 }
+
+/* ── 로고 영역 ── */
 .img-border {
-  border-bottom: 1px solid #e7e7e7;
+  border-bottom: 1px solid #E8E9EB;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  background-color: #F7F8FA;
 }
-.shrink .img-border {
-  height: 70px;
-}
-/* .profile {
-  height: 316px;
-} */
+.shrink .img-border { height: 48px; }
 .profile-top {
   display: flex;
   justify-content: space-between;
-  margin-top: 23px;
+  align-items: center;
+  width: 100%;
   position: relative;
 }
 .profile-logo {
-  margin-left: 20px;
+  margin-left: 16px;
   display: flex;
   align-items: center;
   gap: 5px;
 }
 .profile-icon {
   transform: scaleX(-1);
-  margin-right: 21px;
+  margin-right: 16px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
 }
 .profile-top span {
   padding-left: 0.5rem;
   font-weight: 600;
   font-size: 1.15rem;
 }
+h1 img {
+  width: 32px;
+  height: auto;
+}
+
+/* ── 아이콘 크기 ── */
+.side-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* ── 메뉴 컨테이너 ── */
+.menu {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0 12px;
+}
+.menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── 공통 li ── */
+.menu li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* ── 단독 메뉴 링크 (대시보드 등) ── */
+.menu li > a {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 10px 0 14px;
+  gap: 8px;
+  text-decoration: none;
+  color: #374151;
+  font-size: 13px;
+  transition: background 0.1s;
+  box-sizing: border-box;
+}
+.menu li > a:hover { background: #EEEEEF; }
+
+/* 단독 메뉴 활성 - border 없음, padding 고정, 위치 이동 없음 */
+.menu li.on > a {
+  background: rgba(242, 110, 82, 0.10);
+  border-left: none;
+  padding-left: 14px;
+}
+.menu li.on > a .check-tit { color: #f26e52; font-weight: 600; }
+
+/* ── 텍스트 ── */
+.check-tit {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  white-space: nowrap;
+  padding-left: 0;
+  line-height: 34px;
+}
+.sub-check-tit {
+  font-size: 13px;
+  font-weight: 400;
+  color: #4B5563;
+  white-space: nowrap;
+  padding-left: 0;
+  line-height: 34px;
+}
+.menu-tit { font-size: 13px; font-weight: 600; }
+
+/* ── 그룹 헤더 → 섹션 라벨 ── */
+.group-hd {
+  display: flex;
+  align-items: center;
+  padding: 14px 10px 3px 14px;
+  cursor: default;
+  box-sizing: border-box;
+  border-top: 1px solid #E8E9EB;
+  margin-top: 4px;
+}
+/* 첫 번째 그룹은 구분선 없음 */
+.menu > ul > li:first-child .group-hd {
+  border-top: none;
+  margin-top: 0;
+}
+/* 그룹 라벨 텍스트: 소형 회색 uppercase 라벨 */
+.group-hd .check-tit {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #A0A8B4;
+  letter-spacing: 0.5px;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+/* 그룹이 활성이어도 라벨 색상 유지 (주황색 X) */
+.menu li.on > .group-hd .check-tit { color: #A0A8B4; font-weight: 700; }
+/* 그룹 헤더 hover: 배경 없음 */
+.menu li > .group-hd:hover { background: none; }
+/* 그룹 토글 버튼 */
+.group-toggle {
+  margin-left: auto;
+  background: none;
+  border: none;
+  padding: 0 2px;
+  font-size: 10px;
+  color: #B0B7C3;
+  cursor: pointer;
+  line-height: 1;
+}
+
+/* ── 서브메뉴 ── */
+.subtit-ul {
+  padding: 1px 0 3px;
+  list-style: none;
+}
+.subtit-li a { display: flex; align-items: center; }
+.subtit-mi { display: flex; align-items: stretch; }
+/* 서브메뉴: 아이콘 포함 들여쓰기 36px */
+.subtit-mi a {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 10px 0 20px;
+  width: 100%;
+  text-decoration: none;
+  color: #4B5563;
+  font-size: 13px;
+  transition: background 0.1s;
+  box-sizing: border-box;
+}
+.subtit-mi a:hover { background: #EEEEEF; }
+
+/* ── 서브메뉴 아이콘 ── */
+.sub-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  margin-right: 8px;
+  filter: brightness(0) saturate(0%) opacity(45%);
+}
+.subtit-mi a:hover .sub-icon {
+  filter: brightness(0) saturate(0%) opacity(65%);
+}
+/* 활성 상태: 오렌지 컬러 필터 */
+.subtit-mi:has(.subtit) .sub-icon {
+  filter: brightness(0) saturate(100%) invert(54%) sepia(80%) saturate(600%) hue-rotate(318deg) brightness(104%);
+}
+
+/* ── 활성 서브메뉴 ── */
+.subtit {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f26e52;
+  text-decoration: none;
+}
+/* 선택 상태: 연한 오렌지 배경 + 좌측바(inset shadow) - padding 변경 없음 = 위치 이동 없음 */
+.subtit-mi:has(.subtit) { background-color: rgba(242, 110, 82, 0.09); }
+.subtit-mi:has(.subtit) a {
+  box-shadow: inset 2px 0 0 0 #f26e52;
+}
+
+/* ── 축소(shrink) 모드 ── */
+body .shrink nav {
+  width: 52px;
+  background-color: #F7F8FA;
+}
+.hiden {
+  transition: opacity 0.25s;
+}
+body .shrink .hiden {
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0s;
+}
+.haeder .hiden {
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0s;
+}
+.shrink .menu li.on {
+  border-left: none;
+}
+.shrink a::before {
+  content: none;
+  padding-left: 0;
+}
+.el-sub-menu {
+  margin: 0px 0px !important;
+  padding: 0px 0px !important;
+}
+.el-menu-item {
+  margin: 0px 0px 0px 8px !important;
+}
+div.cell {
+  color: red;
+}
+
+/* ── 프로필 박스 (미사용이지만 유지) ── */
 .profile-box {
   position: relative;
   display: flex;
@@ -359,98 +538,7 @@ nav a::before {
   width: 88px;
   left: 0;
   top: 0;
-  position: fiexd;
-}
-h1 img {
-  width: 60px;
-  height: 69px;
-}
-.side-icon {
-  height: 24px;
-  width: 24px;
-}
-.check-tit {
-  padding-left: 15px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #2c3238;
-  position: relative;
-}
-.sub-check-tit {
-  padding-left: 15px;
-  font-size: 14px;
-  font-weight: normal;
-  color: #2c3238;
-  position: relative;
-}
-.menu-tit {
-  font-size: 17px;
-  font-weight: bold;
-}
-.subtit-ul {
-  padding-left: 30px;
-  /* padding-top: 10px; */
-}
-.subtit-li a {
-  display: flex;
-  align-items: center;
-  height: 10px;
-}
-.subtit-mi a {
-  display: flex;
-  align-items: center;
-  height: 25px;
-  /* padding-top: 15px;*/
-  padding-bottom: 2px;
-}
-.subtit {
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-.on .check-tit {
-  color: #ffffff;
-}
-.on .sub-check-tit {
-  color: #ffffff;
-}
-body .shrink nav {
-  width: 61px;
-  background-color: #f26e52;
-}
-.hiden {
-  transition: opacity 0.3s 0.2s;
-}
-body .shrink .hiden {
-  opacity: 0;
-  pointer-events: none;
-  transition-delay: 0s;
-}
-.haeder .hiden {
-  opacity: 0;
-  pointer-events: none;
-  transition-delay: 0s;
-}
-.shrink .menu li.on {
-  background-color: #a32c13;
-  border-radius: 0px;
-  width: 100%;
-}
-.shrink a::before {
-  content: '';
-  padding-left: 18px;
-}
-.el-sub-menu {
-  margin: 0px 0px !important;
-  padding: 0px 0px !important;
-}
-.el-menu-item {
-  margin: 0px 0px 0px 8px !important;
-}
-div.cell {
-  color: red;
+  position: fixed;
 }
 /*=================================================================================================
 BaseHeader
@@ -459,7 +547,7 @@ BaseHeader
   display: flex;
   border-bottom: 1px solid #e7e7e7;
   justify-content: space-between;
-  height: 70px;
+  height: 48px;
 }
 .base-header .base-title {
   display: flex;
@@ -477,6 +565,121 @@ BaseHeader
   padding: 0px 30px;
 }
 
+/* SaaS 스타일 헤더 우측 영역 */
+.header-right-area {
+  gap: 8px;
+}
+.header-icon-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 8px;
+}
+.header-icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #555;
+  transition: background 0.15s;
+}
+.header-icon-btn:hover {
+  background: #f5f5f5;
+}
+.header-profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 10px;
+  transition: background 0.15s;
+}
+.header-profile-trigger:hover {
+  background: #f5f5f5;
+}
+.header-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #f26e52;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.header-user-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.header-user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2c3238;
+}
+.header-company-name {
+  font-size: 11px;
+  color: #888;
+}
+
+/* 사이드바 하단 Help Center */
+.menu {
+  flex: 1;
+  overflow-y: auto;
+}
+.sidebar-footer {
+  padding: 12px 16px 20px;
+  border-top: 1px solid #E8E9EB;
+  flex-shrink: 0;
+  background-color: #F7F8FA;
+}
+.sidebar-help-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: #fff5f2;
+  border: 1px solid #fdd0c0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #e05a36;
+  font-weight: 500;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.sidebar-help-btn:hover {
+  background: #ffe8e2;
+  border-color: #f26e52;
+  box-shadow: 0 0 0 1px #f26e52;
+  color: #f26e52;
+}
+.help-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.help-label {
+  font-size: 12px;
+  font-weight: 500;
+}
+
 .wrapper {
   display: flex;
 }
@@ -484,6 +687,45 @@ BaseHeader
   width: 0;
   flex: 1 1 auto;
 }
+
+/*=================================================================================================
+공통 페이지 디자인 시스템
+===================================================================================================*/
+/* 테이블 카드 */
+.page-card {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 0;
+}
+.page-card-bar {
+  padding: 6px 14px;
+  border-bottom: 1px solid #F1F5F9;
+  background: #FAFAFA;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px 8px 0 0;
+}
+.page-result-count { font-size: 12px; color: #6B7280; }
+.page-result-count strong { font-weight: 700; color: #1F2937; }
+
+/* 공통 el-table 스타일 */
+.page-table.el-table { border: none !important; border-radius: 0 !important; }
+.page-table.el-table .el-table__row:hover > td { background-color: #FFF7F2 !important; }
+.page-table.el-table td,
+.page-table.el-table th { border-color: #F1F5F9 !important; }
+.page-table.el-table .el-table__inner-wrapper::after { background-color: #F1F5F9 !important; }
+
+/* 스몰 뱃지/버튼 */
+.sb { height: 22px; padding: 0 8px; border-radius: 4px; font-size: 11.5px; font-weight: 500; cursor: pointer; border: none; white-space: nowrap; }
+.sb-blue { background: #EFF6FF; color: #2563EB; }
+.sb-red  { background: #FEF2F2; color: #DC2626; }
+.sb-green { background: #F0FDF4; color: #16A34A; }
+.sb-orange { background: #FFF7ED; color: #C2410C; }
+
 /*=================================================================================================
 BaseTab
 ===================================================================================================*/
@@ -501,20 +743,20 @@ BaseTab
   border-right: 1px solid #e7e7e7;
 }
 .tab-title {
-  padding-left: 30px;
-  padding-right: 30px;
-  padding-top: 17px;
-  padding-bottom: 16px;
+  padding-left: 20px;
+  padding-right: 20px;
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
 /** title **/
 .tab-tit {
-  font-size: 18px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   color: #2c3238;
   position: relative;
 }
 .tab-subtit {
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 500;
   color: #a9a9a9;
   position: relative;
