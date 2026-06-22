@@ -4,7 +4,7 @@
 
 set -e
 
-PEM=~/Desktop/LightsailDefaultKey-ap-northeast-2.pem
+PEM=~/.ssh/LightsailDefaultKey-ap-northeast-2.pem
 SERVER=ubuntu@3.34.193.144
 DIST=./dist
 REMOTE_WEB=/var/www/zkeep

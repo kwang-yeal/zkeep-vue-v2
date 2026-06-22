@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import store from '~/store'
-import { isRouteAllowed, fallbackRoute } from '~/access/menuRules'
+import { isRouteAllowed, fallbackRoute, isRouteAllowed3 } from '~/access/menuRules'
 import FindId from '~/views/FindId.vue'
 import MypageSubscription from '~/views/mypage/Subscription.vue'
 import MypagePayments from '~/views/mypage/Payments.vue'
@@ -14,10 +14,12 @@ import ManagementChargerFacility from '~/views/management/ChargerFacility.vue'
 import ManagementCompany from '~/views/management/Company.vue'
 import ManagementCompanyinfo from '~/views/management/Companyinfo.vue'
 import ManagementCompanylicense from '~/views/management/Companylicense.vue'
-import ManagementContract from '~/views/management/Contract.vue'  //계약 상세 다이얼로그(미사용)
-import ManagementCustomer from '~/views/management/Customer.vue'  //계약관리
+import ManagementContract from '~/views/management/Contract.vue'  //계약관리(신규 UX)
+import ManagementCustomer from '~/views/management/Customer.vue'  //계약관리(구버전 - 미사용)
 import ManagementCustomerTotal from '~/views/management/CustomerTotal.vue'  //점검대상관리(통합 관리)
 import ManagementCustomercompany from '~/views/management/Customercompany.vue'  //고객현황
+import ManagementMgmtLink from '~/views/management/MgmtLink.vue'  //관리주체 내 건물 연결
+import ManagementLinkRequest from '~/views/management/LinkRequest.vue'  //점검업체 연결 요청
 import ManagementDashboard from '~/views/management/Dashboard.vue'
 import ManagementDepartment from '~/views/management/Department.vue'  //조직관리
 import ManagementDeposit from '~/views/management/Deposit.vue'
@@ -65,6 +67,11 @@ const routes = [
   {
     path: '/signup',
     name: 'SignUp',
+    component: SignUp,
+  },
+  {
+    path: '/signup/invite/:inviteId',
+    name: 'SignUpInvite',
     component: SignUp,
   },
   {
@@ -132,7 +139,7 @@ const routes = [
     path: '/management/customer',
     name: 'ManagementCustomer',
     meta: { authorization: ['admin'] },
-    component: ManagementCustomer,
+    component: ManagementContract,
   },
   {
     path: '/management/customer-total',
@@ -145,6 +152,18 @@ const routes = [
     name: 'ManagementCustomercompany',
     meta: { authorization: ['admin'] },
     component: ManagementCustomercompany,
+  },
+  {
+    path: '/management/mgmt-link',
+    name: 'ManagementMgmtLink',
+    meta: { authorization: ['admin'] },
+    component: ManagementMgmtLink,
+  },
+  {
+    path: '/management/link-request',
+    name: 'ManagementLinkRequest',
+    meta: { authorization: ['admin'] },
+    component: ManagementLinkRequest,
   },
   {
     path: '/management/bill-target',
@@ -344,9 +363,10 @@ router.beforeEach(function (to, from, next) {
   const { authorization } = to.meta
 
   const PUBLIC_PATHS = ['/signin', '/signup', '/findid', '/findpasswd', '/join', '/terms-agree']
+  const isPublic = PUBLIC_PATHS.includes(to.path) || to.path.startsWith('/signup/invite/')
 
   if (store.state.token == '') {
-    if (PUBLIC_PATHS.includes(to.path)) {
+    if (isPublic) {
       next()
     } else {
       next('/signin')
@@ -355,7 +375,7 @@ router.beforeEach(function (to, from, next) {
   }
 
   // 약관 미동의 상태이면 /terms-agree로 강제 이동 (공개 경로 제외)
-  if (!store.state.termsAgreed && !PUBLIC_PATHS.includes(to.path)) {
+  if (!store.state.termsAgreed && !isPublic) {
     next('/terms-agree')
     return
   }
@@ -372,12 +392,15 @@ router.beforeEach(function (to, from, next) {
     }
   } else {
     const user = store.getters['getUser']
+    const company = store.getters['getCompany']
     const memType: string = user?.memType || ''
     const headFlag: string = user?.headFlag || ''
     const salesFlag: string = user?.salesFlag || ''
     const routeName: string = String(to.name || '')
 
-    if (memType && !isRouteAllowed(memType, routeName, headFlag, salesFlag)) {
+    // 3축(memType + compType + planType) 기준 접근 차단 — 숨김/잠금 라우트는 URL 직접 입력도 차단
+    const ctx = { memType, headFlag, salesFlag, compType: company?.compType, planType: company?.planType }
+    if (memType && !isRouteAllowed3(ctx, routeName)) {
       next(fallbackRoute(memType, routeName, headFlag, salesFlag))
       return
     }

@@ -112,7 +112,7 @@
         <el-table-column prop="salesMemName" label="영업자명" align="center" min-width="80" sortable="custom" />
         <el-table-column prop="checkMemName" label="점검자명" align="center" min-width="80" sortable="custom" />
 
-        <el-table-column prop="checkMember.memTel" label="점검자연락처" align="center" min-width="80" />
+        <el-table-column prop="checkMember.memTel" label="점검자연락처" align="center" min-width="80" :formatter="telFmt" />
 
         <el-table-column label="설비현황" align="center" width="80">
           <template #default="scope">
@@ -677,7 +677,7 @@
       <el-table-column prop="bdName" label="건물명" align="left" width="180" />
       <el-table-column prop="cntrStatName" label="계약상태" align="left" width="70" />
       <el-table-column prop="bdCeoName" label="대표자" align="left" width="80" />
-      <el-table-column prop="bdBizNo" label="사업자번호" align="left" width="120" />
+      <el-table-column prop="bdBizNo" label="사업자번호" align="left" width="120" :formatter="bizFmt" />
       <el-table-column label="주소" align="left">
         <template #default="scope"> {{ scope.row.bdAddr }} {{ scope.row.bdAddrDtl }} </template>
       </el-table-column>
@@ -849,7 +849,7 @@
         </template> -->
       </el-table-column>
       <el-table-column prop="memEmail" label="이메일" align="left" />
-      <el-table-column prop="memTel" label="연락처" align="left" width="100" />
+      <el-table-column prop="memTel" label="연락처" align="left" width="100" :formatter="telFmt" />
       <!-- <el-table-column label="권한" align="center" width="70">
         <template #default="scope">
           {{ getLevel(scope.row.level) }}
@@ -884,7 +884,7 @@
         </template>
       </el-table-column>
       <el-table-column prop="custCompany.compName" label="고객명" header-align="center" align="left" width="120" />
-      <el-table-column prop="custCompany.bizNo" label="사업자번호" header-align="center" align="left" width="100" />
+      <el-table-column prop="custCompany.bizNo" label="사업자번호" header-align="center" align="left" width="100" :formatter="bizFmt" />
       <el-table-column prop="custCompany.ceoName" label="대표자명" header-align="center" align="left" width="80" />
     </el-table>
     <template #footer>
@@ -906,7 +906,7 @@
         </template>
       </el-table-column>
       <el-table-column prop="compName" label="고객명" header-align="center" align="left" width="180" />
-      <el-table-column prop="bizNo" label="사업자번호" header-align="center" align="left" width="120" />
+      <el-table-column prop="bizNo" label="사업자번호" header-align="center" align="left" width="120" :formatter="bizFmt" />
       <el-table-column prop="ceoName" label="대표자명" header-align="center" align="left" width="80" />
       <el-table-column label="소속건물" align="left" header-align="center" min-width="200">
         <template #default="scope">
@@ -933,6 +933,10 @@ import { ElTable } from 'element-plus'
 import type { UploadProps } from 'element-plus'
 import Extra from '~/models/extra'
 import moment from 'moment'
+
+// 표시 표준화 포맷터 (el-table-column :formatter)
+const bizFmt = (_r: any, _c: any, v: any) => util.formatBizNo(v)
+const telFmt = (_r: any, _c: any, v: any) => util.formatTel(v)
 
 const { width, height } = size()
 

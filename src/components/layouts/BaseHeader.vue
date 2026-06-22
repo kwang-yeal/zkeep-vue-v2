@@ -258,7 +258,8 @@ watch(
       case 'ManagementCustomercompany':
       case 'ManagementCustomer':
       case 'ManagementCustomerTotal':
-        data.title = '고객관리'
+        // 관리주체(02)는 '내 시설' 관점
+        data.title = store.getters['getCompany']?.compType === '02' ? '내 시설' : '고객관리'
         break
       case 'ManagementStatistics':
       case 'ManagementBilling':

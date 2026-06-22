@@ -69,6 +69,16 @@ export default class Building {
         return res
     }
 
+    /** 안전관리 사용여부(service_status) 변경 (01 사용 / 02 중지) */
+    static async updateServiceStatus(bdSeq: number, serviceStatus: string) {
+        const res = await request({
+            method: 'POST',
+            url: '/api/v1/building/service-status',
+            data: { bdSeq, serviceStatus }
+        })
+        return res
+    }
+
     /**
      * 건물 목록
      * @param params compSeq

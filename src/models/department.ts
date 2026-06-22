@@ -73,7 +73,7 @@ export default class Department {
      * @param params 
      * @returns 
      */
-    static async list(params: any) {
+    static async list(params?: any) {
         const res = await request({
             method: 'GET',
             url: `/api/v1/company/dept/list`,

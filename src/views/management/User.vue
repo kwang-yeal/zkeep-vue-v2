@@ -246,6 +246,9 @@
         <y-th>배정관리점수</y-th>
         <y-td>
           <el-input v-model.number="data.item.score" style="width: 120px" />
+          <span style="margin-left:8px; font-size:12px; color:#9CA3AF;">
+            (가용: 개인 <strong style="color:#374151;">{{ data.item.availScore ?? '-' }}</strong> / 전체 <strong style="color:#374151;">{{ data.item.totalAvailScore ?? '-' }}</strong>)
+          </span>
         </y-td>
       </y-tr>
     </y-table>
@@ -1083,6 +1086,14 @@ async function clickUpdate(item, index) {
   }
 
   data.item = util.clone(item);
+
+  if (!util.isEmpty(item.memId)) {
+    const scoreRes = await model.find(item.memId);
+    if (util.checkResponse(scoreRes) && scoreRes.member) {
+      data.item.availScore = scoreRes.member.availScore;
+      data.item.totalAvailScore = scoreRes.member.totalAvailScore;
+    }
+  }
 
   const memSeq = item.memSeq;
   const siteType = "POWER_CHECK";

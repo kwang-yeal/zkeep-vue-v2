@@ -409,6 +409,69 @@ export default class util {
     // val = val + "adf"
   }
 
+  /** 숫자만 추출 (검색·저장 정규화용) */
+  static normalizeDigits = (val: any): string => {
+    if (val === null || val === undefined) return ''
+    return ('' + val).replace(/[^0-9]/g, '')
+  }
+
+  /** 저장용 사업자번호 정규화: 숫자 10자리면 숫자만, 아니면 원본 보존 */
+  static normalizeBizForSave = (val: any): string => {
+    if (val === null || val === undefined) return val
+    const s = '' + val
+    const d = s.replace(/[^0-9]/g, '')
+    return d.length === 10 ? d : s
+  }
+
+  /** 저장용 전화 정규화: 숫자 8~11자리면 숫자만, 아니면 원본 보존 */
+  static normalizeTelForSave = (val: any): string => {
+    if (val === null || val === undefined) return val
+    const s = '' + val
+    const d = s.replace(/[^0-9]/g, '')
+    return (d.length >= 8 && d.length <= 11) ? d : s
+  }
+
+  /** 사업자번호 표시 포맷. 10자리면 000-00-00000, 아니면 원본 그대로 */
+  static formatBizNo = (val: any): string => {
+    if (val === null || val === undefined || val === '') return ''
+    const s = '' + val
+    const d = s.replace(/[^0-9]/g, '')
+    if (d.length !== 10) return s
+    return d.substring(0, 3) + '-' + d.substring(3, 5) + '-' + d.substring(5)
+  }
+
+  /** 전화번호 표시 포맷. 정규화 가능한 자리수면 하이픈, 아니면 원본 그대로 */
+  static formatTel = (val: any): string => {
+    if (val === null || val === undefined || val === '') return ''
+    const s = '' + val
+    const d = s.replace(/[^0-9]/g, '')
+    if (d.length === 11) return d.substring(0, 3) + '-' + d.substring(3, 7) + '-' + d.substring(7)
+    if (d.length === 10) {
+      if (d.startsWith('02')) return '02-' + d.substring(2, 6) + '-' + d.substring(6)
+      return d.substring(0, 3) + '-' + d.substring(3, 6) + '-' + d.substring(6)
+    }
+    if (d.length === 9 && d.startsWith('02')) return '02-' + d.substring(2, 5) + '-' + d.substring(5)
+    if (d.length === 8) return d.substring(0, 4) + '-' + d.substring(4)
+    return s // 정규화 불가 → 원본 그대로
+  }
+
+  /**
+   * 문자 혼합 입력에서 전화번호 + 잔여문자(담당자명 등) 분리.
+   *  "010-9430-2217 유광열" → { tel: '01094302217', name: '유광열' }
+   *  번호 못 찾으면 { tel: '', name: 원본 } (입력 버리지 않음)
+   */
+  static splitTelAndName = (val: any): { tel: string; name: string } => {
+    if (val === null || val === undefined || ('' + val).trim() === '') return { tel: '', name: '' }
+    const s = '' + val
+    const m = s.match(/(01[016789][-\s]?\d{3,4}[-\s]?\d{4}|0\d{1,2}[-\s]?\d{3,4}[-\s]?\d{4}|1\d{3}[-\s]?\d{4})/)
+    if (m && m.index !== undefined) {
+      const tel = m[0].replace(/[^0-9]/g, '')
+      const name = (s.substring(0, m.index) + ' ' + s.substring(m.index + m[0].length)).trim().replace(/\s+/g, ' ')
+      return { tel, name }
+    }
+    return { tel: '', name: s.trim() }
+  }
+
   // static autoBizNoHyphen(val) {
   //   console.log(val);
   // }

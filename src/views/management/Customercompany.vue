@@ -36,7 +36,7 @@
           <el-table-column type="selection" width="40" align="center" />
           <el-table-column prop="compName" label="고객명" align="left" min-width="120" show-overflow-tooltip />
           <el-table-column prop="ceoName" label="대표자" align="left" min-width="80" show-overflow-tooltip />
-          <el-table-column prop="bizNo" label="사업자번호" align="center" width="120" />
+          <el-table-column prop="bizNo" label="사업자번호" align="center" width="120" :formatter="bizFmt" />
           <el-table-column label="주소" align="left" min-width="200" show-overflow-tooltip>
             <template #default="scope">{{ scope.row.compAddr }} {{ scope.row.compAddrDtl }}</template>
           </el-table-column>
@@ -45,6 +45,11 @@
           </el-table-column>
           <el-table-column label="등록일" align="center" width="110">
             <template #default="scope">{{ util.timestampToDate(scope.row.regDtm) }}</template>
+          </el-table-column>
+          <el-table-column label="조회계정" align="center" width="100">
+            <template #default="scope">
+              <el-button v-if="canWrite" size="small" @click.stop="openIssueAccount(scope.row)">계정발급</el-button>
+            </template>
           </el-table-column>
         </el-table>
       </div>
@@ -180,7 +185,7 @@
       <el-table-column prop="bdName" label="건물명" align="left" width="180" />
       <el-table-column prop="cntrStatName" label="계약상태" align="left" width="50" />
       <el-table-column prop="bdCeoName" label="대표자" align="left" width="80" />
-      <el-table-column prop="bdBizNo" label="사업자번호" align="left" width="120" />
+      <el-table-column prop="bdBizNo" label="사업자번호" align="left" width="120" :formatter="bizFmt" />
       <el-table-column label="주소" align="left">
         <template #default="scope"> {{ scope.row.bdAddr }} {{ scope.row.bdAddrDtl }} </template>
       </el-table-column>
@@ -273,6 +278,34 @@
       <el-button v-if="canWrite" size="small" type="primary" @click="clickSubmitBuilding">확인</el-button>
     </template>
   </el-dialog>
+
+  <!-- 관리주체 조회계정 발급 다이얼로그 -->
+  <el-dialog v-model="issueAccount.visible" title="관리주체 조회계정 발급" width="440px">
+    <div style="padding:4px 2px;">
+      <p style="margin:0 0 12px;font-size:13px;color:#475569;">고객사: <b style="color:#1f2937;">{{ issueAccount.compName }}</b> 에 로그인 계정을 발급합니다.</p>
+      <template v-if="!issueAccount.done">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input class="flt-input" v-model="issueAccount.memId" placeholder="로그인 아이디 *" />
+          <input class="flt-input" v-model="issueAccount.memName" placeholder="담당자명 *" />
+          <input class="flt-input" v-model="issueAccount.memTel" placeholder="연락처 (선택)" />
+          <input class="flt-input" v-model="issueAccount.memEmail" placeholder="이메일 (선택)" />
+        </div>
+        <p style="margin:10px 0 0;font-size:12px;color:#94a3b8;">발급 시 임시 비밀번호가 생성되며, 최초 로그인 후 변경하도록 안내해 주세요. 이 계정은 점검결과 조회·직접점검 중심의 관리주체 메뉴만 사용합니다.</p>
+      </template>
+      <template v-else>
+        <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:14px;">
+          <p style="margin:0 0 6px;font-weight:700;color:#166534;">✅ 계정이 발급되었습니다</p>
+          <p style="margin:2px 0;font-size:13px;">아이디: <b>{{ issueAccount.resMemId }}</b></p>
+          <p style="margin:2px 0;font-size:13px;">임시 비밀번호: <b style="color:#ED5C43;">{{ issueAccount.resTempPwd }}</b></p>
+          <p style="margin:8px 0 0;font-size:12px;color:#64748b;">※ 임시 비밀번호는 지금만 표시됩니다. 고객사에 전달해 주세요.</p>
+        </div>
+      </template>
+    </div>
+    <template #footer>
+      <el-button size="small" @click="issueAccount.visible = false">닫기</el-button>
+      <el-button v-if="!issueAccount.done" size="small" type="primary" @click="submitIssueAccount">발급</el-button>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
@@ -287,6 +320,9 @@ import { ElTable, formatter } from 'element-plus'
 import type { UploadProps } from 'element-plus'
 import moment from 'moment'
 import Extra from '~/models/extra'
+
+const bizFmt = (_r: any, _c: any, v: any) => util.formatBizNo(v)
+const telFmt = (_r: any, _c: any, v: any) => util.formatTel(v)
 // import CompanyFormDialog from '~/components/dialog/CompanyFormDialog.vue'
 
 const { width, height } = size()
@@ -295,6 +331,41 @@ const store = useStore()
 const route = useRoute()
 
 const canWrite = computed(() => canShowWriteControls(store.getters['getUser']?.memType || '', String(route.name || '')))
+
+// 관리주체 조회계정 발급
+const issueAccount = reactive({
+  visible: false, done: false,
+  compSeq: 0, compName: '',
+  memId: '', memName: '', memTel: '', memEmail: '',
+  resMemId: '', resTempPwd: '',
+})
+const openIssueAccount = (row: any) => {
+  issueAccount.visible = true
+  issueAccount.done = false
+  issueAccount.compSeq = row.compSeq
+  issueAccount.compName = row.compName
+  issueAccount.memId = ''; issueAccount.memName = ''; issueAccount.memTel = ''; issueAccount.memEmail = ''
+  issueAccount.resMemId = ''; issueAccount.resTempPwd = ''
+}
+const submitIssueAccount = async () => {
+  if (!issueAccount.memId.trim()) { util.alert('로그인 아이디를 입력하세요.'); return }
+  if (!issueAccount.memName.trim()) { util.alert('담당자명을 입력하세요.'); return }
+  try {
+    const res: any = await Company.issueCustomerAccount({
+      compSeq: issueAccount.compSeq,
+      memId: issueAccount.memId.trim(),
+      memName: issueAccount.memName.trim(),
+      memTel: issueAccount.memTel.trim(),
+      memEmail: issueAccount.memEmail.trim(),
+    })
+    if (util.checkResult(res.result)) {
+      const d = res.result.data || {}
+      issueAccount.resMemId = d.memId
+      issueAccount.resTempPwd = d.tempPwd
+      issueAccount.done = true
+    }
+  } catch (e) { util.alert('발급 중 오류가 발생했습니다.') }
+}
 
 const headers = {
   Authorization: 'Bearer ' + store.state.token,
@@ -623,6 +694,9 @@ async function clickUpdate(item, index) {
   }
 
   data.item = util.clone(item)
+  // 표시 표준화: 사업자번호/전화 포맷 (저장은 서버에서 숫자 정규화)
+  if (data.item.bizNo) data.item.bizNo = util.formatBizNo(data.item.bizNo)
+  if (data.item.compTel) data.item.compTel = util.formatTel(data.item.compTel)
   // data.visible = true
 
   // await readBuilding()
@@ -818,7 +892,7 @@ function clickUpdateBuilding(item, index) {
   building.bdManager = item.bdManager
   // building.checkount = item.checkount
   building.custCompSeq = item.custCompSeq
-  building.bdBizNo = item.bdBizNo
+  building.bdBizNo = util.formatBizNo(item.bdBizNo)	// 표시 표준화
   // building.contractvolumn = item.contractvolumn
   // building.district = item.district
   building.bdName = item.bdName
@@ -828,7 +902,7 @@ function clickUpdateBuilding(item, index) {
   building.rcvAddr = item.rcvAddr
   building.rcvAddrDtl = item.rcvAddrDtl
   building.rcvName = item.rcvName
-  building.rcvTel = item.rcvTel
+  building.rcvTel = util.formatTel(item.rcvTel)	// 표시 표준화
   building.rcvEmail = item.rcvEmail
   building.posttel = item.posttel
   building.score = item.score
@@ -939,6 +1013,7 @@ async function clickSubmitBuilding() {
     return
   }
   item.bdBizNo = util.isEmpty(item.bdBizNo) ? "" : item.bdBizNo.replace(/[^0-9]/g, '');
+  if (!util.isEmpty(item.rcvTel)) item.rcvTel = util.normalizeTelForSave(item.rcvTel)	// 저장 정규화(표시 하이픈 제거)
   // if (/^[0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9][0-9][0-9][0-9]$/.test(item.bdBizNo) == false) {
   //   alert('사업자번호 양식이 맞지 않습니다')
   //   return    

@@ -25,6 +25,21 @@ export default class Company {
         return res
     }
 
+    /** [회원가입] 사업자번호 통합검색 — 고객사 자동입력 + 연결후보 건물 */
+    static async bizSearch(bizNo: string) {
+        return await request({ method: 'GET', url: '/api/v1/company/biz-search', params: { bizNo } }) as any
+    }
+
+    /** 관리주체(고객사) 조회/관리 계정 발급 */
+    static async issueCustomerAccount(item: any) {
+        const res = await request({
+            method: 'POST',
+            url: '/api/v1/company/customer/account',
+            data: item
+        })
+        return res
+    }
+
     /**
      * CMS 이용기관정보 조회
      * @param params {cmsId: string, cmsType: string}

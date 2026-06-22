@@ -267,7 +267,39 @@
         <y-th>계약금액</y-th>
         <y-td colspan="3">공급가 <el-input v-model.number="data.item.supplyPrice" style="width: 100px" @change="changeSupplyPrice" /> 원
           &nbsp;&nbsp;&nbsp;부가세 <el-input v-model.number="data.item.vat" disabled style="width: 100px" /> 원
-          &nbsp;&nbsp;&nbsp;총액 <el-input v-model.number="data.item.totalPrice" disabled style="width: 100px" /> 원</y-td>
+          &nbsp;&nbsp;&nbsp;총액 <el-input v-model.number="data.item.totalPrice" disabled style="width: 100px" /> 원
+          <div class="bc-row" style="margin-top:8px;">
+            <span class="bc-label">금액 기준</span>
+            <button class="mgmt-btn" :class="{ active: amountBasisVal === '01' }" @click="data.item.amountBasis = '01'">월 기준</button>
+            <button class="mgmt-btn" :class="{ active: amountBasisVal === '02' }" @click="data.item.amountBasis = '02'">청구시점 1회분</button>
+            <button class="mgmt-btn" :class="{ active: amountBasisVal === '03' }" @click="data.item.amountBasis = '03'">연간</button>
+          </div>
+        </y-td>
+      </y-tr>
+      <y-tr>
+        <y-th>청구 설정</y-th>
+        <y-td colspan="3">
+          <div class="bill-cfg">
+            <div class="bc-row">
+              <span class="bc-label">청구주기</span>
+              <select class="fselect" v-model="billCyclePreset" style="width:84px;" @change="applyPreset">
+                <option value="01">매월</option><option value="02">격월</option><option value="03">분기</option>
+                <option value="04">반기</option><option value="05">연간</option><option value="09">수동</option>
+              </select>
+              <span style="margin-left:4px;">시작월</span>
+              <select class="fselect" v-model.number="billStartMonth" style="width:60px;" @change="applyPreset">
+                <option v-for="m in 12" :key="m" :value="m">{{ m }}월</option>
+              </select>
+              <span v-if="billSticker === '커스텀'" class="bc-custom">커스텀</span>
+              <span v-else-if="billSticker === '추천'" class="bc-cur">추천</span>
+            </div>
+            <div class="bc-row">
+              <span class="bc-label">청구하는 달</span>
+              <button v-for="m in 12" :key="m" type="button" class="bc-month" :class="{ on: isBillMonth(m) }" @click="toggleBillMonth(m)">{{ m }}</button>
+            </div>
+            <div v-if="billPreview" class="bc-preview">▶ {{ billPreview }}</div>
+          </div>
+        </y-td>
       </y-tr>
       <y-tr>
         <y-th>청구형태</y-th>
@@ -385,6 +417,7 @@
 import { ref, reactive, onMounted, onUnmounted, computed, watch } from 'vue'
 import router from '~/router'
 import { util, size } from '~/global'
+import { useBillCycle } from '~/global/useBillCycle'
 import { canShowWriteControls } from '~/access/menuRules'
 import { User, Userlist, Customer, Building, Company, Customercompanylist, Billing, Department } from '~/models'
 import { useStore } from 'vuex'
@@ -1502,6 +1535,10 @@ const bill: any = reactive({
 })
 
 //일괄청구설정용 화면 셋업
+// 청구주기/청구월/금액기준 입력 로직 (공용 컴포저블) — 일괄청구 설정값이 개별계약보다 우선
+const { billCyclePreset, billStartMonth, isBillMonth, applyPreset, toggleBillMonth,
+  amountBasisVal, billSticker, billPreview, syncFromItem } = useBillCycle(() => data.item)
+
 async function showBillGroupForm() {
   if (listSelection.value.length == 0) {
     util.alert("데이터를 선택하세요.");
@@ -1653,7 +1690,8 @@ async function showBillGroupForm() {
   }
 
   data.item.bgSeq = bgSeq;
-  
+
+  syncFromItem();   // 저장된 청구주기/시작월로 드롭다운 동기화
   data.visibleBillGroup = true;
 }
 
@@ -1747,6 +1785,9 @@ async function addBillGroup() {
     taxItemName,
     taxItemRemark,
     delSeqList,
+    billCycle: item.billCycle,
+    billMonths: item.billMonths,
+    amountBasis: item.amountBasis,
   }
   console.log(param);
   util.confirm("저장하시겠습니까?", async function() {

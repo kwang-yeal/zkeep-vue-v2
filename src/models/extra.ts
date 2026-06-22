@@ -59,6 +59,12 @@ export default class Extra {
         } else {
             formData.append("fileCate", params.fileCate);
         }
+        // 고객(관리주체) 공유여부 (기본 N)
+        formData.append("custShare", params.custShare === 'Y' ? 'Y' : 'N');
+        // 기타 문서명
+        if(!util.isEmpty(params.docName)) {
+            formData.append("docName", params.docName);
+        }
         for(let i = 0; i < fileList.length; i++) {
             formData.append("fileList", fileList[i].raw)
         }

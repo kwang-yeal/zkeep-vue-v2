@@ -75,4 +75,7 @@ declare module 'vue' {
     YTh: typeof import('./components/YTh.vue')['default']
     YTr: typeof import('./components/YTr.vue')['default']
   }
+  export interface GlobalDirectives {
+    vLoading: typeof import('element-plus/es')['ElLoadingDirective']
+  }
 }

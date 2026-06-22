@@ -66,6 +66,6 @@ app.use(store)
 app.use(ElementPlus, {
   locale: koKR,
 })
-app.use(v3ImgPreview, {  
+app.use(v3ImgPreview, {
 })
 app.mount('#app')

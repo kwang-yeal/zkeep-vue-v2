@@ -74,33 +74,23 @@
       <y-tr>
         <y-th>팝빌 연동 <br/> (세금계산서 발행)</y-th>
         <y-td colspan="3">
-          <span v-if="util.isEmpty(data.item.popbillFlag) || data.item.popbillFlag == '02'">
-            <el-button size="small" type="primary" @click="checkPopbill">팝빌 연동 확인</el-button>
-            &nbsp;<span style="color: red;">사업자번호 기반으로 팝빌 연동 여부를 확인합니다.</span>
-          </span>
+          <p>전자세금계산서 발행을 위해 외부 인증기관(팝빌)과 계정을 연동합니다.</p>
+          <div style="margin-bottom: 6px;">
+            <el-button size="small" type="primary" @click="checkPopbill">계정 연동 확인</el-button>
+            &nbsp;<span style="color: red;">사업자번호를 기준으로 연동여부를 확인합니다.</span>
+          </div>
           <span v-if="data.item.popbillFlag == '01'" style="color: blue;">연동중</span>
           <div v-if="util.isEmpty(data.item.popbillFlag) || data.item.popbillFlag == '02'">
-            <!-- <y-table style="width: 100%">
-              <y-tr>
-                <y-th style="width: 100px;background-color: white;">아이디</y-th>
-                <y-td>
-                  <el-input v-model="data.popbillAcnt.userId" />
-                </y-td>
-              
-                <y-th style="width: 100px;background-color: white;">비밀번호</y-th>
-                <y-td><el-input v-model="data.popbillAcnt.userPwd" />
-                </y-td>
-              </y-tr>
-            </y-table> -->
-            <!-- <span style="color: red;">팝빌 계정 생성용으로만 사용됩니다. 이미 계정이 있으면 입력하실 필요 없습니다.</span> -->
-            <br/><el-button size="small" type="primary" @click="clickPopbill">팝빌 연동하기</el-button>
+            <div style="margin-bottom: 8px;">
+              <el-button size="small" type="primary" @click="clickPopbill">연동 계정 등록</el-button>
+              &nbsp;<span>외부 인증기관 계정이 없는 경우 신규 등록합니다.</span>
+            </div>
+            <p style="margin: 8px 0 4px; font-weight: bold;">신규 계정 연동 절차:</p>
             <ol>
-            <li>연동 절차: 로그인 후 [인증센터] → [공동인증서 등록] → 인증서 선택 및 비밀번호 입력 → 등록 완료 순서로 진행하면 됩니다. </li>
-            <li>연동회원 링크아이디(LinkID) 칸에 <span style="color: blue;font-weight: bold;">MYSTER</span> 를 입력해주세요.</li>
-            <li>반드시 전자세금용 공동인증서를 사용해야 하며, 범용·개인용 인증서는 등록되지 않습니다.</li>  
-            <li style="color: red;">공동인증서 등록 후 팝빌 연동 확인 버튼을 다시 클릭해주세요.</li>  
+              <li><b>1단계. 신규 계정등록:</b> [연동 계정 등록] → [회원가입] → [회원유형: <b>연동회원</b>] → [링크아이디:<b>MYSTER</b>] → 이용약관 동의 및 회원정보 입력 → 가입완료</li>
+              <li><b>2단계. 인증서 등록:</b> [인증센터] → [전자세금계산서용 공동인증서 등록] → 인증서 선택 및 비밀번호 입력 → 등록 완료</li>
+              <li><b>3단계. 연동 확인:</b> 공동인증서 등록 후 [계정 연동 확인] 버튼을 다시 클릭해주세요.</li>
             </ol>
-            
           </div>
         </y-td>
       </y-tr>
@@ -674,6 +664,11 @@ async function getItems() {
     return;
   }
   data.item = res.company;
+  // 표시 표준화: 사업자번호/전화 포맷 적용 (저장 시 서버에서 숫자만 정규화됨)
+  if(data.item.bizNo) data.item.bizNo = util.formatBizNo(data.item.bizNo);
+  if(data.item.compTel) data.item.compTel = util.formatTel(data.item.compTel);
+  if(data.item.taxMemTel) data.item.taxMemTel = util.formatTel(data.item.taxMemTel);
+  if(data.item.taxMemHp) data.item.taxMemHp = util.formatTel(data.item.taxMemHp);
   if(util.isEmpty(data.item.cmsType)) {
     data.item.cmsType = "";
   }
